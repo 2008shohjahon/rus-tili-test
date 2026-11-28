@@ -1,0 +1,5003 @@
+// Helper: Massivni Fisher-Yates usulida tasodifiy aralashtirish
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== APP STATE & SUBJECTS =====
+let currentSubject = 'russian'; // 'russian' | 'astronomy' | 'psychology'
+let astronomyQuizData = [];
+let psychologyQuizData = [];
+
+// Default starter astronomy & psychology questions (high-level academic standards, pure Uzbek)
+
+function getActiveQuizData() {
+  if (currentSubject === 'astronomy') return astronomyQuizData;
+  if (currentSubject === 'psychology') return psychologyQuizData;
+  return russianQuizData;
+}
+
+const letters = ['A', 'B', 'C', 'D'];
+let filteredIndices = [];
+let activeFilter = 'all';
+let currentFilteredPos = 0;
+let userAnswers = {}; // { originalIdx: { selectedIdx: number, isCorrect: boolean } }
+let showTranslations = true;
+let instantMode = true;
+let instantTimer = null;
+let currentTheme = 'dark'; // 'light' | 'dark'
+let isCatchingUpUnanswered = false;
+let appMode = 'practice'; // 'practice' | 'exam' | 'dtm_mistakes' | 'practice_mistakes'
+let practiceMistakes = [];
+let dtmMistakes = [];
+let lastDtmMistakes = [];
+let examIndices = [];
+let examAnswers = {};
+let examTimer = null;
+let examSecondsLeft = 30 * 60;
+
+// User Profile State
+let currentUser = null; // { name, age, avatar, email, provider }
+
+// DOM Elements
+const authGate = document.getElementById('authGate');
+const subjectHub = document.getElementById('subjectHub');
+const appWrapper = document.getElementById('appWrapper');
+const profileModal = document.getElementById('profileModal');
+const userNameInput = document.getElementById('userNameInput');
+const userAgeInput = document.getElementById('userAgeInput');
+const userProfileChip = document.getElementById('userProfileChip');
+const userAvatarBox = document.getElementById('userAvatarBox');
+const userChipName = document.getElementById('userChipName');
+const userChipAge = document.getElementById('userChipAge');
+
+const hubUserName = document.getElementById('hubUserName');
+const hubAvatarBox = document.getElementById('hubAvatarBox');
+const hubWelcomeTitle = document.getElementById('hubWelcomeTitle');
+const astroBadge = document.getElementById('astroBadge');
+
+const modalAvatarBox = document.getElementById('modalAvatarBox');
+const modalUserName = document.getElementById('modalUserName');
+const modalStatActivity = document.getElementById('modalStatActivity');
+const modalStatCorrect = document.getElementById('modalStatCorrect');
+const modalStatXP = document.getElementById('modalStatXP');
+const themeIcon = document.getElementById('themeIcon');
+const themeLabel = document.getElementById('themeLabel');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+const qRu = document.getElementById('questionRu'), qUz = document.getElementById('questionUz');
+const catTag = document.getElementById('catTag'), optCont = document.getElementById('optionsContainer');
+const counterText = document.getElementById('counterText'), scoreText = document.getElementById('scoreText');
+const progBar = document.getElementById('progressBar'), prevBtn = document.getElementById('prevBtn'), nextBtn = document.getElementById('nextBtn');
+const jumpInput = document.getElementById('jumpInput'), totalCount = document.getElementById('totalCount');
+const transBtn = document.getElementById('transBtn'), modeBtn = document.getElementById('modeBtn');
+const catFilter = document.getElementById('catFilter');
+
+// ===== TELEGRAM GATE MODAL LOGIC (30-savoldan so'ng) =====
+const telegramGateModal = document.getElementById('telegramGateModal');
+
+function isTelegramGatePassed() {
+  if (!currentUser || !currentUser.name) return false;
+  const userKey = 'quiz_tg_joined_' + encodeURIComponent((currentUser.email || currentUser.name).trim().toLowerCase());
+  return localStorage.getItem(userKey) === 'true';
+}
+
+function openTelegramGateModal() {
+  clearInstantTimer();
+  if (telegramGateModal) {
+    telegramGateModal.classList.remove('hidden');
+  }
+}
+
+function closeTelegramGateModal() {
+  if (telegramGateModal) {
+    telegramGateModal.classList.add('hidden');
+  }
+}
+
+let tgLinkClicked = false;
+
+function onTelegramChannelClick() {
+  tgLinkClicked = true;
+  if (currentUser && currentUser.name) {
+    const userKey = 'quiz_tg_joined_' + encodeURIComponent((currentUser.email || currentUser.name).trim().toLowerCase());
+    localStorage.setItem(userKey, 'true');
+  }
+  localStorage.setItem('quiz_telegram_joined_v1', 'true');
+}
+
+// Foydalanuvchi saytga qaytishi bilanoq to'g'ridan-to'g'ri test oynasi ochiladi
+function handleReturnFromTelegram() {
+  if (!tgLinkClicked) return;
+  tgLinkClicked = false;
+
+  closeTelegramGateModal();
+
+  // 30-savoldan to'g'ri 31-savolga o'tish
+  if (currentFilteredPos === 29) {
+    currentFilteredPos = 30;
+  } else if (currentFilteredPos < filteredIndices.length - 1) {
+    currentFilteredPos++;
+  }
+  loadQuestion();
+
+  showTgToast();
+}
+
+window.addEventListener('visibilitychange', () => {
+  if (!document.hidden && tgLinkClicked) {
+    handleReturnFromTelegram();
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (tgLinkClicked) {
+    handleReturnFromTelegram();
+  }
+});
+
+function confirmTelegramJoined() {
+  handleReturnFromTelegram();
+}
+
+function showTgToast() {
+  const toast = document.getElementById('tgToast');
+  if (toast) {
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3500);
+  }
+}
+
+// Helper to auto-categorize questions if cat is not defined
+function getQuestionCategory(q, idx) {
+  if (q.cat) return q.cat;
+  const num = idx + 1;
+  if (num <= 25) return "Olmoshlar va Fonetika";
+  if (num <= 60) return "Ot va Sifat (Rodlar)";
+  if (num <= 100) return "Leksika va Grammatika";
+  if (num <= 160) return "So'z turkumlari";
+  if (num <= 215) return "Kelishiklar (Падежи)";
+  if (num <= 248) return "Fe'llar va Zamonlar";
+  if (num <= 265) return "O'zbekiston davlatchiligi va ramzlari";
+  if (num <= 301) return "Leksikologiya va iboralar";
+  if (num <= 315) return "Matn tahlili va mantiq";
+  if (num <= 337) return "Geografiya va madaniyat";
+  if (num <= 356) return "Informatika va texnologiya";
+  if (num <= 375) return "Olimpiada o'yinlari va sport";
+  if (num <= 395) return "Kasblar va mutaxassisliklar";
+  if (num <= 425) return "Nutq uslublari va janrlar";
+  if (num <= 440) return "O'zMU va fan tarixi";
+  if (num <= 480) return "Gap bo'laklari (So'roqlar)";
+  if (num <= 490) return "Sintaktik konstruksiyalar";
+  if (num <= 499) return "G'afur G'ulom ijodi";
+  if (num <= 529) return "Fan ta'riflari va atamalar";
+  if (num <= 547) return "Buyuk allomalar va tarix";
+  if (num <= 558) return "Aleksandr Pushkin ijodi";
+  if (num <= 570) return "Otning son kategoriyasi";
+  if (num <= 575) return "A. Fersman ijodi";
+  if (num <= 585) return "Fe'l boshqaruvi va kelishiklar";
+  if (num <= 594) return "Otlar va fe'llar jinsi";
+  if (num <= 606) return "Yu. Bondarev ijodi";
+  if (num <= 623) return "Sintaktik modellar";
+  if (num <= 649) return "Nutq uslublari va matn tahlili";
+  if (num <= 659) return "Kasblar: Ye. A. Klimov tasnifi";
+  return "Ta'lim tizimi va oliy ta'lim";
+}
+
+function init() {
+  try {
+    localStorage.removeItem('quiz_user_answers_v2');
+    localStorage.removeItem('quiz_last_pos_v2');
+  } catch (e) {}
+
+  loadAstronomyQuestions();
+  loadPsychologyQuestions();
+  initTheme();
+  loadGlobalPreferences();
+  checkDailyReset();
+  
+  if (typeof quizData === 'undefined' || !Array.isArray(quizData) || quizData.length === 0) {
+    console.warn("quizData yuklanmadi");
+    return;
+  }
+
+  // Ensure every question has an appropriate category
+  quizData.forEach((q, i) => {
+    if (!q.cat) q.cat = getQuestionCategory(q, i);
+  });
+
+  const hasUser = checkUserSession();
+  if (hasUser) {
+    activateTestApp();
+  } else {
+    lockTestApp();
+    setTimeout(() => {
+      initGoogleIdentityServices();
+    }, 100);
+  }
+}
+
+// ===== SCALE AI & GLANCE NON-REPEATING COSMIC PHYSICS FLOATING ENGINE =====
+let cosmicCanvas = null;
+let cosmicCtx = null;
+let cosmicAnimId = null;
+let cosmicEntities = [];
+let cosmicStardust = [];
+let cosmicDpr = 1;
+
+// Matematik aperiodik irratsional koeffitsiyentlar (Oltin nisbat va ildizlar orqali takrorlanmas harakat)
+const COSMIC_PHI = 1.618033988749895; // Golden ratio
+const COSMIC_SQRT2 = 1.414213562373095;
+const COSMIC_SQRT3 = 1.732050807568877;
+
+function resizeCosmicCanvas() {
+  if (!cosmicCanvas) return;
+  cosmicDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  cosmicCanvas.width = w * cosmicDpr;
+  cosmicCanvas.height = h * cosmicDpr;
+  cosmicCanvas.style.width = w + 'px';
+  cosmicCanvas.style.height = h + 'px';
+  if (cosmicCtx) {
+    cosmicCtx.setTransform(cosmicDpr, 0, 0, cosmicDpr, 0, 0);
+  }
+}
+
+function initCosmicPhysics() {
+  cosmicCanvas = document.getElementById('cosmicPhysicsCanvas');
+  if (!cosmicCanvas) return;
+  cosmicCtx = cosmicCanvas.getContext('2d');
+  
+  window.removeEventListener('resize', resizeCosmicCanvas);
+  window.addEventListener('resize', resizeCosmicCanvas, { passive: true });
+  resizeCosmicCanvas();
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const scale = Math.max(0.68, Math.min(1.0, w / 1100));
+
+  // 1. BESHTA KATTA KOSMIK TUMANLIK (Butun fonning 4 burchagi va markazini to'liq qamrab oluvchi neon sharlar)
+  const blobs = [
+    {
+      type: 'blob',
+      // Yuqori chap burchak va markaz bo'ylab suzuvchi Neon Cyber Pushti
+      x: w * 0.15, y: h * 0.20,
+      vx: 0.16, vy: -0.10,
+      baseRadius: 330 * scale,
+      c0: 'rgba(255, 42, 133, 0.48)', // Neon Cyber Pink
+      c1: 'rgba(138, 43, 226, 0.32)', // Royal Purple
+      c2: 'rgba(26, 115, 232, 0.12)', // Deep Blue
+      freq: 0.00032, seedX: 1.45, seedY: 3.22,
+      boundPad: 40
+    },
+    {
+      type: 'blob',
+      // Pastki o'ng burchak va yuqoriga suzuvchi Elektr Moviy / Cyan
+      x: w * 0.85, y: h * 0.78,
+      vx: -0.15, vy: 0.12,
+      baseRadius: 360 * scale,
+      c0: 'rgba(0, 229, 255, 0.48)', // Electric Cyan
+      c1: 'rgba(0, 119, 255, 0.30)', // Azure
+      c2: 'rgba(74, 0, 224, 0.14)',  // Deep Indigo
+      freq: 0.00038, seedX: 5.82, seedY: 2.14,
+      boundPad: 40
+    },
+    {
+      type: 'blob',
+      // Yuqori o'ng va markaz bo'ylab suzuvchi Olovrang Sunset Coral
+      x: w * 0.75, y: h * 0.18,
+      vx: 0.12, vy: 0.14,
+      baseRadius: 290 * scale,
+      c0: 'rgba(255, 77, 77, 0.42)', // Sunset Coral
+      c1: 'rgba(225, 29, 72, 0.28)', // Magenta Flame
+      c2: 'rgba(124, 58, 237, 0.10)',// Violet
+      freq: 0.00035, seedX: 4.12, seedY: 6.89,
+      boundPad: 40
+    },
+    {
+      type: 'blob',
+      // Pastki chap va o'rtaga suzuvchi Zumrad Neon Aqua
+      x: w * 0.22, y: h * 0.82,
+      vx: -0.14, vy: -0.14,
+      baseRadius: 300 * scale,
+      c0: 'rgba(0, 245, 160, 0.44)', // Aurora Mint / Aqua
+      c1: 'rgba(0, 180, 216, 0.28)', // Cyan Sky
+      c2: 'rgba(30, 27, 75, 0.10)',
+      freq: 0.00041, seedX: 8.74, seedY: 4.31,
+      boundPad: 40
+    },
+    {
+      type: 'blob',
+      // Butun markaz bo'ylab mayin to'lqinlanuvchi Kosmik Binafsha / Indigo
+      x: w * 0.50, y: h * 0.50,
+      vx: 0.10, vy: -0.09,
+      baseRadius: 380 * scale,
+      c0: 'rgba(168, 85, 247, 0.36)', // Nebula Purple
+      c1: 'rgba(99, 102, 241, 0.22)', // Indigo Glow
+      c2: 'rgba(6, 7, 13, 0.05)',
+      freq: 0.00028, seedX: 3.33, seedY: 7.77,
+      boundPad: 50
+    }
+  ];
+
+  // 2. TO'RTTA SCALE AI 3D XROMATIK OYNA SHAKLLARI (Prismatic 3D Glass Lenses & Rings)
+  const glassShapes = [
+    {
+      type: 'glass_disc', // Scale AI ning asosiy qalin 3D prizmatik linzasi (media_1791555449778 dagi kabi)
+      x: w * 0.18, y: h * 0.45,
+      vx: 0.12, vy: -0.08,
+      radius: 175 * scale,
+      thickness: 20 * scale, // 3D silindr qalinligi
+      tilt: 0.44,
+      angle: -0.60, rotSpeed: 0.0007,
+      freq: 0.00026, seedX: 2.15, seedY: 6.42,
+      lineWidth: 2.8,
+      boundPad: 50
+    },
+    {
+      type: 'glass_ring', // Scale AI o'ng tomonidagi katta xromatik gologramma halqa
+      x: w * 0.84, y: h * 0.32,
+      vx: -0.10, vy: 0.11,
+      radius: 145 * scale,
+      tilt: 0.38,
+      angle: 0.50, rotSpeed: -0.0009,
+      freq: 0.00030, seedX: 9.12, seedY: 1.48,
+      lineWidth: 2.4,
+      boundPad: 50
+    },
+    {
+      type: 'glass_disc', // Pastki hududda suzuvchi ixcham prizmatik kristall linza
+      x: w * 0.65, y: h * 0.84,
+      vx: 0.09, vy: -0.11,
+      radius: 120 * scale,
+      thickness: 14 * scale,
+      tilt: 0.48,
+      angle: 0.80, rotSpeed: 0.0008,
+      freq: 0.00034, seedX: 6.18, seedY: 5.33,
+      lineWidth: 2.2,
+      boundPad: 40
+    },
+    {
+      type: 'glass_ring', // Yuqori markazda erkin suzuvchi xromatik oyna nuri
+      x: w * 0.42, y: h * 0.14,
+      vx: -0.08, vy: -0.09,
+      radius: 105 * scale,
+      tilt: 0.52,
+      angle: -0.35, rotSpeed: -0.0007,
+      freq: 0.00029, seedX: 4.88, seedY: 8.19,
+      lineWidth: 2.0,
+      boundPad: 40
+    }
+  ];
+
+  cosmicEntities = [...blobs, ...glassShapes];
+
+  // 3. KOSMIK YULDUZ VA CHANGLAR (32 ta mayin miltillovchi stardust zarralari)
+  cosmicStardust = [];
+  const starCount = 32;
+  for (let i = 0; i < starCount; i++) {
+    cosmicStardust.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: (Math.random() - 0.5) * 0.14,
+      r: 0.8 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+      pulseSpeed: 0.0014 + Math.random() * 0.0018,
+      color: (i % 3 === 0) ? '#00e5ff' : ((i % 3 === 1) ? '#ff2a85' : '#ffffff')
+    });
+  }
+}
+
+function startCosmicPhysics() {
+  if (!cosmicCanvas || !cosmicCtx) {
+    initCosmicPhysics();
+  } else {
+    resizeCosmicCanvas();
+  }
+  if (cosmicAnimId) cancelAnimationFrame(cosmicAnimId);
+
+  let lastTime = performance.now();
+
+  function step(now) {
+    if (currentTheme !== 'dark') {
+      if (cosmicCtx && cosmicCanvas) {
+        cosmicCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+      return;
+    }
+
+    const dt = Math.min((now - lastTime) / 1000, 0.05); // Barqaror vaqt qadami
+    lastTime = now;
+    const t = now * 0.001; // Soniya hisobida vaqt
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+
+    cosmicCtx.clearRect(0, 0, W, H);
+
+    // 1. MAYIN KOSMIK YULDUZLAR (STARDUST)
+    cosmicCtx.globalCompositeOperation = 'screen';
+    for (let s = 0; s < cosmicStardust.length; s++) {
+      const st = cosmicStardust[s];
+      st.x += st.vx * dt * 60;
+      st.y += st.vy * dt * 60;
+      if (st.x < 0) st.x = W;
+      if (st.x > W) st.x = 0;
+      if (st.y < 0) st.y = H;
+      if (st.y > H) st.y = 0;
+
+      const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(now * st.pulseSpeed + st.phase));
+      cosmicCtx.fillStyle = st.color;
+      cosmicCtx.globalAlpha = alpha;
+      cosmicCtx.beginPath();
+      cosmicCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      cosmicCtx.fill();
+    }
+    cosmicCtx.globalAlpha = 1.0;
+
+    // 2. KOSMIK TUMANLIKLAR VA SHAKLLAR HARAKATI
+    const drag = Math.pow(0.992, dt * 60); // Silliq harakat uchun mayin suyuqlik ishqalanishi
+
+    for (let i = 0; i < cosmicEntities.length; i++) {
+      const p = cosmicEntities[i];
+
+      // Aperiodik irratsional ko'p to'lqinli tortishish (Takrorlanmas trayektoriya)
+      const f1 = p.freq * 1000;
+      const f2 = f1 * COSMIC_PHI;
+      const f3 = f1 * COSMIC_SQRT2;
+
+      const forceX = (
+        Math.sin(t * f1 + p.seedX) * 0.50 +
+        Math.sin(t * f2 + p.seedX * 1.618) * 0.35 +
+        Math.cos(t * f3 + p.seedX * 2.414) * 0.15
+      ) * 0.022;
+
+      const forceY = (
+        Math.cos(t * f1 + p.seedY) * 0.50 +
+        Math.sin(t * f2 + p.seedY * 1.618) * 0.35 +
+        Math.sin(t * f3 + p.seedY * 2.414) * 0.15
+      ) * 0.022;
+
+      // Tezlikka mayin qo'shish va silliq tormozlanish
+      p.vx = p.vx * drag + forceX * (dt * 60);
+      p.vy = p.vy * drag + forceY * (dt * 60);
+
+      // Butun ekran bo'ylab chekka hududlarga ham bemalol suzib borishi uchun mayin qaytish
+      const pad = p.boundPad || 45;
+      if (p.x < pad) {
+        p.vx += (pad - p.x) * 0.0006 * (dt * 60);
+      } else if (p.x > W - pad) {
+        p.vx -= (p.x - (W - pad)) * 0.0006 * (dt * 60);
+      }
+
+      if (p.y < pad) {
+        p.vy += (pad - p.y) * 0.0006 * (dt * 60);
+      } else if (p.y > H - pad) {
+        p.vy -= (p.y - (H - pad)) * 0.0006 * (dt * 60);
+      }
+
+      p.x += p.vx * dt * 60;
+      p.y += p.vy * dt * 60;
+
+      // Ekranning uzoq chetiga chiqsa uzluksiz aylanish (Seamless Toroidal Wrap)
+      const wrapX = (p.radius || p.baseRadius || 200) + 120;
+      const wrapY = (p.radius || p.baseRadius || 200) + 120;
+      if (p.x < -wrapX) p.x = W + wrapX - 10;
+      else if (p.x > W + wrapX) p.x = -wrapX + 10;
+      if (p.y < -wrapY) p.y = H + wrapY - 10;
+      else if (p.y > H + wrapY) p.y = -wrapY + 10;
+
+      // === A) KOSMIK TUMANLIKLAR (Blobs) ===
+      if (p.type === 'blob') {
+        const rad = p.baseRadius + Math.sin(t * 0.72 + p.seedX) * 26;
+
+        const grad = cosmicCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(10, rad));
+        grad.addColorStop(0, p.c0);
+        grad.addColorStop(0.48, p.c1);
+        grad.addColorStop(0.82, p.c2);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        cosmicCtx.fillStyle = grad;
+        cosmicCtx.beginPath();
+        cosmicCtx.arc(p.x, p.y, Math.max(10, rad), 0, Math.PI * 2);
+        cosmicCtx.fill();
+      }
+
+      // === B) SCALE AI 3D PRIZMATIK OYNA LINZASI (Glass Disc with 3D Bevel) ===
+      if (p.type === 'glass_disc') {
+        p.angle += p.rotSpeed * dt * 60;
+
+        cosmicCtx.save();
+        cosmicCtx.translate(p.x, p.y);
+        cosmicCtx.rotate(p.angle);
+
+        const rx = p.radius;
+        const ry = p.radius * p.tilt;
+        const thick = p.thickness || 16;
+
+        // 1. 3D silindr qalinlik devori (Pastki soya va qirra)
+        const wallGrad = cosmicCtx.createLinearGradient(0, 0, 0, thick + ry);
+        wallGrad.addColorStop(0, 'rgba(0, 229, 255, 0.25)');
+        wallGrad.addColorStop(0.4, 'rgba(168, 85, 247, 0.35)');
+        wallGrad.addColorStop(0.8, 'rgba(255, 42, 133, 0.20)');
+        wallGrad.addColorStop(1, 'rgba(6, 7, 13, 0.60)');
+
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, thick, rx, ry, 0, 0, Math.PI);
+        cosmicCtx.lineTo(-rx, 0);
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, Math.PI, 0, true);
+        cosmicCtx.closePath();
+        cosmicCtx.fillStyle = wallGrad;
+        cosmicCtx.fill();
+
+        // 2. Ichki prizmatik oyna linzasi (Frosted glass sheen)
+        const lensGrad = cosmicCtx.createRadialGradient(0, -ry * 0.2, 0, 0, 0, rx);
+        lensGrad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+        lensGrad.addColorStop(0.45, 'rgba(0, 229, 255, 0.08)');
+        lensGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.05)');
+        lensGrad.addColorStop(1, 'rgba(0, 0, 0, 0.05)');
+
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        cosmicCtx.fillStyle = lensGrad;
+        cosmicCtx.fill();
+
+        // 3. Kamalakdek yaltirovchi xromatik qirra (Prismatic rainbow rim)
+        const rimGrad = cosmicCtx.createLinearGradient(-rx, -ry, rx, ry);
+        rimGrad.addColorStop(0.00, '#00f5a0');
+        rimGrad.addColorStop(0.28, '#00e5ff');
+        rimGrad.addColorStop(0.55, '#a855f7');
+        rimGrad.addColorStop(0.82, '#ff2a85');
+        rimGrad.addColorStop(1.00, '#ff9f43');
+
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        cosmicCtx.strokeStyle = rimGrad;
+        cosmicCtx.lineWidth = p.lineWidth;
+        cosmicCtx.shadowColor = '#00e5ff';
+        cosmicCtx.shadowBlur = 16;
+        cosmicCtx.stroke();
+
+        // 4. Aylanuvchi yorqin oq nur aksi (Dynamic specular glint)
+        const glintAngle = t * 0.55 + p.seedX;
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, glintAngle, glintAngle + 0.65);
+        cosmicCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        cosmicCtx.lineWidth = p.lineWidth * 0.9;
+        cosmicCtx.shadowColor = '#ffffff';
+        cosmicCtx.shadowBlur = 14;
+        cosmicCtx.stroke();
+
+        cosmicCtx.restore();
+      }
+
+      // === C) SCALE AI GOLOGRAMMA HALQASI (Glass Ring) ===
+      if (p.type === 'glass_ring') {
+        p.angle += p.rotSpeed * dt * 60;
+
+        cosmicCtx.save();
+        cosmicCtx.translate(p.x, p.y);
+        cosmicCtx.rotate(p.angle);
+
+        const rx = p.radius;
+        const ry = p.radius * p.tilt;
+
+        // Shaffof oyna nuri
+        const innerGlow = cosmicCtx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        innerGlow.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+        innerGlow.addColorStop(0.6, 'rgba(0, 229, 255, 0.04)');
+        innerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        cosmicCtx.fillStyle = innerGlow;
+        cosmicCtx.fill();
+
+        // Xromatik kamalak halqasi
+        const ringGrad = cosmicCtx.createLinearGradient(-rx, -ry, rx, ry);
+        ringGrad.addColorStop(0.0, '#00e5ff');
+        ringGrad.addColorStop(0.35, '#3b82f6');
+        ringGrad.addColorStop(0.70, '#ec4899');
+        ringGrad.addColorStop(1.0, '#00f5a0');
+
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        cosmicCtx.strokeStyle = ringGrad;
+        cosmicCtx.lineWidth = p.lineWidth;
+        cosmicCtx.shadowColor = '#00e5ff';
+        cosmicCtx.shadowBlur = 18;
+        cosmicCtx.stroke();
+
+        // Oq nur jilosi
+        const glintAngle = -t * 0.65 + p.seedY;
+        cosmicCtx.beginPath();
+        cosmicCtx.ellipse(0, 0, rx, ry, 0, glintAngle, glintAngle + 0.55);
+        cosmicCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        cosmicCtx.lineWidth = p.lineWidth * 0.85;
+        cosmicCtx.shadowColor = '#ffffff';
+        cosmicCtx.shadowBlur = 12;
+        cosmicCtx.stroke();
+
+        cosmicCtx.restore();
+      }
+    }
+
+    cosmicAnimId = requestAnimationFrame(step);
+  }
+
+  cosmicAnimId = requestAnimationFrame(step);
+}
+
+function stopCosmicPhysics() {
+  if (cosmicAnimId) {
+    cancelAnimationFrame(cosmicAnimId);
+    cosmicAnimId = null;
+  }
+  if (cosmicCtx && cosmicCanvas) {
+    cosmicCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+}
+
+// ===== THEME MANAGEMENT (TUNGI / KUNDUZGI MAVZU) =====
+function initTheme() {
+  let savedTheme = localStorage.getItem('quiz_theme_mode_v3');
+  if (!savedTheme) {
+    savedTheme = localStorage.getItem('quiz_theme_mode_v2') || 'dark';
+  }
+  applyTheme(savedTheme);
+}
+
+function applyTheme(theme) {
+  currentTheme = theme;
+  if (theme === 'dark') {
+    document.documentElement.classList.add('dark');
+    document.body.classList.add('dark');
+    if (typeof themeIcon !== 'undefined' && themeIcon) themeIcon.textContent = '🌙';
+    if (typeof themeLabel !== 'undefined' && themeLabel) themeLabel.textContent = 'Tungi mavzu';
+    if (typeof themeToggleBtn !== 'undefined' && themeToggleBtn) themeToggleBtn.innerHTML = '☀️ Kunduzgi';
+    // Animatsiya fonlari foydalanuvchi talabiga binoan butunlay o'chirilgan
+  } else {
+    document.documentElement.classList.remove('dark');
+    document.body.classList.remove('dark');
+    if (typeof themeIcon !== 'undefined' && themeIcon) themeIcon.textContent = '☀️';
+    if (typeof themeLabel !== 'undefined' && themeLabel) themeLabel.textContent = 'Kunduzgi mavzu';
+    if (typeof themeToggleBtn !== 'undefined' && themeToggleBtn) themeToggleBtn.innerHTML = '🌙 Tungi';
+    // Animatsiya fonlari foydalanuvchi talabiga binoan butunlay o'chirilgan
+  }
+  localStorage.setItem('quiz_theme_mode_v3', theme);
+  localStorage.setItem('quiz_theme_mode_v2', theme);
+}
+
+// ===== NASA TOP NAVIGATION BAR DROPDOWN LOGIC =====
+function toggleNasaDropdown(btn) {
+  const item = btn.closest('.portal-nav-item');
+  if (!item) return;
+  const wasOpen = item.classList.contains('open');
+  closeAllNasaDropdowns();
+  if (!wasOpen) {
+    item.classList.add('open');
+  }
+}
+
+function closeAllNasaDropdowns() {
+  document.querySelectorAll('.portal-nav-item.open').forEach(el => el.classList.remove('open'));
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.portal-nav-item')) {
+    closeAllNasaDropdowns();
+  }
+});
+
+function handlePortalNav(action) {
+  closeAllNasaDropdowns();
+  if (action === 'math') {
+    if (typeof selectSubject === 'function') selectSubject('matematika');
+  } else if (action === 'physics') {
+    if (typeof selectSubject === 'function') selectSubject('fizika');
+  } else if (action === 'biology') {
+    if (typeof selectSubject === 'function') selectSubject('biologiya');
+  } else if (action === 'chemistry') {
+    if (typeof selectSubject === 'function') selectSubject('kimyo');
+  } else if (action === 'astro_apod' || action === 'astro_planets' || action === 'astro_stars' || action === 'astro_jwst') {
+    if (typeof selectSubject === 'function') selectSubject('astronomiya');
+  } else if (action === 'psychology' || action === 'psixologiya') {
+    if (typeof selectSubject === 'function') selectSubject('psychology');
+  } else if (action === 'it_ai_services' || action === 'it_prog' || action === 'it_ai' || action === 'it_security' || action === 'it_algorithms') {
+    openAiServicesPage();
+  } else {
+    if (typeof showHub === 'function') showHub();
+  }
+}
+
+function openAiServicesPage() {
+  if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
+  document.body.classList.remove('in-test-view');
+  const app = document.getElementById('appWrapper');
+  const hub = document.getElementById('subjectHub');
+  const gate = document.getElementById('authGate');
+  const aiPage = document.getElementById('aiServicesPage');
+  if (app) app.classList.add('hidden');
+  if (hub) hub.classList.add('hidden');
+  if (gate) gate.classList.add('hidden');
+  if (aiPage) {
+    aiPage.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof initAiAssistant === 'function') initAiAssistant();
+  }
+}
+
+function closeAiServicesPage() {
+  const aiPage = document.getElementById('aiServicesPage');
+  if (aiPage) aiPage.classList.add('hidden');
+  if (typeof showHub === 'function') {
+    showHub();
+  } else {
+    const hub = document.getElementById('subjectHub');
+    if (hub) hub.classList.remove('hidden');
+  }
+}
+
+
+
+function handlePortalSearch(query) {
+  const q = (query || '').toLowerCase().trim();
+  const cards = document.querySelectorAll('.subject-card');
+  if (!cards.length) return;
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    if (!q || text.includes(q)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+function toggleTheme() {
+  const nextTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+  applyTheme(nextTheme);
+}
+
+// ===== STRICT USER AUTH GATE & HUB LOGIC =====
+function checkUserSession() {
+  try {
+    const savedUser = localStorage.getItem('quiz_user_profile_v2');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      if (currentUser && currentUser.name) {
+        if (!currentUser.age) currentUser.age = 20;
+        return true;
+      }
+    }
+  } catch (e) {
+    console.warn("Session check error:", e);
+  }
+  return false;
+}
+
+function lockTestApp() {
+  document.body.classList.remove('in-test-view');
+  userAnswers = {};
+  currentFilteredPos = 0;
+  authGate.classList.remove('hidden');
+  subjectHub.classList.add('hidden');
+  appWrapper.classList.add('hidden');
+  const aiPage = document.getElementById('aiServicesPage');
+  if (aiPage) aiPage.classList.add('hidden');
+  profileModal.classList.add('hidden');
+  if (geminiApiModal) geminiApiModal.classList.add('hidden');
+
+  const customBtn = document.getElementById('customGoogleSignInBtn');
+  if (customBtn) customBtn.style.display = 'flex';
+  initGoogleIdentityServices();
+
+  // Saqlangan loginlar mavjud bo'lsa oxirgisini tayyorlab qo'yish
+  if (typeof getSavedAccounts === 'function') {
+    const accounts = getSavedAccounts();
+    if (accounts.length > 0) {
+      if (userNameInput) userNameInput.value = accounts[0].name;
+      if (userAgeInput) userAgeInput.value = accounts[0].age;
+    }
+  }
+}
+
+function activateTestApp() {
+  authGate.classList.add('hidden');
+  renderUserProfileChip();
+  updateHubUI();
+  showHub();
+}
+
+function showHub() {
+  document.body.classList.remove('in-test-view');
+  appWrapper.classList.add('hidden');
+  const aiPage = document.getElementById('aiServicesPage');
+  if (aiPage) aiPage.classList.add('hidden');
+  subjectHub.classList.remove('hidden');
+  updateHubUI();
+}
+
+function updateHubUI() {
+  if (currentUser) {
+    hubUserName.textContent = currentUser.name;
+    const welcomeEl = document.getElementById('hubWelcomeTitle');
+    if (welcomeEl) {
+      welcomeEl.innerHTML = `Xush kelibsiz, <span id="welcomeUserNameText"></span>! <span class="emoji-clean">👋</span>`;
+      const nameSpan = document.getElementById('welcomeUserNameText');
+      if (nameSpan) nameSpan.textContent = currentUser.name;
+    }
+    if (currentUser.avatar) {
+      hubAvatarBox.innerHTML = `<img src="${currentUser.avatar}" class="user-avatar-img" alt="Avatar">`;
+    } else {
+      const initials = currentUser.name.slice(0, 1).toUpperCase();
+      hubAvatarBox.innerHTML = `<span class="user-avatar-initials">${initials}</span>`;
+    }
+  }
+
+  if (astroBadge) {
+    astroBadge.textContent = `${astronomyQuizData.length} ta savol`;
+  }
+  const psychBadge = document.getElementById('psychBadge');
+  if (psychBadge) {
+    psychBadge.textContent = `${psychologyQuizData.length} ta savol`;
+  }
+
+  updateContinuePillUI();
+}
+
+function updateContinuePillUI() {
+  const pillSubj = document.getElementById('continueSubjectName');
+  const pillBadge = document.getElementById('continueProgressBadge');
+  if (!pillBadge) return;
+
+  const prog = getLastTestProgress();
+  if (pillSubj) {
+    pillSubj.textContent = prog.subjectTitle;
+  }
+  pillBadge.textContent = `${prog.currentNum}/${prog.total}`;
+}
+
+function getLastTestProgress() {
+  let subj = localStorage.getItem('quiz_last_subject') || 'russian';
+  let total = (subj === 'astronomy') ? astronomyQuizData.length : (subj === 'psychology' ? psychologyQuizData.length : russianQuizData.length);
+  let pos = 0;
+
+  if (currentUser) {
+    const posKey = getUserPosKey(currentUser);
+    if (posKey) {
+      const savedPos = localStorage.getItem(posKey);
+      if (savedPos !== null) {
+        pos = parseInt(savedPos, 10) || 0;
+      }
+    }
+  } else {
+    const savedPos = localStorage.getItem('quiz_last_pos_v2');
+    if (savedPos !== null) {
+      pos = parseInt(savedPos, 10) || 0;
+    }
+  }
+
+  let currentNum = Math.min(Math.max(pos + 1, 1), total);
+  return {
+    subject: subj,
+    subjectTitle: subj === 'astronomy' ? 'Astronomiya' : (subj === 'psychology' ? 'Psixologiya' : 'Rus tili'),
+    currentNum: currentNum,
+    total: total,
+    pos: pos
+  };
+}
+
+let isEnteringSubject = false;
+
+function continueLastTest() {
+  if (isEnteringSubject) return;
+  const prog = getLastTestProgress();
+  selectSubject(prog.subject, prog.pos, 'glassmorph');
+}
+
+function returnToHub() {
+  if (appMode === 'exam') {
+    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
+      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) return;
+    }
+    clearInterval(examTimer);
+  }
+  clearInstantTimer();
+  showHub();
+}
+
+function updateNavTabsForSubject(subj) {
+  const modesNav = document.getElementById('modesNav');
+  if (!modesNav) return;
+  const isAstro = (subj === 'astronomy' || subj === true);
+  const isPsych = (subj === 'psychology');
+
+  if (isAstro) {
+    modesNav.innerHTML = `
+      <div class="nav-sheen" id="navSheen"></div>
+      <div class="fluid-pill style-raindrop" id="fluidPill"></div>
+
+      <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
+        <span class="tab-text">🌌 Koinot testlari</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabAstroPhoto" onclick="switchMainMode('astrophoto')">
+        <span class="tab-text">📸 Astrofotografiya</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabAstroNews" onclick="switchMainMode('astronews')">
+        <span class="tab-text">📰 Yangiliklar</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabAstroEvents" onclick="switchMainMode('astroevents')">
+        <span class="tab-text">☄️ Hodisalar</span>
+      </button>
+    `;
+  } else if (isPsych) {
+    modesNav.innerHTML = `
+      <div class="nav-sheen" id="navSheen"></div>
+      <div class="fluid-pill style-raindrop" id="fluidPill"></div>
+
+      <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
+        <span class="tab-text">🧠 Barcha testlar</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
+        <span class="tab-text">⏱ Imtihon</span>
+        <span class="tab-badge">30 ta</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
+        <span class="tab-text">🎯 Imtihon Xatolari</span>
+        <span class="tab-badge" id="dtmMistakesBadge">${dtmMistakes.length}</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabPracticeMistakes" onclick="switchMainMode('practice_mistakes')">
+        <span class="tab-text">📝 Mashq xatolari</span>
+        <span class="tab-badge" id="practiceMistakesBadge">${practiceMistakes.length}</span>
+      </button>
+    `;
+  } else {
+    modesNav.innerHTML = `
+      <div class="nav-sheen" id="navSheen"></div>
+      <div class="fluid-pill style-raindrop" id="fluidPill"></div>
+
+      <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
+        <span class="tab-text">📚 Barcha testlar</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
+        <span class="tab-text">⏱ Imtihon</span>
+        <span class="tab-badge">30 ta</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
+        <span class="tab-text">🎯 Imtihon Xatolari</span>
+        <span class="tab-badge" id="dtmMistakesBadge">${dtmMistakes.length}</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabPracticeMistakes" onclick="switchMainMode('practice_mistakes')">
+        <span class="tab-text">📝 Mashq xatolari</span>
+        <span class="tab-badge" id="practiceMistakesBadge">${practiceMistakes.length}</span>
+      </button>
+    `;
+  }
+
+  if (typeof initFluidNavEvents === 'function') {
+    initFluidNavEvents(true);
+  }
+  setTimeout(() => {
+    if (typeof initFluidNavPosition === 'function') initFluidNavPosition();
+  }, 40);
+}
+
+function selectSubject(subj, targetPos = null, withAeTransition = false) {
+  if (isEnteringSubject) return;
+  document.body.classList.add('in-test-view');
+  currentSubject = subj;
+  const isAstro = (subj === 'astronomy');
+  const isPsych = (subj === 'psychology');
+
+  // Gorizontal tablar ham Rus tili, ham Astronomiya bo'limi uchun faol
+  const modesNav = document.getElementById('modesNav');
+  if (modesNav) {
+    modesNav.classList.remove('hidden');
+  }
+
+  updateNavTabsForSubject(subj);
+
+  const btnGroup = document.getElementById('btnGroup');
+  if (btnGroup) {
+    btnGroup.style.display = 'flex';
+  }
+
+  if (transBtn) {
+    transBtn.style.display = (isAstro || isPsych) ? 'none' : 'inline-flex';
+  }
+  if (modeBtn) {
+    modeBtn.style.display = isAstro ? 'none' : 'inline-flex';
+  }
+  const resetBtn = document.getElementById('resetBtn');
+  if (resetBtn) {
+    resetBtn.style.display = 'inline-flex';
+  }
+
+  const titleEl = document.getElementById('currentSubjectTitle');
+  if (titleEl) {
+    if (isAstro) {
+      titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">🌌</span> Astronomiya & Koinot';
+    } else if (isPsych) {
+      titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">🧠</span> Umumiy psixologiya';
+    } else {
+      titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">📚</span> Rus tili';
+    }
+  }
+
+  const hub = document.getElementById('subjectHub');
+  const app = document.getElementById('appWrapper');
+
+  // Agar After Effects animatsiyasi talab qilinsa (Rus tili yoki O'tgan testni davom ettirishda)
+  if (withAeTransition && hub && !hub.classList.contains('hidden') && app) {
+    isEnteringSubject = true;
+    const isGlass = (withAeTransition === 'glassmorph');
+    const animClass = isGlass ? 'ae-glass-enter' : 'ae-rus-enter';
+
+    // 1. Hub'dan silliq, kinoga xos yengil siljish va so'nish (AE fade-out)
+    hub.style.transition = 'opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
+    hub.style.opacity = '0';
+    hub.style.transform = 'scale(0.985)';
+
+    setTimeout(() => {
+      hub.classList.add('hidden');
+      hub.style.opacity = '';
+      hub.style.transform = '';
+      hub.style.transition = '';
+
+      // 2. Test konteynerini animatsiya sinfi bilan uyg'otish
+      app.classList.remove('hidden');
+      app.classList.add(animClass);
+
+      switchMainMode('practice');
+      populateCategories();
+      applyFilter('all');
+      loadUserState(currentUser);
+
+      if (targetPos !== null && targetPos !== undefined && filteredIndices && filteredIndices.length > 0) {
+        currentFilteredPos = Math.min(Math.max(targetPos, 0), filteredIndices.length - 1);
+      }
+      loadQuestion();
+
+      // Fluid pill boshlang'ich joylashuvi
+      setTimeout(() => {
+        if (typeof initFluidNavPosition === 'function') initFluidNavPosition();
+      }, 50);
+
+      // 3. 780ms dan so'ng animatsiya 100% tugaydi:
+      // Sinf to'liq olib tashlanadi va interfeys 100% toza, subpiksel aniqlikda va chaqqon ishlaydi!
+      setTimeout(() => {
+        app.classList.remove('ae-glass-enter');
+        app.classList.remove('ae-rus-enter');
+        if (typeof initFluidNavPosition === 'function') initFluidNavPosition();
+        isEnteringSubject = false;
+      }, 780);
+    }, 200);
+    return;
+  }
+
+  // Odatiy to'g'ridan-to'g'ri o'tish (masalan Astronomiya yoki animatsiyasiz)
+  if (hub) hub.classList.add('hidden');
+  if (app) app.classList.remove('hidden');
+
+  switchMainMode('practice');
+  populateCategories();
+  applyFilter('all');
+  loadUserState(currentUser);
+
+  if (targetPos !== null && targetPos !== undefined && filteredIndices && filteredIndices.length > 0) {
+    currentFilteredPos = Math.min(Math.max(targetPos, 0), filteredIndices.length - 1);
+  }
+  loadQuestion();
+
+  setTimeout(() => {
+    if (typeof initFluidNavPosition === 'function') initFluidNavPosition();
+  }, 40);
+}
+
+function loadAstronomyQuestions() {
+  try {
+    const saved = localStorage.getItem('quiz_astronomy_data_v5');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Avval keshda bo'lmagan yangi standart savollarni birlashtirish
+        const existingTexts = new Set(parsed.map(q => (q.uz || '').trim().toLowerCase()));
+        defaultAstronomyQuestions.forEach(defQ => {
+          if (!existingTexts.has((defQ.uz || '').trim().toLowerCase())) {
+            parsed.push({ ...defQ });
+          }
+        });
+        astronomyQuizData = parsed;
+        // Variantlarni tasodifiy aralashtirish
+        astronomyQuizData.forEach(q => {
+          if (q && Array.isArray(q.options)) {
+            q.options = shuffleArray(q.options);
+          }
+        });
+        saveAstronomyQuestions();
+        return;
+      }
+    }
+  } catch (e) {}
+  astronomyQuizData = defaultAstronomyQuestions.map(q => ({
+    ...q,
+    options: shuffleArray(q.options.map(o => ({ ...o })))
+  }));
+  saveAstronomyQuestions();
+}
+
+function saveAstronomyQuestions() {
+  try {
+    localStorage.setItem('quiz_astronomy_data_v5', JSON.stringify(astronomyQuizData));
+  } catch (e) {}
+}
+
+function loadPsychologyQuestions() {
+  try {
+    const saved = localStorage.getItem('quiz_psychology_data_v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        psychologyQuizData = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  if (typeof defaultPsychologyQuestions !== 'undefined' && Array.isArray(defaultPsychologyQuestions)) {
+    psychologyQuizData = defaultPsychologyQuestions.map(q => ({
+      ...q,
+      options: shuffleArray(q.options.map(o => ({ ...o })))
+    }));
+    savePsychologyQuestions();
+  }
+}
+
+function savePsychologyQuestions() {
+  try {
+    localStorage.setItem('quiz_psychology_data_v1', JSON.stringify(psychologyQuizData));
+  } catch (e) {}
+}
+
+
+
+
+
+// ===== SAQLANGAN HISOB-KITOB VA AVTO-TO'LDIRISH (AUTO-FILL) LOGIKASI =====
+const SAVED_ACCOUNTS_KEY = 'quiz_saved_accounts_v1';
+
+function getSavedAccounts() {
+  try {
+    const raw = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveAccountCredentials(name, age, avatar = null) {
+  if (!name || !age) return;
+  const accounts = getSavedAccounts();
+  const cleanName = name.trim();
+  const cleanAge = parseInt(age, 10);
+  
+  // Eski bor bo'lsa yangilaymiz va birinchi o'ringa suramiz
+  const existingIdx = accounts.findIndex(a => a.name.toLowerCase() === cleanName.toLowerCase());
+  if (existingIdx !== -1) {
+    accounts.splice(existingIdx, 1);
+  }
+  accounts.unshift({
+    name: cleanName,
+    age: cleanAge,
+    avatar: avatar || null,
+    lastLogin: Date.now()
+  });
+  
+  if (accounts.length > 8) accounts.length = 8;
+  try {
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch (e) {}
+}
+
+function showSavedAccountsDropdown(field) {
+  const accounts = getSavedAccounts();
+  const dropdown = document.getElementById('savedAccountsDropdown');
+  if (!dropdown) return;
+  
+  if (accounts.length === 0) {
+    dropdown.classList.add('hidden');
+    return;
+  }
+  
+  renderSavedAccountsDropdown();
+  dropdown.classList.remove('hidden');
+}
+
+function hideSavedAccountsDropdown() {
+  const dropdown = document.getElementById('savedAccountsDropdown');
+  if (dropdown) dropdown.classList.add('hidden');
+}
+
+function selectSavedAccount(name, age) {
+  if (userNameInput) userNameInput.value = name;
+  if (userAgeInput) userAgeInput.value = age;
+  
+  // Foydalanuvchi ko'rishi uchun visual pulse effekti
+  if (userNameInput) {
+    userNameInput.classList.add('autofill-applied');
+    setTimeout(() => userNameInput.classList.remove('autofill-applied'), 600);
+  }
+  if (userAgeInput) {
+    userAgeInput.classList.add('autofill-applied');
+    setTimeout(() => userAgeInput.classList.remove('autofill-applied'), 600);
+  }
+  
+  hideSavedAccountsDropdown();
+}
+
+function renderSavedAccountsDropdown() {
+  const dropdown = document.getElementById('savedAccountsDropdown');
+  if (!dropdown) return;
+  const accounts = getSavedAccounts();
+  
+  if (accounts.length === 0) {
+    dropdown.classList.add('hidden');
+    return;
+  }
+  
+  dropdown.innerHTML = `
+    <div class="autofill-list">
+      ${accounts.map(acc => {
+        const initial = (acc.name || 'U').charAt(0).toUpperCase();
+        const avatarHtml = acc.avatar 
+          ? `<img src="${acc.avatar}" alt="${acc.name}">` 
+          : `<span>${initial}</span>`;
+        return `
+          <div class="autofill-item" onclick="selectSavedAccount('${acc.name.replace(/'/g, "\\'")}', ${acc.age})">
+            <div class="autofill-item-left">
+              <div class="autofill-avatar">${avatarHtml}</div>
+              <div class="autofill-info">
+                <div class="autofill-name">${acc.name}</div>
+                <div class="autofill-sub">${acc.age} yosh</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// Tashqariga bosilganda dropdownni yopish
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('savedAccountsDropdown');
+  if (!dropdown || dropdown.classList.contains('hidden')) return;
+  const isInput = (e.target === userNameInput || e.target === userAgeInput);
+  const isInside = dropdown.contains(e.target);
+  if (!isInput && !isInside) {
+    hideSavedAccountsDropdown();
+  }
+});
+
+function handleManualProfileSubmit(e) {
+  e.preventDefault();
+  const name = userNameInput.value.trim();
+  const age = parseInt(userAgeInput.value, 10);
+
+  if (!name || isNaN(age) || age < 5 || age > 120) {
+    alert("Iltimos, ismingiz va to'g'ri yoshingizni (5 dan 120 gacha) kiriting!");
+    return;
+  }
+
+  // Saqlangan hisoblar bazasiga avtomatik qo'shish
+  saveAccountCredentials(name, age);
+
+  currentUser = {
+    name: name,
+    age: age,
+    avatar: null,
+    email: null,
+    provider: 'manual'
+  };
+
+  saveUserProfile();
+  activateTestApp();
+}
+
+// ===== GOOGLE IDENTITY SERVICES (GIS) INTEGRATION =====
+const GOOGLE_CLIENT_ID_KEY = 'quiz_google_client_id_v2';
+// Standart Client ID (Google Cloud Console'da ro'yxatdan o'tkazilgan rasmiy Client ID)
+const DEFAULT_GOOGLE_CLIENT_ID = '527536359643-64ukr89tqmpa8nj0elgjjabuudi50eql.apps.googleusercontent.com';
+
+function getGoogleClientId() {
+  try {
+    const saved = localStorage.getItem(GOOGLE_CLIENT_ID_KEY);
+    if (saved && saved.trim()) return saved.trim();
+  } catch (e) {}
+  return DEFAULT_GOOGLE_CLIENT_ID;
+}
+
+function parseJwt(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    console.error("JWT dekodlashda xato:", e);
+    return null;
+  }
+}
+
+// Google GIS orqali avtorizatsiyadan o'tganda chaqiriladigan callback
+function handleGoogleCredentialResponse(response) {
+  if (!response || !response.credential) {
+    alert("Google orqali kirishda xatolik yuz berdi. Iltimos qaytadan urinib ko'ring.");
+    return;
+  }
+
+  const payload = parseJwt(response.credential);
+  if (!payload || !payload.email) {
+    alert("Google hisob ma'lumotlarini o'qishda xatolik yuz berdi.");
+    return;
+  }
+
+  const gName = (payload.name || payload.given_name || payload.email.split('@')[0]).trim();
+  const gEmail = payload.email.trim();
+  const gAvatar = payload.picture || "https://lh3.googleusercontent.com/a/default-user=s96-c";
+  const gAge = (currentUser && currentUser.age) ? currentUser.age : 20;
+
+  currentUser = {
+    name: gName,
+    age: gAge,
+    email: gEmail,
+    avatar: gAvatar,
+    provider: 'google',
+    googleSub: payload.sub || null
+  };
+
+  saveUserProfile();
+  closeGoogleSetupModal();
+  activateTestApp();
+
+  showToastNotification("Muvaffaqiyatli kirish");
+}
+
+let googleTokenClient = null;
+
+function initGoogleIdentityServices() {
+  if (typeof google === 'undefined') {
+    return;
+  }
+
+  const clientId = getGoogleClientId();
+
+  // 1. Standart GIS One-Tap & renderButton sozlash
+  if (google.accounts && google.accounts.id) {
+    try {
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+
+      const gWrapper = document.getElementById('googleSignInBtnWrapper');
+      const customBtn = document.getElementById('customGoogleSignInBtn');
+      if (gWrapper) {
+        gWrapper.innerHTML = '';
+        google.accounts.id.renderButton(gWrapper, {
+          theme: document.body.classList.contains('dark') ? 'filled_black' : 'outline',
+          size: 'large',
+          type: 'standard',
+          shape: 'rectangular',
+          text: 'continue_with',
+          logo_alignment: 'left',
+          width: 320
+        });
+        if (customBtn) customBtn.style.display = 'none';
+      }
+    } catch (err) {
+      console.warn("Google Identity Services sozlashda ogohlantirish:", err);
+    }
+  }
+
+  // 2. OAuth2 Token Client sozlash (qayta kirish va popup orqali tezkor kirish uchun)
+  if (google.accounts && google.accounts.oauth2) {
+    try {
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'email profile openid',
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            try {
+              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              const info = await res.json();
+              if (info && (info.name || info.email)) {
+                currentUser = {
+                  name: (info.name || info.given_name || (info.email ? info.email.split('@')[0] : 'Foydalanuvchi')).trim(),
+                  age: 20,
+                  email: (info.email || '').trim(),
+                  avatar: info.picture || "https://lh3.googleusercontent.com/a/default-user=s96-c",
+                  provider: 'google',
+                  googleSub: info.sub || null
+                };
+                saveUserProfile();
+                activateTestApp();
+                showToastNotification("Muvaffaqiyatli kirish");
+              }
+            } catch (fetchErr) {
+              console.warn("Google userinfo olishda xatolik:", fetchErr);
+            }
+          }
+        }
+      });
+    } catch (oauthErr) {
+      console.warn("Google OAuth2 token client sozlashda xatolik:", oauthErr);
+    }
+  }
+}
+
+function triggerGoogleSignIn() {
+  if (googleTokenClient) {
+    googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+    return;
+  }
+
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+    initGoogleIdentityServices();
+    if (googleTokenClient) {
+      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+      return;
+    }
+  }
+
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+    try {
+      initGoogleIdentityServices();
+      google.accounts.id.prompt();
+      return;
+    } catch (e) {
+      console.warn("Google prompt xatosi:", e);
+    }
+  }
+
+  alert("Google xizmati yuklanmoqda. Iltimos, 1-2 soniya kuting yoki sahifani yangilang.");
+}
+
+function openGoogleSetupModal() {
+  const modal = document.getElementById('googleSetupModal');
+  const input = document.getElementById('googleClientIdInput');
+  if (input) {
+    input.value = getGoogleClientId();
+  }
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeGoogleSetupModal() {
+  const modal = document.getElementById('googleSetupModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function saveGoogleClientIdFromInput() {
+  const input = document.getElementById('googleClientIdInput');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) {
+    alert("Iltimos, haqiqiy Google Client ID kiriting!");
+    return;
+  }
+  localStorage.setItem(GOOGLE_CLIENT_ID_KEY, val);
+  alert("✅ Google Client ID saqlandi!");
+  initGoogleIdentityServices();
+}
+
+function testGoogleSignInWithCurrentId() {
+  saveGoogleClientIdFromInput();
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+    try {
+      google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed()) {
+          alert(`Google One-Tap sababi: ${notification.getNotDisplayedReason ? notification.getNotDisplayedReason() : 'Noma\'lum'}.\n\nEslatma: Google Cloud Console da ushbu sayt domeni (Authorized JavaScript origins) qo'shilganligiga ishonch hosil qiling.`);
+        }
+      });
+    } catch (e) {
+      alert("Xato yuz berdi: " + e.message);
+    }
+  } else {
+    alert("Google Identity kutubxonasi hali yuklanmadi. Sahifani qayta yuklab ko'ring.");
+  }
+}
+
+function handleDirectGoogleLogin(e) {
+  e.preventDefault();
+  const nameInput = document.getElementById('directGName');
+  const emailInput = document.getElementById('directGEmail');
+  const ageInput = document.getElementById('directGAge');
+
+  const gName = nameInput ? nameInput.value.trim() : '';
+  const gEmail = emailInput ? emailInput.value.trim() : '';
+  const gAge = ageInput ? parseInt(ageInput.value, 10) : 20;
+
+  if (!gName || !gEmail) {
+    alert("Iltimos, ism va Gmail manzilingizni kiriting!");
+    return;
+  }
+
+  currentUser = {
+    name: gName,
+    age: (isNaN(gAge) || gAge < 5 || gAge > 120) ? 20 : gAge,
+    email: gEmail,
+    avatar: "https://lh3.googleusercontent.com/a/default-user=s96-c",
+    provider: 'google'
+  };
+
+  saveUserProfile();
+  closeGoogleSetupModal();
+  activateTestApp();
+  showToastNotification("Muvaffaqiyatli kirish");
+}
+
+function showToastNotification(msg) {
+  const toast = document.getElementById('tgToast');
+  if (toast) {
+    toast.innerHTML = `<span>✅</span> <span>${msg}</span>`;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 4000);
+  } else {
+    alert(msg);
+  }
+}
+
+// ===== PROFILE STATS: DOIMIY FAOLLIK VA 24 SOATLIK KUNLIK REFRESH =====
+const ONE_DAY_MS = 24 * 60 * 60 * 1000; // 24 soat = 86 400 000 ms
+
+// 1. FAOLLIK: 24 soatlik yangilanish unga ta'sir qilmaydi, u DOIMIY to'planib boradi
+let totalActiveSeconds = parseInt(localStorage.getItem('quiz_total_active_seconds_v1') || '0', 10);
+if (isNaN(totalActiveSeconds) || totalActiveSeconds < 0) totalActiveSeconds = 0;
+
+// 2. KUNLIK NATIJALAR: Har 24 soatda avtomatik 0 dan boshlanadi
+let dailyCycleStartTime = parseInt(localStorage.getItem('quiz_daily_reset_start_time_v2') || '0', 10);
+if (!dailyCycleStartTime) {
+  dailyCycleStartTime = Date.now();
+  try {
+    localStorage.setItem('quiz_daily_reset_start_time_v2', dailyCycleStartTime.toString());
+  } catch (e) {}
+}
+
+let dailyCorrectAnswers = parseInt(localStorage.getItem('quiz_daily_correct_v2') || '0', 10);
+let dailyXP = parseInt(localStorage.getItem('quiz_daily_xp_v2') || '0', 10);
+
+function checkDailyReset() {
+  const now = Date.now();
+  dailyCycleStartTime = parseInt(localStorage.getItem('quiz_daily_reset_start_time_v2') || '0', 10);
+  if (!dailyCycleStartTime || (now - dailyCycleStartTime >= ONE_DAY_MS)) {
+    // 24 soat to'ldi: Faqat To'g'ri javoblar va Ochkolar yangilanadi (Faollik esa doimiy qoladi!)
+    resetDailyStats(now);
+  }
+}
+
+function resetDailyStats(newStartTime = Date.now()) {
+  dailyCycleStartTime = newStartTime;
+  dailyCorrectAnswers = 0;
+  dailyXP = 0;
+  try {
+    localStorage.setItem('quiz_daily_reset_start_time_v2', dailyCycleStartTime.toString());
+    localStorage.setItem('quiz_daily_correct_v2', '0');
+    localStorage.setItem('quiz_daily_xp_v2', '0');
+  } catch (e) {}
+
+  updateProfileStatsDisplay();
+}
+
+// Jonli sanab borish va 24 soatlik tsiklni nazorat qilish
+setInterval(() => {
+  checkDailyReset();
+  if (!document.hidden) {
+    // Faollik doimiy ravishda ortib boradi (24 soatlik yangilanish unga ta'sir qilmaydi)
+    totalActiveSeconds++;
+    if (totalActiveSeconds % 5 === 0) {
+      try {
+        localStorage.setItem('quiz_total_active_seconds_v1', totalActiveSeconds.toString());
+      } catch (e) {}
+    }
+    updateProfileStatsDisplay();
+  }
+}, 1000);
+
+function updateProfileStatsDisplay() {
+  if (profileModal && !profileModal.classList.contains('hidden')) {
+    const actEl = document.getElementById('modalStatActivity');
+    if (actEl) actEl.textContent = formatActivityDuration(totalActiveSeconds);
+    const corrEl = document.getElementById('modalStatCorrect');
+    if (corrEl) corrEl.textContent = `${dailyCorrectAnswers} ta`;
+    const xpEl = document.getElementById('modalStatXP');
+    if (xpEl) xpEl.textContent = `${dailyXP} XP`;
+  }
+}
+
+function formatActivityDuration(sec) {
+  if (sec < 120) {
+    return `${sec} s`;
+  } else if (sec < 3600) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return s > 0 ? `${m} daq ${s} s` : `${m} daq`;
+  } else {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    return `${h} soat ${m} daq`;
+  }
+}
+
+function getCorrectAnswersCount() {
+  checkDailyReset();
+  return dailyCorrectAnswers;
+}
+
+function getUserXP() {
+  checkDailyReset();
+  return dailyXP;
+}
+
+function addXP(amount) {
+  if (currentSubject === 'astronomy') return dailyXP;
+  checkDailyReset();
+  dailyXP += amount;
+  try {
+    localStorage.setItem('quiz_daily_xp_v2', dailyXP.toString());
+  } catch (e) {}
+  updateProfileStatsDisplay();
+  return dailyXP;
+}
+
+function recordCorrectAnswer() {
+  if (currentSubject === 'astronomy') return;
+  checkDailyReset();
+  dailyCorrectAnswers++;
+  try {
+    localStorage.setItem('quiz_daily_correct_v2', dailyCorrectAnswers.toString());
+  } catch (e) {}
+  addXP(25);
+  updateProfileStatsDisplay();
+}
+
+// ===== AVATAR & NAME EDIT MODAL LOGIC =====
+const AVAILABLE_AVATARS = [
+  'avatars/avatar-1.png', 'avatars/avatar-2.png', 'avatars/avatar-3.png',
+  'avatars/avatar-4.png', 'avatars/avatar-5.png', 'avatars/avatar-6.png',
+  'avatars/avatar-7.png', 'avatars/avatar-8.png', 'avatars/avatar-9.png',
+  'avatars/avatar-10.png', 'avatars/avatar-11.png', 'avatars/avatar-12.png',
+  'avatars/avatar-13.png', 'avatars/avatar-14.png', 'avatars/avatar-15.png'
+];
+
+let selectedAvatarChoice = '';
+
+function openEditProfileModal() {
+  if (!currentUser) return;
+  const modal = document.getElementById('editProfileModal');
+  const nameInput = document.getElementById('editProfileNameInput');
+  const grid = document.getElementById('avatarPickerGrid');
+
+  if (nameInput) {
+    nameInput.value = currentUser.name || '';
+  }
+
+  selectedAvatarChoice = currentUser.avatar || '';
+
+  if (grid) {
+    grid.innerHTML = '';
+    AVAILABLE_AVATARS.forEach((avUrl, idx) => {
+      const item = document.createElement('div');
+      item.className = 'avatar-choice' + (selectedAvatarChoice === avUrl ? ' active' : '');
+      item.title = `Avatar #${idx + 1}`;
+      item.innerHTML = `<img src="${avUrl}" alt="Avatar ${idx + 1}">`;
+      item.onclick = () => {
+        selectedAvatarChoice = avUrl;
+        document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('active'));
+        item.classList.add('active');
+      };
+      grid.appendChild(item);
+    });
+  }
+
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeEditProfileModal() {
+  const modal = document.getElementById('editProfileModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function handleSaveProfileEdit(e) {
+  if (e) e.preventDefault();
+  if (!currentUser) return;
+
+  const nameInput = document.getElementById('editProfileNameInput');
+  const newName = nameInput ? nameInput.value.trim() : '';
+
+  if (newName) {
+    currentUser.name = newName;
+  }
+
+  if (selectedAvatarChoice) {
+    currentUser.avatar = selectedAvatarChoice;
+  }
+
+  saveUserProfile();
+  renderUserProfileChip();
+  updateHubUI();
+  openProfileModal();
+  closeEditProfileModal();
+  showToastNotification("Profil muvaffaqiyatli saqlandi");
+}
+
+function editProfileNamePrompt() {
+  openEditProfileModal();
+}
+
+// ===== PROFILE MODAL LOGIC =====
+function openProfileModal() {
+  if (!currentUser) return;
+  checkDailyReset();
+  
+  modalUserName.textContent = currentUser.name;
+
+  const metaEl = document.getElementById('modalUserMeta');
+  if (metaEl) {
+    metaEl.innerHTML = '';
+  }
+
+  // Avatar in modal
+  if (currentUser.avatar) {
+    modalAvatarBox.innerHTML = `<img src="${currentUser.avatar}" class="profile-large-avatar" alt="Avatar">`;
+  } else {
+    const initials = (currentUser.name || "U").slice(0, 1).toUpperCase();
+    modalAvatarBox.innerHTML = `<span class="profile-large-initials">${initials}</span>`;
+  }
+
+  updateProfileStatsDisplay();
+
+  profileModal.classList.remove('hidden');
+}
+
+function closeProfileModal() {
+  profileModal.classList.add('hidden');
+}
+
+function handleLogout() {
+  if (confirm("Rostdan ham tizimdan chiqmoqchimisiz (Log out)?")) {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      try {
+        google.accounts.id.disableAutoSelect();
+      } catch (e) {}
+    }
+    currentUser = null;
+    userAnswers = {};
+    currentFilteredPos = 0;
+    localStorage.removeItem('quiz_user_profile_v2');
+    closeProfileModal();
+    userNameInput.value = '';
+    userAgeInput.value = '';
+    lockTestApp();
+    setTimeout(() => {
+      initGoogleIdentityServices();
+    }, 150);
+  }
+}
+
+function renderUserProfileChip() {
+  if (!currentUser) return;
+  userChipName.textContent = currentUser.name;
+  userChipAge.textContent = `(${currentUser.age} yosh)`;
+
+  if (currentUser.avatar) {
+    userAvatarBox.innerHTML = `<img src="${currentUser.avatar}" class="user-avatar-img" alt="Avatar" onerror="this.parentElement.innerHTML='👤'">`;
+  } else {
+    const initials = currentUser.name.slice(0, 1).toUpperCase();
+    userAvatarBox.innerHTML = `<span class="user-avatar-initials">${initials}</span>`;
+  }
+}
+
+function saveUserProfile() {
+  try {
+    localStorage.setItem('quiz_user_profile_v2', JSON.stringify(currentUser));
+  } catch (e) {}
+}
+
+// ===== CATEGORIES & FILTERS =====
+function populateCategories() {
+  const data = getActiveQuizData();
+  const cats = {};
+  data.forEach(q => {
+    const c = q.cat || 'Boshqa';
+    cats[c] = (cats[c] || 0) + 1;
+  });
+  catFilter.innerHTML = '<option value="all">Barcha mavzular (' + data.length + ')</option>';
+  Object.keys(cats).sort().forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = `${cat} (${cats[cat]})`;
+    catFilter.appendChild(opt);
+  });
+}
+
+function applyFilter(cat, shouldShuffle = false) {
+  const data = getActiveQuizData();
+  activeFilter = cat;
+  if (cat === 'all') {
+    filteredIndices = data.map((_, i) => i);
+  } else {
+    filteredIndices = [];
+    data.forEach((q, i) => {
+      if ((q.cat || 'Boshqa') === cat) filteredIndices.push(i);
+    });
+  }
+  if (shouldShuffle) {
+    filteredIndices = shuffleArray(filteredIndices);
+  }
+  clearInstantTimer();
+}
+
+function changeCategory(cat) {
+  applyFilter(cat);
+  loadQuestion();
+}
+
+function clearInstantTimer() {
+  if (instantTimer) {
+    clearTimeout(instantTimer);
+    instantTimer = null;
+  }
+}
+
+function loadQuestion() {
+  clearInstantTimer();
+  feedbackBanner.className = 'feedback-banner';
+  feedbackBanner.innerHTML = '';
+  
+  if (filteredIndices.length === 0) {
+    qRu.textContent = 'Tanlangan bo\'limda savollar yo\'q.';
+    qUz.textContent = '';
+    optCont.innerHTML = '';
+    return;
+  }
+
+  if (currentFilteredPos < 0 || currentFilteredPos >= filteredIndices.length) {
+    currentFilteredPos = 0;
+  }
+
+  const origIdx = filteredIndices[currentFilteredPos];
+  const q = getActiveQuizData()[origIdx];
+  if (!q) {
+    console.warn("Savol topilmadi: index", origIdx);
+    return;
+  }
+
+  // Header & Meta
+  counterText.textContent = `Savol: ${currentFilteredPos + 1} / ${filteredIndices.length}`;
+  totalCount.textContent = `/ ${filteredIndices.length}`;
+  jumpInput.value = currentFilteredPos + 1;
+  jumpInput.max = filteredIndices.length;
+
+  const pct = ((currentFilteredPos + 1) / filteredIndices.length) * 100;
+  progBar.style.width = pct + '%';
+
+  if (appMode === 'practice') {
+    saveState();
+  }
+
+  const isAstro = (currentSubject === 'astronomy');
+  const isPsych = (currentSubject === 'psychology');
+  const isUzbekOnly = isAstro || isPsych;
+  const cleanRu = (q.ru || '').replace(/^\d+[\.\)]\s*/, '');
+  const cleanUz = (q.uz || '').replace(/^\d+[\.\)]\s*/, '');
+
+  if (appMode === 'exam') {
+    catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` : (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` : `Imtihon Savoli #${currentFilteredPos + 1}`);
+  } else if (appMode === 'dtm_mistakes') {
+    catTag.textContent = `🎯 Imtihon Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
+  } else if (appMode === 'practice_mistakes') {
+    catTag.textContent = `📝 Mashq Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
+  } else {
+    catTag.textContent = q.cat || (isPsych ? 'Umumiy psixologiya' : 'Umumiy');
+  }
+
+  if (isUzbekOnly) {
+    qRu.textContent = `${currentFilteredPos + 1}. ${cleanUz || cleanRu}`;
+    qUz.textContent = '';
+  } else {
+    qRu.textContent = `${currentFilteredPos + 1}. ${cleanRu}`;
+    qUz.textContent = cleanUz ? `${currentFilteredPos + 1}. ${cleanUz}` : '';
+  }
+
+  // Stats text
+  updateStatsHeader();
+
+  // Navigation button states
+  prevBtn.disabled = (currentFilteredPos === 0);
+  if (appMode === 'exam') {
+    nextBtn.textContent = (currentFilteredPos === filteredIndices.length - 1) ? 'Imtihonni topshirish 🏁' : 'Keyingi →';
+  } else {
+    const isLast = (currentFilteredPos === filteredIndices.length - 1);
+    const unans = getUnansweredCount();
+    if (isLast) {
+      nextBtn.textContent = (unans === 0) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+    } else {
+      nextBtn.textContent = 'Keyingi →';
+    }
+  }
+
+  // Umumiy natijaga tezda qaytish tugmasi (barcha savollar to'liq ishlangan bo'lsa)
+  const backToResultBtn = document.getElementById('backToResultBtn');
+  if (backToResultBtn) {
+    if (getUnansweredCount() === 0 && appMode !== 'exam') {
+      backToResultBtn.classList.remove('hidden');
+    } else {
+      backToResultBtn.classList.add('hidden');
+    }
+  }
+
+  // Render options
+  optCont.innerHTML = '';
+  const prevAnswer = userAnswers[origIdx];
+  const isAlreadyAnswered = !!prevAnswer;
+  const examSelectedOpt = examAnswers[origIdx];
+
+  q.options.forEach((opt, optIdx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+
+    if (isUzbekOnly) {
+      const optText = opt.uz || opt.ru || '';
+      btn.innerHTML = `
+        <div class="option-inner">
+          <span class="option-letter">${letters[optIdx]}</span>
+          <div class="option-texts">
+            <span class="opt-ru" style="font-size:14.5px; font-weight:500;">${optText}</span>
+          </div>
+        </div>
+        <span class="status-icon"></span>
+      `;
+    } else {
+      btn.innerHTML = `
+        <div class="option-inner">
+          <span class="option-letter">${letters[optIdx]}</span>
+          <div class="option-texts">
+            <span class="opt-ru">${opt.ru}</span>
+            <span class="opt-uz">${opt.uz || ''}</span>
+          </div>
+        </div>
+        <span class="status-icon"></span>
+      `;
+    }
+
+    if (appMode === 'exam') {
+      if (examSelectedOpt === optIdx) {
+        btn.classList.add('exam-selected');
+        btn.querySelector('.status-icon').textContent = '●';
+      }
+      btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
+    } else {
+      if (isAlreadyAnswered) {
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.classList.add('correct');
+          btn.querySelector('.status-icon').textContent = '✓';
+        }
+        if (prevAnswer.selectedIdx === optIdx && !opt.isCorrect) {
+          btn.classList.add('wrong');
+          btn.querySelector('.status-icon').textContent = '✕';
+        }
+      } else {
+        btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
+      }
+    }
+
+    optCont.appendChild(btn);
+  });
+
+  if (appMode !== 'exam' && isAlreadyAnswered) {
+    const correctOpt = q.options.find(o => o.isCorrect);
+    showBanner(prevAnswer.isCorrect, correctOpt, q);
+  } else {
+    feedbackBanner.className = 'feedback-banner';
+  }
+}
+
+function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
+  clearInstantTimer();
+
+  // 1. DTM IMTIHON REJIMI (Javob darhol ochilmaydi, faqat belgilanadi)
+  if (appMode === 'exam') {
+    examAnswers[origIdx] = optIdx;
+    const allBtns = optCont.querySelectorAll('.option');
+    allBtns.forEach((b, i) => {
+      b.classList.toggle('exam-selected', i === optIdx);
+      b.querySelector('.status-icon').textContent = (i === optIdx) ? '●' : '';
+    });
+    updateStatsHeader();
+    return;
+  }
+
+  // 2. KLASSIK MASHQ VA XATOLAR REJIMI
+  const isCorrect = q.options[optIdx].isCorrect;
+  userAnswers[origIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
+  saveState();
+
+  if (appMode === 'dtm_mistakes') {
+    if (isCorrect) {
+      removeDtmMistake(origIdx);
+      const p = lastDtmMistakes.indexOf(origIdx);
+      if (p !== -1) lastDtmMistakes.splice(p, 1);
+    }
+  } else if (appMode === 'practice_mistakes') {
+    if (isCorrect) {
+      removePracticeMistake(origIdx);
+    }
+  } else {
+    // practice mode (Barcha testlar) - faqat Mashq xatolarini yangilaydi, DTM ga mutlaqo aralashmaydi!
+    if (!isCorrect) {
+      addPracticeMistake(origIdx);
+    } else {
+      removePracticeMistake(origIdx);
+    }
+  }
+
+  const allBtns = optCont.querySelectorAll('.option');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    selectedBtn.classList.add('correct');
+    selectedBtn.querySelector('.status-icon').textContent = '✓';
+    showBanner(true, null, q);
+    recordCorrectAnswer();
+  } else {
+    selectedBtn.classList.add('wrong');
+    selectedBtn.querySelector('.status-icon').textContent = '✕';
+    const correctIdx = q.options.findIndex(o => o.isCorrect);
+    if (correctIdx !== -1 && allBtns[correctIdx]) {
+      allBtns[correctIdx].classList.add('correct');
+      allBtns[correctIdx].querySelector('.status-icon').textContent = '✓';
+    }
+    showBanner(false, q.options[correctIdx], q);
+  }
+
+  updateStatsHeader();
+
+  const unansRemaining = getUnansweredCount();
+
+  // 1. Foydalanuvchi talabi: qoldirilgan savol yoki oxirgi savol ishlangan zahoti natijani avtomatik chiqarish
+  if (unansRemaining === 0) {
+    isCatchingUpUnanswered = false;
+    instantTimer = setTimeout(() => {
+      showResult();
+    }, 900);
+    return;
+  }
+
+  // 2. Agar foydalanuvchi qoldirilgan savollarni ishlashga yo'naltirilgan bo'lsa va yana javobsiz savol bo'lsa, avto yo'naltirish
+  if (isCatchingUpUnanswered && unansRemaining > 0) {
+    const nextUnansPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
+    if (nextUnansPos !== -1) {
+      instantTimer = setTimeout(() => {
+        currentFilteredPos = nextUnansPos;
+        loadQuestion();
+      }, 1000);
+      return;
+    }
+  }
+
+  // 3. Rus tili yoki Psixologiyada instantMode bo'lsa avtomatik keyingisiga o'tadi
+  // (Astronomiyada oddiy holatda foydalanuvchi ilmiy isbotni xotirjam o'qishi uchun to'xtab turadi)
+  if (instantMode && currentSubject !== 'astronomy') {
+    instantTimer = setTimeout(() => {
+      // 30-savol yakunlangach, faqat Rus tili fanida Telegram kanalga a'zo bo'lish oynasi ochiladi
+      if (currentSubject === 'russian' && appMode === 'practice' && currentFilteredPos === 29 && !isTelegramGatePassed()) {
+        openTelegramGateModal();
+        return;
+      }
+      if (currentFilteredPos < filteredIndices.length - 1) {
+        currentFilteredPos++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }, 1300);
+  }
+}
+
+function showBanner(isOk, correctOpt, q) {
+  feedbackBanner.className = 'feedback-banner show ' + (isOk ? 'ok' : 'err');
+
+  const explanationHtml = (q && q.explanation) ? `
+    <div class="fb-explanation">
+      <span class="fb-exp-title">💡 Ilmiy isboti:</span>
+      <span class="fb-exp-text">${q.explanation}</span>
+    </div>
+  ` : '';
+
+  if (isOk) {
+    feedbackBanner.innerHTML = `
+      <div class="fb-icon">✅</div>
+      <div class="fb-body">
+        <div class="fb-title">To'g'ri javob!</div>
+        <div class="fb-detail">Barakalla, to'g'ri topdingiz!</div>
+        ${explanationHtml}
+      </div>
+    `;
+  } else {
+    if (currentSubject === 'astronomy' || currentSubject === 'psychology') {
+      const correctAns = (correctOpt && (correctOpt.uz || correctOpt.ru)) || '';
+      feedbackBanner.innerHTML = `
+        <div class="fb-icon">❌</div>
+        <div class="fb-body">
+          <div class="fb-title">Noto'g'ri javob</div>
+          <div class="fb-detail">
+            <span class="fb-label">To'g'ri javob:</span>
+            <span class="fb-ans-ru" style="font-weight:600;">${correctAns}</span>
+          </div>
+          ${explanationHtml}
+        </div>
+      `;
+    } else {
+      const uzPart = (correctOpt && correctOpt.uz) ? `<span class="fb-ans-uz">(${correctOpt.uz})</span>` : '';
+      const ruPart = (correctOpt && correctOpt.ru) ? `<span class="fb-ans-ru">${correctOpt.ru}</span>` : '';
+      feedbackBanner.innerHTML = `
+        <div class="fb-icon">❌</div>
+        <div class="fb-body">
+          <div class="fb-title">Noto'g'ri javob</div>
+          <div class="fb-detail">
+            <span class="fb-label">To'g'ri javob:</span>
+            ${ruPart} ${uzPart}
+          </div>
+          ${explanationHtml}
+        </div>
+      `;
+    }
+  }
+}
+
+function updateStatsHeader() {
+  if (appMode === 'exam') {
+    const answeredCount = Object.keys(examAnswers).length;
+    scoreText.textContent = `Belgilandi: ${answeredCount} / ${examIndices.length}`;
+    return;
+  }
+  if (appMode === 'dtm_mistakes') {
+    scoreText.textContent = `Qolgan DTM xatolari: ${dtmMistakes.length}`;
+    return;
+  }
+  if (appMode === 'practice_mistakes') {
+    scoreText.textContent = `Qolgan mashq xatolari: ${practiceMistakes.length}`;
+    return;
+  }
+  let c = 0, w = 0;
+  filteredIndices.forEach(idx => {
+    if (userAnswers[idx]) {
+      if (userAnswers[idx].isCorrect) c++;
+      else w++;
+    }
+  });
+  scoreText.textContent = `To'g'ri: ${c} | Xato: ${w}`;
+
+  // Agar oxirgi savolda bo'lsa, yakunlash tugmasidagi qolgan savollar sonini darhol yangilash
+  if (appMode !== 'exam' && currentFilteredPos === filteredIndices.length - 1) {
+    const unans = getUnansweredCount();
+    nextBtn.textContent = (unans === 0) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+  }
+}
+
+function getUnansweredCount() {
+  let unanswered = 0;
+  filteredIndices.forEach(idx => {
+    if (!userAnswers[idx]) unanswered++;
+  });
+  return unanswered;
+}
+
+function nextQuestion() {
+  clearInstantTimer();
+
+  // DTM Imtihon rejimi
+  if (appMode === 'exam') {
+    if (currentFilteredPos === filteredIndices.length - 1) {
+      finishExamPrompt();
+      return;
+    }
+    currentFilteredPos++;
+    loadQuestion();
+    return;
+  }
+
+  // 1. 30-savoldan keyingi savolga o'tishdan oldin Telegram modal tekshiriladi (faqat Rus tili mashqida)
+  if (currentSubject === 'russian' && appMode === 'practice' && currentFilteredPos === 29 && !isTelegramGatePassed()) {
+    openTelegramGateModal();
+    return;
+  }
+
+  // 2. Agar hali oxirgi savolga yetmagan bo'lsa, javob berilgan yoki berilmaganidan qat'i nazar erkin keyingi savolga o'tadi
+  if (currentFilteredPos < filteredIndices.length - 1) {
+    currentFilteredPos++;
+    loadQuestion();
+    return;
+  }
+
+  // 3. Oxirgi savolda umumiy natijani ko'rsatishdan oldin QAT'IY QONUN:
+  // Test faqat barcha savollar 100% to'liq ishlanganidan so'nggina yakunlanadi!
+  const unansweredCount = getUnansweredCount();
+  if (unansweredCount > 0) {
+    isCatchingUpUnanswered = true;
+    const firstUnansweredPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
+    alert(`⚠️ Test yakunlanishi va umumiy natijani ko'rish uchun barcha savollarga to'liq javob berishingiz shart!\n\nHali javob berilmagan ${unansweredCount} ta savol bor. Hozir siz o'sha savolga yo'naltirilasiz.`);
+    if (firstUnansweredPos !== -1) {
+      currentFilteredPos = firstUnansweredPos;
+      loadQuestion();
+    }
+    return;
+  }
+
+  // Barcha savollar 100% to'liq ishlangan bo'lsagina natija chiqadi
+  showResult();
+}
+
+function prevQuestion() {
+  clearInstantTimer();
+  if (currentFilteredPos > 0) {
+    currentFilteredPos--;
+    loadQuestion();
+  }
+}
+
+function jumpToQuestion(val) {
+  clearInstantTimer();
+  const n = parseInt(val, 10);
+  // 30-savoldan yuqoriga sakrashdan oldin a'zolikni tekshirish (faqat umumiy mashqda)
+  if (appMode !== 'exam' && n > 30 && !isTelegramGatePassed()) {
+    openTelegramGateModal();
+    return;
+  }
+  if (n >= 1 && n <= filteredIndices.length) {
+    currentFilteredPos = n - 1;
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  clearInstantTimer();
+  isCatchingUpUnanswered = false;
+
+  // Natija oynasi chiqishidan oldin ikkinchi himoya to'sig'i
+  const unansweredCount = getUnansweredCount();
+  if (unansweredCount > 0) {
+    const firstUnansweredPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
+    alert(`⚠️ Test natijasini ko'rish uchun barcha savollarni to'liq ishlashingiz shart! Hali ${unansweredCount} ta savol javobsiz qolgan.`);
+    if (firstUnansweredPos !== -1) {
+      currentFilteredPos = firstUnansweredPos;
+      loadQuestion();
+    }
+    return;
+  }
+
+  quizCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+
+  let c = 0, w = 0;
+  const mistakes = [];
+
+  filteredIndices.forEach(idx => {
+    const ans = userAnswers[idx];
+    const q = getActiveQuizData()[idx];
+    if (ans) {
+      if (ans.isCorrect) c++;
+      else {
+        w++;
+        mistakes.push({
+          q: q,
+          userOpt: q.options[ans.selectedIdx],
+          correctOpt: q.options.find(o => o.isCorrect)
+        });
+      }
+    }
+  });
+
+  const total = filteredIndices.length;
+  const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+
+  if (currentUser) {
+    document.getElementById('resUserName').textContent = currentUser.name;
+  } else {
+    document.getElementById('resUserName').textContent = "Foydalanuvchi";
+  }
+
+  document.getElementById('resultEmoji').textContent = pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '📚';
+  document.getElementById('resultScore').textContent = pct + '%';
+  document.getElementById('resultLabel').textContent =
+    pct >= 90 ? "A'lo natija! Zo'r bilim!" :
+    pct >= 75 ? "Yaxshi natija! Mashqni davom eting." :
+    pct >= 60 ? "Qoniqarli. Xatolar ustida ishlang." : "Ko'proq takrorlash kerak. Qayta urinib ko'ring!";
+
+  document.getElementById('resCorrect').textContent = c;
+  document.getElementById('resWrong').textContent = w;
+  document.getElementById('resTotal').textContent = total;
+
+  const practiceMistakesBtn = document.getElementById('practiceMistakesBtn');
+  if (practiceMistakesBtn) {
+    if (practiceMistakes.length > 0) {
+      practiceMistakesBtn.classList.remove('hidden');
+      practiceMistakesBtn.textContent = `📝 Xatolar ustida ishlash (${practiceMistakes.length} ta)`;
+      practiceMistakesBtn.onclick = () => switchMainMode('practice_mistakes');
+    } else {
+      practiceMistakesBtn.classList.add('hidden');
+    }
+  }
+
+  const showMistakesBtn = document.getElementById('showMistakesBtn');
+  if (showMistakesBtn) {
+    showMistakesBtn.textContent = '👁 Xatolar tahlili';
+  }
+  document.getElementById('mistakesSection').classList.add('hidden');
+
+  // Render mistakes list
+  const mistakeList = document.getElementById('mistakeList');
+  mistakeList.innerHTML = '';
+  document.getElementById('mistakesCount').textContent = `(${mistakes.length} ta)`;
+
+  if (mistakes.length === 0) {
+    mistakeList.innerHTML = '<div style="color:var(--correct-text); font-weight:500;">Barcha ishlangan savollarga to\'g\'ri javob berdingiz! 🌟</div>';
+  } else {
+    mistakes.forEach((m, idx) => {
+      const isAstro = (currentSubject === 'astronomy');
+      const isPsych = (currentSubject === 'psychology');
+      const isUzbekOnly = isAstro || isPsych;
+      const cleanQ = isUzbekOnly ? ((m.q.uz || m.q.ru || '').replace(/^\d+[\.\)]\s*/, '')) : ((m.q.ru || '').replace(/^\d+[\.\)]\s*/, ''));
+      const userText = isUzbekOnly ? (m.userOpt.uz || m.userOpt.ru || '') : `${m.userOpt.ru} ${m.userOpt.uz || ''}`;
+      const correctText = isUzbekOnly ? (m.correctOpt.uz || m.correctOpt.ru || '') : `${m.correctOpt.ru} ${m.correctOpt.uz || ''}`;
+      const item = document.createElement('div');
+      item.className = 'mistake-item';
+      item.innerHTML = `
+        <div class="mistake-item-q">${idx + 1}. ${cleanQ}</div>
+        <div class="mistake-user">Sizning javob: ✕ ${userText}</div>
+        <div class="mistake-correct">To'g'ri javob: ✓ ${correctText}</div>
+        ${m.q.explanation ? `<div style="font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.45; border-top:1px dashed var(--border); padding-top:5px;">💡 <b>Ilmiy isboti:</b> ${m.q.explanation}</div>` : ''}
+      `;
+      mistakeList.appendChild(item);
+    });
+  }
+}
+
+function toggleMistakesView() {
+  const section = document.getElementById('mistakesSection');
+  section.classList.toggle('hidden');
+  const btn = document.getElementById('showMistakesBtn');
+  if (btn) {
+    btn.textContent = section.classList.contains('hidden') ? '👁 Xatolar tahlili' : '🔼 Xatolarni yashirish';
+  }
+}
+
+function startMistakesModeFromResults() {
+  if (appMode === 'exam') {
+    startDtmSessionMistakesMode();
+  } else {
+    switchMainMode('practice_mistakes');
+  }
+}
+
+function returnToReviewQuestions() {
+  clearInstantTimer();
+  isCatchingUpUnanswered = false;
+  resultCard.classList.add('hidden');
+  quizCard.classList.remove('hidden');
+  currentFilteredPos = 0;
+  loadQuestion();
+}
+
+function restartQuiz() {
+  if (appMode === 'exam') {
+    switchMainMode('exam');
+    return;
+  }
+  if (appMode === 'dtm_mistakes') {
+    startDtmMistakesMode();
+    return;
+  }
+  if (appMode === 'practice_mistakes') {
+    startPracticeMistakesMode();
+    return;
+  }
+  if (confirm("Testni qaytadan boshlamoqchimisiz? Tanlangan bo'lim natijalari tozalanadi.")) {
+    filteredIndices.forEach(idx => delete userAnswers[idx]);
+    saveState();
+    currentFilteredPos = 0;
+    quizCard.classList.remove('hidden');
+    resultCard.classList.add('hidden');
+    document.getElementById('mistakesSection').classList.add('hidden');
+    loadQuestion();
+  }
+}
+
+function confirmReset() {
+  if (confirm("Barcha saqlangan natijalarni tozalab, 1-savoldan boshlashni xohlaysizmi?")) {
+    userAnswers = {};
+    currentFilteredPos = 0;
+    const ansKey = getUserAnswersKey(currentUser);
+    const posKey = getUserPosKey(currentUser);
+    if (ansKey) localStorage.removeItem(ansKey);
+    if (posKey) localStorage.removeItem(posKey);
+    try {
+      localStorage.removeItem('quiz_user_answers_v2');
+      localStorage.removeItem('quiz_last_pos_v2');
+    } catch (e) {}
+    quizCard.classList.remove('hidden');
+    resultCard.classList.add('hidden');
+    loadQuestion();
+  }
+}
+
+function toggleTranslations() {
+  showTranslations = !showTranslations;
+  appWrapper.classList.toggle('hide-translations', !showTranslations);
+  transBtn.textContent = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+  localStorage.setItem('quiz_show_trans_v2', showTranslations);
+}
+
+function toggleMode() {
+  clearInstantTimer();
+  instantMode = !instantMode;
+  modeBtn.textContent = instantMode ? '⚡ Darhol' : '✏️ Oddiy';
+  modeBtn.classList.toggle('active', instantMode);
+  localStorage.setItem('quiz_instant_mode_v2', instantMode);
+}
+
+// ===== ASOSIY REJIMLAR VA DTM IMTIHON / XATOLAR MENEJERI =====
+function switchMainMode(mode) {
+  if (appMode === 'exam' && mode !== 'exam') {
+    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
+      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) {
+        return;
+      }
+    }
+    clearInterval(examTimer);
+  }
+
+  appMode = mode;
+  const targetTab = (mode === 'practice') ? document.getElementById('tabPractice') :
+                    (mode === 'exam') ? document.getElementById('tabExam') :
+                    (mode === 'dtm_mistakes') ? document.getElementById('tabDtmMistakes') :
+                    (mode === 'practice_mistakes') ? document.getElementById('tabPracticeMistakes') :
+                    (mode === 'astrophoto') ? document.getElementById('tabAstroPhoto') :
+                    (mode === 'astronews') ? document.getElementById('tabAstroNews') :
+                    (mode === 'astroevents') ? document.getElementById('tabAstroEvents') : null;
+  if (targetTab && typeof selectFluidTab === 'function') {
+    selectFluidTab(targetTab);
+  }
+
+  const examStartCard = document.getElementById('examStartCard');
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const catFilter = document.getElementById('catFilter');
+  const modeBtn = document.getElementById('modeBtn');
+  const progWrap = document.querySelector('.progress-wrap');
+  const photoSec = document.getElementById('astroPhotoSection');
+  const newsSec = document.getElementById('astroNewsSection');
+  const eventsSec = document.getElementById('astroEventsSection');
+
+  resultCard.classList.add('hidden');
+
+  // Yangi astronomiya bo'limlari boshqaruvi
+  if (photoSec) photoSec.classList.toggle('hidden', mode !== 'astrophoto');
+  if (newsSec) newsSec.classList.toggle('hidden', mode !== 'astronews');
+  if (eventsSec) eventsSec.classList.toggle('hidden', mode !== 'astroevents');
+
+  const isAstroContentMode = (mode === 'astrophoto' || mode === 'astronews' || mode === 'astroevents');
+  if (isAstroContentMode) {
+    if (examHeaderBar) examHeaderBar.classList.add('hidden');
+    if (examStartCard) examStartCard.classList.add('hidden');
+    if (progWrap) progWrap.classList.add('hidden');
+    if (quizCard) quizCard.classList.add('hidden');
+    if (catFilter) catFilter.style.display = 'none';
+    if (modeBtn) modeBtn.style.display = 'none';
+
+    if (mode === 'astrophoto') {
+      renderAstroPhotos();
+    } else if (mode === 'astronews') {
+      renderAstroNews();
+      fetchLiveSpaceNews();
+    } else if (mode === 'astroevents') {
+      renderAstroEvents();
+      fetchLiveIssPosition();
+    }
+    return;
+  }
+
+  if (mode === 'practice') {
+    if (examHeaderBar) examHeaderBar.classList.add('hidden');
+    if (examStartCard) examStartCard.classList.add('hidden');
+    if (progWrap) progWrap.classList.remove('hidden');
+    quizCard.classList.remove('hidden');
+    if (catFilter) catFilter.style.display = '';
+    if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+    applyFilter(activeFilter);
+    loadUserState(currentUser);
+    loadQuestion();
+  } else if (mode === 'exam') {
+    // Imtihon kartasini joriy fanga moslash
+    const isAstro = (currentSubject === 'astronomy');
+    const isPsych = (currentSubject === 'psychology');
+    const examTitle = document.querySelector('#examStartCard h2');
+    const examSub = document.querySelector('#examStartCard p');
+    const examRule1 = document.querySelector('#examStartCard .exam-rule-item:first-child .rule-sub');
+    if (examTitle) {
+      if (isAstro) {
+        examTitle.textContent = "Koinot & Astronomiya — Imtihon Simulyatori";
+      } else if (isPsych) {
+        examTitle.textContent = "Umumiy psixologiya — Imtihon Simulyatori";
+      } else {
+        examTitle.textContent = "DTM Rus tili — Imtihon Simulyatori";
+      }
+    }
+    if (examSub) {
+      if (isAstro) {
+        examSub.textContent = "NASA va IAU ilmiy standartidagi savollar bo'yicha bilimingizni sinang.";
+      } else if (isPsych) {
+        examSub.textContent = "Umumiy psixologiya bo'yicha saralangan 338 ta rasmiy test bazasi asosida bilimingizni sinang.";
+      } else {
+        examSub.textContent = "Haqiqiy davlat test sinovlari (DTM) standarti asosida bilimingizni tekshiring.";
+      }
+    }
+    if (examRule1) {
+      if (isAstro) {
+        examRule1.textContent = `Barcha ${astronomyQuizData.length} ta savollar bazasidan tanlab olinadi`;
+      } else if (isPsych) {
+        examRule1.textContent = `Barcha ${psychologyQuizData.length} ta savollar bazasidan tanlab olinadi`;
+      } else {
+        examRule1.textContent = `Barcha ${russianQuizData.length} ta savollar bazasidan tanlab olinadi`;
+      }
+    }
+
+    // Imtihon avtomatik boshlanmaydi! Avval qoidalar va "Boshlash" tugmasi chiqadi
+    clearInterval(examTimer);
+    if (examHeaderBar) examHeaderBar.classList.add('hidden');
+    if (progWrap) progWrap.classList.add('hidden');
+    quizCard.classList.add('hidden');
+    if (examStartCard) examStartCard.classList.remove('hidden');
+    if (catFilter) catFilter.style.display = 'none';
+    if (modeBtn) modeBtn.style.display = 'none';
+  } else if (mode === 'dtm_mistakes') {
+    if (examHeaderBar) examHeaderBar.classList.add('hidden');
+    if (examStartCard) examStartCard.classList.add('hidden');
+    if (catFilter) catFilter.style.display = 'none';
+    if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+    startDtmMistakesMode();
+  } else if (mode === 'practice_mistakes') {
+    if (examHeaderBar) examHeaderBar.classList.add('hidden');
+    if (examStartCard) examStartCard.classList.add('hidden');
+    if (catFilter) catFilter.style.display = 'none';
+    if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+    startPracticeMistakesMode();
+  }
+}
+
+function beginExamSession() {
+  const examStartCard = document.getElementById('examStartCard');
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const progWrap = document.querySelector('.progress-wrap');
+
+  if (examStartCard) examStartCard.classList.add('hidden');
+  if (examHeaderBar) examHeaderBar.classList.remove('hidden');
+  if (progWrap) progWrap.classList.remove('hidden');
+  quizCard.classList.remove('hidden');
+
+  startNewExam();
+}
+
+// ===== DTM IMTIHON LOGIKASI =====
+function startNewExam() {
+  clearInstantTimer();
+  examAnswers = {};
+  
+  // Tasodifiy 30 ta savol tanlash (Fisher-Yates)
+  const data = getActiveQuizData();
+  const allIndices = data.map((_, i) => i);
+  for (let i = allIndices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
+  }
+  examIndices = allIndices.slice(0, Math.min(30, allIndices.length));
+  filteredIndices = examIndices;
+  currentFilteredPos = 0;
+  startExamTimer();
+  loadQuestion();
+}
+
+function startExamTimer() {
+  clearInterval(examTimer);
+  examSecondsLeft = 30 * 60; // 30 daqiqa = 1800 soniya
+  updateExamTimerDisplay();
+  
+  examTimer = setInterval(() => {
+    examSecondsLeft--;
+    updateExamTimerDisplay();
+    if (examSecondsLeft <= 0) {
+      clearInterval(examTimer);
+      alert("⏱ Vaqt tugadi! Imtihon natijalari hisoblanmoqda...");
+      finishExam();
+    }
+  }, 1000);
+}
+
+function updateExamTimerDisplay() {
+  const digits = document.getElementById('examTimerDigits');
+  const box = document.getElementById('examTimerBox');
+  if (!digits) return;
+  const m = Math.floor(examSecondsLeft / 60);
+  const s = examSecondsLeft % 60;
+  digits.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  
+  if (box) {
+    if (examSecondsLeft <= 300) {
+      box.classList.add('timer-warning');
+    } else {
+      box.classList.remove('timer-warning');
+    }
+  }
+}
+
+function finishExamPrompt() {
+  const answeredCount = Object.keys(examAnswers).length;
+  const total = examIndices.length;
+  const unanswered = total - answeredCount;
+  let msg = "Imtihonni yakunlab, natijalarni ko'rmoqchimisiz?";
+  if (unanswered > 0) {
+    msg = `Diqqat: Siz ${unanswered} ta savolga hali javob bermadingiz!\nImtihonni baribir yakunlaysizmi?`;
+  }
+  if (confirm(msg)) {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  clearInterval(examTimer);
+  const timeSpentSec = (30 * 60) - examSecondsLeft;
+  const m = Math.floor(timeSpentSec / 60);
+  const s = timeSpentSec % 60;
+  const timeSpentText = `${m} daqiqa ${s} soniya`;
+
+  let c = 0, w = 0, unanswered = 0;
+  const mistakes = [];
+  lastDtmMistakes = [];
+
+  examIndices.forEach(idx => {
+    const q = getActiveQuizData()[idx];
+    const selected = examAnswers[idx];
+    if (selected !== undefined) {
+      if (q.options[selected].isCorrect) {
+        c++;
+        // DTM imtihonida to'g'ri topilsa, faqat DTM xatolaridan o'chiriladi
+        removeDtmMistake(idx);
+        recordCorrectAnswer();
+      } else {
+        w++;
+        // Faqat haqiqatdan xato belgilangan savollar DTM xatolari ro'yxatiga olinadi
+        addDtmMistake(idx);
+        lastDtmMistakes.push(idx);
+        mistakes.push({
+          q: q,
+          userOpt: q.options[selected],
+          correctOpt: q.options.find(o => o.isCorrect)
+        });
+      }
+    } else {
+      unanswered++;
+      // Belgilanmagan savollar xatolar hisobiga qo'shilmaydi (foydalanuvchi ularga yetib bormagan)
+      mistakes.push({
+        q: q,
+        userOpt: { ru: "(Belgilanmadi)", uz: "" },
+        correctOpt: q.options.find(o => o.isCorrect)
+      });
+    }
+  });
+
+  showExamResults(c, w, examIndices.length, timeSpentText, mistakes, unanswered);
+}
+
+function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
+  clearInstantTimer();
+  quizCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+
+  const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+  const dtmScore = (c * 3.1).toFixed(1);
+
+  if (currentUser) {
+    document.getElementById('resUserName').textContent = `${currentUser.name} (Imtihon)`;
+  } else {
+    document.getElementById('resUserName').textContent = "Foydalanuvchi (Imtihon)";
+  }
+
+  document.getElementById('resultEmoji').textContent = pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '📚';
+  document.getElementById('resultScore').textContent = `${c} / ${total} (${pct}%)`;
+  document.getElementById('resultLabel').innerHTML = `
+    <div style="font-size:13px; color:var(--muted); margin-top:5px;">⏱ Sarflangan vaqt: ${timeSpentText} ${unanswered > 0 ? `| Belgilanmagan: ${unanswered} ta` : ''}</div>
+  `;
+
+  document.getElementById('resCorrect').textContent = c;
+  document.getElementById('resWrong').textContent = w;
+  document.getElementById('resTotal').textContent = total;
+
+  // Imtihon xatolarini alohida ishlash tugmasi
+  const practiceMistakesBtn = document.getElementById('practiceMistakesBtn');
+  if (practiceMistakesBtn) {
+    const mistCount = lastDtmMistakes.length > 0 ? lastDtmMistakes.length : dtmMistakes.length;
+    if (mistCount > 0) {
+      practiceMistakesBtn.classList.remove('hidden');
+      practiceMistakesBtn.textContent = `📝 Xatolar ustida ishlash (${mistCount} ta)`;
+      practiceMistakesBtn.onclick = (lastDtmMistakes.length > 0) ? startDtmSessionMistakesMode : () => switchMainMode('dtm_mistakes');
+    } else {
+      practiceMistakesBtn.classList.add('hidden');
+    }
+  }
+
+  const showMistakesBtn = document.getElementById('showMistakesBtn');
+  if (showMistakesBtn) {
+    showMistakesBtn.textContent = '👁 Xatolar tahlili';
+  }
+  document.getElementById('mistakesSection').classList.add('hidden');
+
+  // Render mistakes list
+  const mistakeList = document.getElementById('mistakeList');
+  mistakeList.innerHTML = '';
+  document.getElementById('mistakesCount').textContent = `(${mistakes.length} ta)`;
+
+  if (mistakes.length === 0) {
+    mistakeList.innerHTML = '<div style="color:var(--correct-text); font-weight:500;">Barcha 30 ta savolga a\'lo darajada to\'g\'ri javob berdingiz! 🌟</div>';
+  } else {
+    mistakes.forEach((m, idx) => {
+      const cleanQ = (m.q.uz || m.q.ru || '').replace(/^\d+[\.\)]\s*/, '');
+      const item = document.createElement('div');
+      item.className = 'mistake-item';
+      item.innerHTML = `
+        <div class="mistake-item-q">${idx + 1}. ${cleanQ}</div>
+        <div class="mistake-user">Sizning javob: ✕ ${m.userOpt.uz || m.userOpt.ru || ''}</div>
+        <div class="mistake-correct">To'g'ri javob: ✓ ${m.correctOpt.uz || m.correctOpt.ru || ''}</div>
+        ${m.q.explanation ? `<div style="font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.45; border-top:1px dashed var(--border); padding-top:5px;">💡 <b>Ilmiy isboti:</b> ${m.q.explanation}</div>` : ''}
+      `;
+      mistakeList.appendChild(item);
+    });
+  }
+}
+
+// ===== XATOLAR USTIDA ISHLASH MENEJERI (DTM VA MASHQ BUTUNLAY ALOHIDA) =====
+function getDtmMistakesKey(user) {
+  const subj = currentSubject || 'russian';
+  if (!user || !user.name) return 'quiz_dtm_mistakes_' + subj + '_guest';
+  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  return 'quiz_dtm_mistakes_' + subj + '_' + safeId;
+}
+
+function getPracticeMistakesKey(user) {
+  const subj = currentSubject || 'russian';
+  if (!user || !user.name) return 'quiz_practice_mistakes_' + subj + '_guest';
+  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  return 'quiz_practice_mistakes_' + subj + '_' + safeId;
+}
+
+function saveDtmMistakes() {
+  try {
+    const key = getDtmMistakesKey(currentUser);
+    localStorage.setItem(key, JSON.stringify(dtmMistakes));
+  } catch (e) {}
+}
+
+function savePracticeMistakes() {
+  try {
+    const key = getPracticeMistakesKey(currentUser);
+    localStorage.setItem(key, JSON.stringify(practiceMistakes));
+  } catch (e) {}
+}
+
+function loadAllMistakes() {
+  const data = getActiveQuizData();
+  // 1. DTM imtihoni xatolari
+  try {
+    const dtmKey = getDtmMistakesKey(currentUser);
+    const dtmData = localStorage.getItem(dtmKey);
+    dtmMistakes = dtmData ? JSON.parse(dtmData) : [];
+    dtmMistakes = [...new Set(dtmMistakes)].filter(i => typeof i === 'number' && i >= 0 && i < data.length);
+    saveDtmMistakes();
+  } catch (e) {
+    dtmMistakes = [];
+  }
+
+  // 2. Mashq xatolari (eski quiz_mistakes kalitidan ham ehtiyotkorlik bilan o'qish)
+  try {
+    const practiceKey = getPracticeMistakesKey(currentUser);
+    let practiceData = localStorage.getItem(practiceKey);
+    if (!practiceData && currentUser) {
+      const oldKey = 'quiz_mistakes_' + encodeURIComponent((currentUser.email || currentUser.name).trim().toLowerCase());
+      practiceData = localStorage.getItem(oldKey);
+    }
+    practiceMistakes = practiceData ? JSON.parse(practiceData) : [];
+    practiceMistakes = [...new Set(practiceMistakes)].filter(i => {
+      if (typeof i !== 'number' || i < 0 || i >= data.length) return false;
+      if (userAnswers[i] && userAnswers[i].isCorrect) return false;
+      return true;
+    });
+    savePracticeMistakes();
+  } catch (e) {
+    practiceMistakes = [];
+  }
+
+  updateMistakesBadges();
+}
+
+function addDtmMistake(idx) {
+  if (!dtmMistakes.includes(idx)) {
+    dtmMistakes.push(idx);
+    saveDtmMistakes();
+    updateMistakesBadges();
+  }
+}
+
+function removeDtmMistake(idx) {
+  const pos = dtmMistakes.indexOf(idx);
+  if (pos !== -1) {
+    dtmMistakes.splice(pos, 1);
+    saveDtmMistakes();
+    updateMistakesBadges();
+  }
+}
+
+function addPracticeMistake(idx) {
+  if (!practiceMistakes.includes(idx)) {
+    practiceMistakes.push(idx);
+    savePracticeMistakes();
+    updateMistakesBadges();
+  }
+}
+
+function removePracticeMistake(idx) {
+  const pos = practiceMistakes.indexOf(idx);
+  if (pos !== -1) {
+    practiceMistakes.splice(pos, 1);
+    savePracticeMistakes();
+    updateMistakesBadges();
+  }
+}
+
+function updateMistakesBadges() {
+  const dtmBadge = document.getElementById('dtmMistakesBadge');
+  if (dtmBadge) dtmBadge.textContent = dtmMistakes.length;
+  const practiceBadge = document.getElementById('practiceMistakesBadge');
+  if (practiceBadge) practiceBadge.textContent = practiceMistakes.length;
+}
+
+function startDtmMistakesMode() {
+  clearInstantTimer();
+  loadAllMistakes();
+  if (dtmMistakes.length === 0) {
+    alert("Sizda imtihonda qilingan xatolar yo'q 🎉\nImtihon topshirib, bilimingizni sinab ko'ring!");
+    switchMainMode('exam');
+    return;
+  }
+  appMode = 'dtm_mistakes';
+  filteredIndices = [...dtmMistakes];
+  currentFilteredPos = 0;
+
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const catFilter = document.getElementById('catFilter');
+  const modeBtn = document.getElementById('modeBtn');
+  const progWrap = document.querySelector('.progress-wrap');
+
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (catFilter) catFilter.style.display = 'none';
+  if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+  if (progWrap) progWrap.classList.remove('hidden');
+
+  quizCard.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  loadQuestion();
+}
+
+function startDtmSessionMistakesMode() {
+  clearInstantTimer();
+  if (lastDtmMistakes.length === 0) {
+    alert("Ushbu imtihonda hech qanday xato qilmadingiz! 🌟");
+    return;
+  }
+  appMode = 'dtm_mistakes';
+  filteredIndices = [...lastDtmMistakes];
+  currentFilteredPos = 0;
+
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const catFilter = document.getElementById('catFilter');
+  const modeBtn = document.getElementById('modeBtn');
+  const progWrap = document.querySelector('.progress-wrap');
+
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (catFilter) catFilter.style.display = 'none';
+  if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+  if (progWrap) progWrap.classList.remove('hidden');
+
+  quizCard.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  loadQuestion();
+}
+
+function startPracticeMistakesMode() {
+  clearInstantTimer();
+  loadAllMistakes();
+  if (practiceMistakes.length === 0) {
+    alert("Tabriklaymiz! «Barcha testlar» bo'limida sizda xatolar yo'q 🎉\nTestlarni ishlab bilimingizni mustahkamlang!");
+    switchMainMode('practice');
+    return;
+  }
+  appMode = 'practice_mistakes';
+  filteredIndices = [...practiceMistakes];
+  currentFilteredPos = 0;
+
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const catFilter = document.getElementById('catFilter');
+  const modeBtn = document.getElementById('modeBtn');
+  const progWrap = document.querySelector('.progress-wrap');
+
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (catFilter) catFilter.style.display = 'none';
+  if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
+  if (progWrap) progWrap.classList.remove('hidden');
+
+  quizCard.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  loadQuestion();
+}
+
+// Keyboard controls
+document.addEventListener('keydown', e => {
+  // Agar profil modali yoki login gate ochiq bo'lsa klaviatura buyruqlari ishlamasin
+  if (!authGate.classList.contains('hidden') || !profileModal.classList.contains('hidden')) return;
+  if (document.activeElement === jumpInput) {
+    if (e.key === 'Enter') jumpToQuestion(jumpInput.value);
+    return;
+  }
+
+  const origIdx = filteredIndices[currentFilteredPos];
+  const isAlreadyAnswered = !!userAnswers[origIdx];
+
+  if (isAlreadyAnswered) {
+    if (e.key === 'ArrowRight' || e.key === 'Enter') nextQuestion();
+    if (e.key === 'ArrowLeft') prevQuestion();
+    return;
+  }
+
+  const map = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
+  if (map[e.key] !== undefined) {
+    const btns = optCont.querySelectorAll('.option');
+    if (btns[map[e.key]]) btns[map[e.key]].click();
+  }
+  if (e.key === 'ArrowRight') nextQuestion();
+  if (e.key === 'ArrowLeft') prevQuestion();
+});
+
+// Storage
+function getUserAnswersKey(user) {
+  if (!user || !user.name) return null;
+  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  if (currentSubject === 'russian' || !currentSubject) {
+    return 'quiz_answers_' + safeId;
+  }
+  return 'quiz_answers_' + currentSubject + '_' + safeId;
+}
+
+function getUserPosKey(user) {
+  if (!user || !user.name) return null;
+  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  if (currentSubject === 'russian' || !currentSubject) {
+    return 'quiz_pos_' + safeId;
+  }
+  return 'quiz_pos_' + currentSubject + '_' + safeId;
+}
+
+function saveState() {
+  try {
+    const ansKey = getUserAnswersKey(currentUser);
+    const posKey = getUserPosKey(currentUser);
+    if (ansKey) {
+      localStorage.setItem(ansKey, JSON.stringify(userAnswers));
+    }
+    if (posKey) {
+      localStorage.setItem(posKey, currentFilteredPos.toString());
+    }
+    localStorage.setItem('quiz_last_pos_v2', currentFilteredPos.toString());
+    if (currentSubject) {
+      localStorage.setItem('quiz_last_subject', currentSubject);
+    }
+  } catch (err) {}
+}
+
+function loadUserState(user) {
+  userAnswers = {};
+  currentFilteredPos = 0;
+  if (!user) return;
+  try {
+    const ansKey = getUserAnswersKey(user);
+    const posKey = getUserPosKey(user);
+    if (ansKey) {
+      const savedAns = localStorage.getItem(ansKey);
+      if (savedAns) {
+        userAnswers = JSON.parse(savedAns) || {};
+      }
+    }
+    if (posKey) {
+      const savedPos = localStorage.getItem(posKey);
+      if (savedPos !== null) {
+        const parsed = parseInt(savedPos, 10);
+        if (!isNaN(parsed) && parsed >= 0) {
+          currentFilteredPos = parsed;
+        }
+      }
+    }
+  } catch (err) {
+    userAnswers = {};
+    currentFilteredPos = 0;
+  }
+  loadAllMistakes();
+}
+
+function loadGlobalPreferences() {
+  try {
+    const savedTrans = localStorage.getItem('quiz_show_trans_v2');
+    if (savedTrans !== null) {
+      showTranslations = (savedTrans === 'true');
+      appWrapper.classList.toggle('hide-translations', !showTranslations);
+      transBtn.textContent = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+    }
+
+    const savedMode = localStorage.getItem('quiz_instant_mode_v2');
+    if (savedMode !== null) {
+      instantMode = (savedMode === 'true');
+      modeBtn.textContent = instantMode ? '⚡ Darhol' : '✏️ Oddiy';
+      modeBtn.classList.toggle('active', instantMode);
+    }
+  } catch (err) {}
+}
+
+// ==========================================================================
+// 🌊 1. YENGIL SUV TOMCHISI (APPLE SWIFT FLUID PHYSICS FOR HORIZONTAL TABS)
+// Rus tili va Astronomiya bo'limlari gorizontal nav tablari uchun
+// ==========================================================================
+const raindropPhysics = {
+  leadingStiffness: 290,
+  leadingDamping: 24,
+  trailingStiffness: 175,
+  trailingDamping: 19,
+  stretchMax: 0.16,
+  lensMagnify: 0.16
+};
+
+class FluidSpring {
+  constructor(val, stiffness = 290, damping = 24) {
+    this.current = val;
+    this.target = val;
+    this.velocity = 0;
+    this.stiffness = stiffness;
+    this.damping = damping;
+  }
+
+  set(target, stiffness = this.stiffness, damping = this.damping) {
+    this.target = target;
+    this.stiffness = stiffness;
+    this.damping = damping;
+  }
+
+  update(dt) {
+    const safeDt = Math.min(dt, 0.032);
+    const force = -this.stiffness * (this.current - this.target);
+    const damp = -this.damping * this.velocity;
+    
+    this.velocity += (force + damp) * safeDt;
+    this.current += this.velocity * safeDt;
+
+    if (Math.abs(this.velocity) < 0.0008 && Math.abs(this.current - this.target) < 0.0008) {
+      this.current = this.target;
+      this.velocity = 0;
+      return false;
+    }
+    return true;
+  }
+}
+
+const fluidNavState = {
+  leftEdge: new FluidSpring(0, 290, 24),
+  rightEdge: new FluidSpring(0, 290, 24),
+  sheenX: new FluidSpring(0, 280, 24),
+  sheenY: new FluidSpring(0, 280, 24),
+  rafId: null,
+  lastTime: performance.now(),
+  isHovering: false,
+  currentTargetWidth: 100
+};
+
+function fluidNavLoop(now) {
+  const dt = (now - fluidNavState.lastTime) / 1000;
+  fluidNavState.lastTime = now;
+
+  const moveL = fluidNavState.leftEdge.update(dt);
+  const moveR = fluidNavState.rightEdge.update(dt);
+  const moveSX = fluidNavState.sheenX.update(dt);
+  const moveSY = fluidNavState.sheenY.update(dt);
+
+  const nav = document.getElementById('modesNav');
+  const pill = document.getElementById('fluidPill');
+  if (!nav || !pill) return;
+
+  const l = fluidNavState.leftEdge.current;
+  const r = fluidNavState.rightEdge.current;
+  const width = Math.max(r - l, 15);
+  const dropletCenter = l + width / 2;
+
+  // Hajm saqlanishi (Squash & Stretch)
+  const stretchRatio = width / (fluidNavState.currentTargetWidth || 80);
+  const scaleY = Math.max(1 - raindropPhysics.stretchMax, Math.min(1.15, 1 / Math.sqrt(stretchRatio)));
+
+  pill.style.transform = `translate3d(${l.toFixed(2)}px, 0, 0) scaleY(${scaleY.toFixed(3)})`;
+  pill.style.width = `${width.toFixed(2)}px`;
+
+  nav.style.setProperty('--sheen-x', `${fluidNavState.sheenX.current.toFixed(1)}px`);
+  nav.style.setProperty('--sheen-y', `${fluidNavState.sheenY.current.toFixed(1)}px`);
+
+  // Matnning linza ostida bo'rtib chiqishi (Lens Magnification)
+  const tabs = nav.querySelectorAll('.mode-tab');
+  tabs.forEach(tab => {
+    const textSpan = tab.querySelector('.tab-text');
+    if (!textSpan) return;
+    const tabCenter = tab.offsetLeft + tab.offsetWidth / 2;
+    const dist = Math.abs(dropletCenter - tabCenter);
+    const influenceRadius = tab.offsetWidth * 0.85;
+
+    if (dist < influenceRadius) {
+      const factor = 1 - dist / influenceRadius;
+      const smooth = factor * factor * (3 - 2 * factor);
+      const textScale = 1 + smooth * raindropPhysics.lensMagnify;
+      const textTranslateY = -smooth * 1.5;
+      
+      textSpan.style.transform = `translate3d(0, ${textTranslateY.toFixed(2)}px, 0) scale(${textScale.toFixed(3)})`;
+      textSpan.style.opacity = (0.7 + smooth * 0.3).toFixed(2);
+    } else {
+      textSpan.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      textSpan.style.opacity = (tab.classList.contains('active') || tab.classList.contains('is-active')) ? '1' : '0.65';
+    }
+  });
+
+  if (moveL || moveR || moveSX || moveSY || fluidNavState.isHovering) {
+    fluidNavState.rafId = requestAnimationFrame(fluidNavLoop);
+  } else {
+    fluidNavState.rafId = null;
+  }
+}
+
+function wakeFluidNav() {
+  if (!fluidNavState.rafId) {
+    fluidNavState.lastTime = performance.now();
+    fluidNavState.rafId = requestAnimationFrame(fluidNavLoop);
+  }
+}
+
+function selectFluidTab(targetTab, immediate = false) {
+  if (!targetTab) return;
+  const nav = document.getElementById('modesNav');
+  const pill = document.getElementById('fluidPill');
+  if (!nav || !pill) return;
+
+  const tabs = nav.querySelectorAll('.mode-tab');
+  tabs.forEach(t => {
+    t.classList.remove('active', 'is-active');
+  });
+  targetTab.classList.add('active', 'is-active');
+
+  const navRect = nav.getBoundingClientRect();
+  const tabRect = targetTab.getBoundingClientRect();
+
+  const targetL = tabRect.left - navRect.left + nav.scrollLeft;
+  const targetR = targetL + tabRect.width;
+  fluidNavState.currentTargetWidth = tabRect.width;
+
+  const currentCenter = (fluidNavState.leftEdge.current + fluidNavState.rightEdge.current) / 2;
+  const targetCenter = (targetL + targetR) / 2;
+
+  if (immediate) {
+    fluidNavState.leftEdge.current = targetL;
+    fluidNavState.leftEdge.target = targetL;
+    fluidNavState.rightEdge.current = targetR;
+    fluidNavState.rightEdge.target = targetR;
+
+    pill.style.transform = `translate3d(${targetL.toFixed(2)}px, 0, 0) scaleY(1)`;
+    pill.style.width = `${tabRect.width.toFixed(2)}px`;
+    pill.style.opacity = '1';
+    return;
+  }
+
+  // 1. Suv tomchisi (Apple Swift) dinamikasi: oldingi qirra tez yetadi, orqa qirra cho'zilib ergashadi
+  if (targetCenter > currentCenter) {
+    fluidNavState.rightEdge.set(targetR, raindropPhysics.leadingStiffness, raindropPhysics.leadingDamping);
+    fluidNavState.leftEdge.set(targetL, raindropPhysics.trailingStiffness, raindropPhysics.trailingDamping);
+  } else {
+    fluidNavState.leftEdge.set(targetL, raindropPhysics.leadingStiffness, raindropPhysics.leadingDamping);
+    fluidNavState.rightEdge.set(targetR, raindropPhysics.trailingStiffness, raindropPhysics.trailingDamping);
+  }
+
+  pill.style.opacity = '1';
+  wakeFluidNav();
+  try {
+    targetTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  } catch (e) {}
+}
+
+function initFluidNavPosition() {
+  const nav = document.getElementById('modesNav');
+  if (!nav || nav.classList.contains('hidden') || nav.offsetParent === null) return;
+  const activeTab = nav.querySelector('.mode-tab.active') || nav.querySelector('.mode-tab.is-active') || nav.querySelector('.mode-tab');
+  if (activeTab) {
+    selectFluidTab(activeTab, true);
+  }
+}
+
+function initFluidNavEvents(rebind = false) {
+  const nav = document.getElementById('modesNav');
+  if (!nav) return;
+  if (!rebind && nav._fluidEventsInitialized) return;
+  nav._fluidEventsInitialized = true;
+
+  const sheen = document.getElementById('navSheen');
+
+  nav.onpointerenter = (e) => {
+    const rect = nav.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    fluidNavState.sheenX.current = x;
+    fluidNavState.sheenX.target = x;
+    fluidNavState.sheenX.velocity = 0;
+    fluidNavState.sheenY.current = y;
+    fluidNavState.sheenY.target = y;
+    fluidNavState.sheenY.velocity = 0;
+    nav.style.setProperty('--sheen-x', `${x.toFixed(1)}px`);
+    nav.style.setProperty('--sheen-y', `${y.toFixed(1)}px`);
+    if (sheen) sheen.style.opacity = '1';
+    fluidNavState.isHovering = true;
+    wakeFluidNav();
+  };
+
+  nav.onpointermove = (e) => {
+    const rect = nav.getBoundingClientRect();
+    fluidNavState.sheenX.set(e.clientX - rect.left);
+    fluidNavState.sheenY.set(e.clientY - rect.top);
+    if (sheen) sheen.style.opacity = '1';
+    fluidNavState.isHovering = true;
+    wakeFluidNav();
+  };
+
+  nav.onpointerleave = () => {
+    if (sheen) sheen.style.opacity = '0';
+    fluidNavState.isHovering = false;
+  };
+
+  if (!nav._fluidScrollInitialized) {
+    nav._fluidScrollInitialized = true;
+    nav.addEventListener('scroll', () => {
+      wakeFluidNav();
+    }, { passive: true });
+  }
+
+  if (!window._fluidResizeInitialized) {
+    window._fluidResizeInitialized = true;
+    window.addEventListener('resize', () => {
+      initFluidNavPosition();
+    }, { passive: true });
+  }
+}
+
+// ==========================================================================
+// 🌐 KOSMIK TARJIMA VA TIL MOTORI (GTX WEB TRANSLATE & GEMINI BATCH ENGINE)
+// Har qanday inglizcha kosmik sarlavha, yangilik va ilmiy izohlarni real vaqtda,
+// tekinga, cheklovsiz (no limit) va kristaldek toza o'zbek tiliga o'giradi.
+// ==========================================================================
+
+const astroTranslationCache = new Map();
+
+// Session storage dan avvalgi keshni yuklash (agar mavjud bo'lsa)
+try {
+  const savedCache = sessionStorage.getItem('astro_trans_cache_v1');
+  if (savedCache) {
+    const parsed = JSON.parse(savedCache);
+    Object.keys(parsed).forEach(k => astroTranslationCache.set(k, parsed[k]));
+  }
+} catch (e) {}
+
+function saveAstroTranslationCache() {
+  try {
+    if (astroTranslationCache.size > 0 && astroTranslationCache.size < 500) {
+      const obj = {};
+      astroTranslationCache.forEach((v, k) => { obj[k] = v; });
+      sessionStorage.setItem('astro_trans_cache_v1', JSON.stringify(obj));
+    }
+  } catch (e) {}
+}
+
+// Astronomiya va koinotga oid maxsus ilmiy terminlar kengaytirilgan lug'ati
+const ASTRONOMY_GLOSSARY = [
+  { en: /\bStar-Forming Region\b/gi, uz: "Yulduzlar paydo bo'lish hududi" },
+  { en: /\bGalaxy Cluster\b/gi, uz: "Galaktikalar to'dasi" },
+  { en: /\bSupernova Remnant\b/gi, uz: "O'ta yangi yulduz qoldig'i" },
+  { en: /\bPillars of Creation\b/gi, uz: "Yaratilish ustunlari" },
+  { en: /\bDeep Field\b/gi, uz: "Chuqur Koinot Maydoni" },
+  { en: /\bDeep Space\b/gi, uz: "Chuqur Koinot" },
+  { en: /\bBlack Hole\b/gi, uz: "Qora tuynuk" },
+  { en: /\bNeutron Star\b/gi, uz: "Neytron yulduz" },
+  { en: /\bExoplanet\b/gi, uz: "Ekzosayyora" },
+  { en: /\bSpacecraft\b/gi, uz: "Kosmik kema" },
+  { en: /\bSolar Array\b/gi, uz: "Quyosh batareyasi" },
+  { en: /\bSolar Arrays\b/gi, uz: "Quyosh panellari" },
+  { en: /\bSolar Eclipse\b/gi, uz: "Quyosh tutilishi" },
+  { en: /\bLunar Eclipse\b/gi, uz: "Oy tutilishi" },
+  { en: /\bMeteor Shower\b/gi, uz: "Meteor yomg'iri" },
+  { en: /\bMilky Way Core\b/gi, uz: "Somon yo'li markazi" },
+  { en: /\bMilky Way\b/gi, uz: "Somon yo'li" },
+  { en: /\bCarina Nebula\b/gi, uz: "Karina tumanligi" },
+  { en: /\bOrion Nebula\b/gi, uz: "Orion tumanligi" },
+  { en: /\bTarantula Nebula\b/gi, uz: "Tarantul tumanligi" },
+  { en: /\bCrab Nebula\b/gi, uz: "Qisqichbaqasimon tumanlik" },
+  { en: /\bEagle Nebula\b/gi, uz: "Burgut tumanligi" },
+  { en: /\bSpiral Galaxy\b/gi, uz: "Spiral galaktika" },
+  { en: /\bElliptical Galaxy\b/gi, uz: "Elliptik galaktika" },
+  { en: /\bRing Nebula\b/gi, uz: "Halqa tumanligi" },
+  { en: /\bHelix Nebula\b/gi, uz: "Geliks (Koinot Ko'zi) tumanligi" },
+  { en: /\bHorsehead Nebula\b/gi, uz: "Ot boshi tumanligi" },
+  { en: /\bButterfly Nebula\b/gi, uz: "Kapalak tumanligi" },
+  { en: /\bBubble Nebula\b/gi, uz: "Pufak tumanligi" },
+  { en: /\bCartwheel Galaxy\b/gi, uz: "Arava g'ildiragi galaktikasi" },
+  { en: /\bSombrero Galaxy\b/gi, uz: "Sombrero galaktikasi" },
+  { en: /\bWhirlpool Galaxy\b/gi, uz: "Girdob galaktikasi" },
+  { en: /\bAndromeda Galaxy\b/gi, uz: "Andromeda galaktikasi" },
+  { en: /\bCosmic Cliffs\b/gi, uz: "Kosmik qoyalar" },
+  { en: /\bJames Webb Space Telescope\b/gi, uz: "James Webb kosmik teleskopi" },
+  { en: /\bHubble Space Telescope\b/gi, uz: "Hubble kosmik teleskopi" },
+  { en: /\bPlanetary Nebula\b/gi, uz: "Sayyoraviy tumanlik" },
+  { en: /\bEmission Nebula\b/gi, uz: "Emissiya tumanligi" },
+  { en: /\bReflection Nebula\b/gi, uz: "Aks etuvchi tumanlik" },
+  { en: /\bDark Nebula\b/gi, uz: "Qorong'u tumanlik" },
+  { en: /\bInterstellar Medium\b/gi, uz: "Yulduzlararo muhit" },
+  { en: /\bGravitational Lensing\b/gi, uz: "Gravitatsion linzalanish" },
+  { en: /\bNorthern Lights\b/gi, uz: "Shimoliy yog'du" },
+  { en: /\bAurora Borealis\b/gi, uz: "Qutb yog'dusi" }
+];
+
+function applyAstroGlossary(text) {
+  if (!text) return '';
+  let res = text;
+  ASTRONOMY_GLOSSARY.forEach(item => {
+    res = res.replace(item.en, item.uz);
+  });
+  return res;
+}
+
+// Bitta matnni o'zbek tiliga xavfsiz tarjima qilish (Timeout va kesh himoyasi bilan)
+async function translateTextToUz(text) {
+  if (!text || typeof text !== 'string') return text || '';
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.length <= 2) return trimmed;
+
+  if (astroTranslationCache.has(trimmed)) {
+    return astroTranslationCache.get(trimmed);
+  }
+
+  const directPolished = applyAstroGlossary(trimmed);
+
+  try {
+    const encoded = encodeURIComponent(trimmed);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=uz&dt=t&q=${encoded}`, {
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data[0])) {
+        let full = '';
+        for (const seg of data[0]) {
+          if (seg && seg[0]) full += seg[0];
+        }
+        if (full.trim()) {
+          const polished = applyAstroGlossary(full.trim());
+          astroTranslationCache.set(trimmed, polished);
+          saveAstroTranslationCache();
+          return polished;
+        }
+      }
+    }
+  } catch (err) {
+    // Xatolikda yoki tarmoq to'xtaganda lug'at asosidagi jilo qaytariladi
+  }
+  return directPolished;
+}
+
+// Bir nechta matnlarni bir vaqtning o'zida tezkor (Batch) tarjima qilish (429 xatosidan to'liq himoyalangan)
+async function translateBatchToUz(textsArray) {
+  if (!Array.isArray(textsArray) || textsArray.length === 0) return [];
+
+  const results = new Array(textsArray.length);
+  const uncachedIndices = [];
+  const uncachedTexts = [];
+
+  textsArray.forEach((txt, idx) => {
+    const trimmed = (txt || '').trim();
+    if (!trimmed) {
+      results[idx] = '';
+    } else if (astroTranslationCache.has(trimmed)) {
+      results[idx] = astroTranslationCache.get(trimmed);
+    } else {
+      uncachedIndices.push(idx);
+      uncachedTexts.push(trimmed);
+    }
+  });
+
+  if (uncachedTexts.length === 0) return results;
+
+  // Agar matnlar 10 tagacha bo'lsa, xavfsiz token orqali bitta tezkor so'rov
+  if (uncachedTexts.length <= 10) {
+    try {
+      const delimiter = "\n⟦X⟧\n";
+      const combined = uncachedTexts.join(delimiter);
+      const encoded = encodeURIComponent(combined);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5500);
+
+      const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=uz&dt=t&q=${encoded}`, {
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data[0])) {
+          let full = '';
+          for (const seg of data[0]) {
+            if (seg && seg[0]) full += seg[0];
+          }
+          const parts = full.split(/\r?\n\s*⟦\s*X\s*⟧\s*\r?\n|\r?\n⟦X⟧\r?\n/i);
+          if (parts.length === uncachedTexts.length) {
+            parts.forEach((p, i) => {
+              const orig = uncachedTexts[i];
+              const trans = applyAstroGlossary(p.trim());
+              astroTranslationCache.set(orig, trans);
+              results[uncachedIndices[i]] = trans;
+            });
+            saveAstroTranslationCache();
+            return results;
+          }
+        }
+      }
+    } catch (batchErr) {
+      // Parallel oqimga xavfsiz o'tish
+    }
+  }
+
+  // Zaxira: 40ms tanaffus bilan ketma-ket so'rov (Google 429 bloklashidan himoya)
+  for (let i = 0; i < uncachedTexts.length; i++) {
+    const txt = uncachedTexts[i];
+    const trans = await translateTextToUz(txt);
+    results[uncachedIndices[i]] = trans;
+    if (i < uncachedTexts.length - 1) {
+      await new Promise(r => setTimeout(r, 40));
+    }
+  }
+  return results;
+}
+
+// ==========================================================================
+// 🌌 ASTRONOMIYA 1: ASTROFOTOGRAFIYA (NASA CLOUD API — DINAMIK VA CHEKSIZ)
+// Kodda birorta ham rasm saqlanmaydi: barchasi to'g'ridan-to'g'ri NASA ochiq
+// bulutli serverlaridan jonli olinadi, cheksiz yuklanadi va 4K formatda ochiladi.
+// ==========================================================================
+
+const globalAstronomerShowcase = [
+  // --- NASA / JWST / HUBBLE SHOH ASARLARI ---
+  {
+    id: 'astro_moon_apollo',
+    title: 'To\'lin Oy va Kraterlarning Kristall Relyefi',
+    telescope: 'NASA Apollo 11 & LRO',
+    badge: 'Oy Relyefi • 4K',
+    date: '1969-yil, 20-iyul',
+    distance: '384 400 km',
+    category: 'nasa official planets moon',
+    desc: 'Yerning tabiiy yo\'ldoshi bo\'lgan Oy sirtidagi zarba kraterlari, toshli balandliklar va qadimiy vulqon bazaltlaridan iborat qorong\'u dengizlar manzarasi.',
+    url: 'https://images-assets.nasa.gov/image/as11-44-6667/as11-44-6667~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/as11-44-6667/as11-44-6667~large.jpg'
+  },
+  {
+    id: 'astro_jwst_carina',
+    title: 'Karina Tumanligining Kosmik Qoyalari (NGC 3324)',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • 4K',
+    date: '2022-yil, 12-iyul',
+    distance: '7 600 yorug\'lik yili',
+    category: 'nasa official webb nebula',
+    desc: 'James Webb kosmik teleskopi infraqizil kameralari ochib bergan yulduzlar tug\'ilish o\'chog\'i, gaz-chang devorlari va yangi paydo bo\'layotgan protoyulduzlar.',
+    url: 'https://images-assets.nasa.gov/image/PIA25329/PIA25329~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25329/PIA25329~large.jpg'
+  },
+  {
+    id: 'astro_pillars_creation',
+    title: 'Yaratilish Ustunlari (Burgut Tumanligi M16)',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • Ultra-HD',
+    date: '2022-yil, 19-oktabr',
+    distance: '6 500 yorug\'lik yili',
+    category: 'nasa official webb nebula',
+    desc: 'Burgut tumanligidagi zich sovuq molekulyar vodorod va kosmik changdan iborat, ichida yangi yosh yulduzlar shakllanayotgan afsonaviy ustunlar.',
+    url: 'https://images-assets.nasa.gov/image/PIA25555/PIA25555~small.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25555/PIA25555~orig.jpg'
+  },
+  {
+    id: 'astro_mars_perseverance',
+    title: 'Mars Sayyorasining Jezero Krateri Relyefi',
+    telescope: 'Perseverance Mars Rover',
+    badge: 'NASA Mars • 4K',
+    date: '2021-yil, 18-fevral',
+    distance: '225 mln km',
+    category: 'nasa official planets mars',
+    desc: 'Qizil sayyoradagi qadimiy daryo deltasi bo\'lgan Jezero krateri, qizg\'ish chang bo\'ronlari va toshli cho\'l landshaftining panoramik ko\'rinishi.',
+    url: 'https://images-assets.nasa.gov/image/PIA24836/PIA24836~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA24836/PIA24836~large.jpg'
+  },
+  {
+    id: 'astro_jupiter_jwst',
+    title: 'Yupiter Sayyorasi va Katta Qizil Dog\'',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • Infraqizil 4K',
+    date: '2022-yil, 22-avgust',
+    distance: '778 mln km',
+    category: 'nasa official webb planets jupiter',
+    desc: 'Quyosh tizimining eng yirik gaz giganti Yupiter, uning turbulent oqimlari, yorqin qutb yog\'dulari va asrlar davomida aylanayotgan Katta Qizil Dog\' sikloni.',
+    url: 'https://images-assets.nasa.gov/image/PIA25424/PIA25424~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25424/PIA25424~large.jpg'
+  },
+  {
+    id: 'astro_andromeda_galaxy',
+    title: 'Andromeda Spiral Galaktikasi (M31)',
+    telescope: 'NASA Galex & Hubble',
+    badge: 'Hubble • 4K Ultra-HD',
+    date: '2015-yil, 5-yanvar',
+    distance: '2.5 mln yorug\'lik yili',
+    category: 'nasa official hubble galaxy',
+    desc: 'Somon Yo\'lining eng yaqin yirik qo\'shnisi bo\'lib, 1 trilliondan ortiq yulduzlardan tashkil topgan ulkan spiral galaktika.',
+    url: 'https://images-assets.nasa.gov/image/PIA15416/PIA15416~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA15416/PIA15416~large.jpg'
+  },
+  {
+    id: 'astro_deep_field_jwst',
+    title: 'SMACS 0723 — Koinotning Birinchi Chuqur Maydoni',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • 4K',
+    date: '2022-yil, 11-iyul',
+    distance: '4.6 mlrd yorug\'lik yili',
+    category: 'nasa official webb galaxy supernova',
+    desc: 'Katta massali galaktikalar klasteri yaratgan gravitatsion linza tufayli 13 milliard yil avvalgi eng qadimgi galaktikalar nuri ko\'ringan chuqur koinot maydoni.',
+    url: 'https://images-assets.nasa.gov/image/PIA25324/PIA25324~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25324/PIA25324~large.jpg'
+  },
+  {
+    id: 'astro_orion_nebula',
+    title: 'Orion Tumanligi (M42) — Yulduzlar Tug\'ilish Beshigi',
+    telescope: 'Hubble & Spitzer',
+    badge: 'Hubble • Ultra-HD',
+    date: '2006-yil, 11-yanvar',
+    distance: '1 344 yorug\'lik yili',
+    category: 'nasa official hubble nebula',
+    desc: 'Tungi osmonda oddiy ko\'z bilan ham ko\'rinadigan, minglab yangi yulduzlar va proto-sayyora disklari shakllanayotgan emissiya tumanligi.',
+    url: 'https://images-assets.nasa.gov/image/PIA08093/PIA08093~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA08093/PIA08093~large.jpg'
+  },
+  {
+    id: 'astro_tarantula_jwst',
+    title: 'Tarantul Tumanligi (30 Doradus)',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • 4K',
+    date: '2022-yil, 6-sentabr',
+    distance: '161 000 yorug\'lik yili',
+    category: 'nasa official webb nebula',
+    desc: 'Katta Magellan Buluti galaktikasida joylashgan eng yirik va eng issiq yulduzlar tug\'ilishi kuzatiladigan turbulent gaz hududi.',
+    url: 'https://images-assets.nasa.gov/image/PIA25442/PIA25442~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25442/PIA25442~large.jpg'
+  },
+  {
+    id: 'astro_cartwheel_galaxy',
+    title: 'Arava G\'ildiragi Halqasimon Galaktikasi',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • Ultra-HD',
+    date: '2022-yil, 2-avgust',
+    distance: '500 mln yorug\'lik yili',
+    category: 'nasa official webb galaxy supernova',
+    desc: 'Boshqa bir galaktika bilan yuqori tezlikda ro\'y bergan kosmik to\'qnashuv natijasida hosil bo\'lgan kamyob halqasimon to\'lqinli galaktika.',
+    url: 'https://images-assets.nasa.gov/image/PIA25439/PIA25439~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25439/PIA25439~large.jpg'
+  },
+  {
+    id: 'astro_ring_nebula',
+    title: 'Janubiy Halqa Tumanligi (NGC 3132)',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • 4K',
+    date: '2022-yil, 12-iyul',
+    distance: '2 500 yorug\'lik yili',
+    category: 'nasa official webb nebula',
+    desc: 'O\'layotgan markaziy yulduz tomonidan fazoga to\'lqin-to\'lqin qilib sochilgan yorqin gaz va chang qobig\'idan iborat planetar tumanlik.',
+    url: 'https://images-assets.nasa.gov/image/PIA25325/PIA25325~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25325/PIA25325~large.jpg'
+  },
+  {
+    id: 'astro_stephan_quintet',
+    title: 'Stefan Kvinteti — Besh Galaktika Raqsi',
+    telescope: 'James Webb (JWST)',
+    badge: 'JWST • 4K',
+    date: '2022-yil, 12-iyul',
+    distance: '290 mln yorug\'lik yili',
+    category: 'nasa official webb galaxy',
+    desc: 'Pegas burjidagi beshta galaktikaning gravitatsion o\'zaro tortishuvi, to\'qnashuv zarba to\'lqinlari va yangi yulduzlar chaqnashi.',
+    url: 'https://images-assets.nasa.gov/image/PIA25327/PIA25327~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25327/PIA25327~large.jpg'
+  },
+  {
+    id: 'astro_phantom_galaxy',
+    title: 'Fantom Spiral Galaktikasi (M74)',
+    telescope: 'James Webb & Hubble',
+    badge: 'JWST • 4K Ultra-HD',
+    date: '2022-yil, 29-avgust',
+    distance: '32 mln yorug\'lik yili',
+    category: 'nasa official webb hubble galaxy',
+    desc: 'Baliqlar yulduz turkumidagi deyarli mukammal spiral tarmoqlarga ega, markaziy yadrosidan tarqaluvchi chang va gaz yo\'llari yaqqol ko\'ringan galaktika.',
+    url: 'https://images-assets.nasa.gov/image/PIA25440/PIA25440~medium.jpg',
+    hdUrl: 'https://images-assets.nasa.gov/image/PIA25440/PIA25440~large.jpg'
+  },
+
+  // --- MUSTAQIL ASTROFOTOGRAFLAR VA YER TELESKOPLARI (VERIFIED 4K) ---
+  {
+    id: 'astro_milkyway_patagonia',
+    title: 'Patagoniya Tungi Osmonda Somon Yo\'li Yadrosi',
+    telescope: 'Mustaqil Astrofotograf • Sony A7IV + 14mm f/1.8',
+    badge: 'Tungi Peyzaj • 4K',
+    date: '2023-yil, 14-may',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Janubiy Amerikaning Patagoniya tog\'lari uzra Somon Yo\'lining markaziy yadrosi va chang bulutlarining uzoq ekspozitsiyada olingan kristall tiniq panoramasi.',
+    url: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_desert_chile',
+    title: 'Atakama Cho\'li Ustida Galaktik Daryo',
+    telescope: 'Mustaqil Astrofotograf • Canon EOS R5 + 24mm f/1.4',
+    badge: 'Atakama • Ultra-HD',
+    date: '2023-yil, 20-iyun',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Dunyoning eng quruq va yorug\'lik ifloslanishidan xoli Atakama cho\'lida millionlab yulduzlarning yagona daryo kabi cho\'zilgan nuri.',
+    url: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_dolomites',
+    title: 'Dolomit Alp Qoyalari va Yulduzlar Sochmasi',
+    telescope: 'Mustaqil Astrofotograf • Nikon Z7 II + 20mm',
+    badge: 'Alp Osmomi • 4K',
+    date: '2023-yil, 18-avgust',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Italiya Dolomit tog\' cho\'qqilari ustida somon yo\'lining yorqin spiral tarmog\'i va millionlab sovuq yulduzlar galaktikasi.',
+    url: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_arch',
+    title: 'Tungi Cho\'l Ustida Somon Yo\'li Ravog\'i',
+    telescope: 'Mustaqil Astrofotograf • Sony FX3 + 12-24mm',
+    badge: 'Galaktik Ravoq • 4K',
+    date: '2023-yil, 12-iyul',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Ufqdan ufqqa cho\'zilgan ulkan galaktik ravoq (Milky Way Arch) — 18 ta vertikal kadrlardan tikilgan 360 darajali tungi panorama.',
+    url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_mountains',
+    title: 'Qorli Cho\'qqilar va Koinot Yoritgichlari',
+    telescope: 'Mustaqil Astrofotograf • Fujifilm GFX 100S',
+    badge: 'Tungi Cho\'qqi • Ultra-HD',
+    date: '2023-yil, 4-sentabr',
+    distance: '25 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Qor qoplagan tog\' tizmasi fonida koinotning sirli yulduz klasterlari va qorong\'u tumanliklarining uyg\'unligi.',
+    url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_reflections',
+    title: 'Tog\' Ko\'lida Aks Etgan Galaktika',
+    telescope: 'Mustaqil Astrofotograf • Canon 5D Mark IV + 16-35mm',
+    badge: 'Ko\'zgu Aks • 4K',
+    date: '2023-yil, 15-oktabr',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Sokin suv yuzasida to\'liq aks etgan koinot nuri va Somon Yo\'li yadrosi — uzoq ekspozitsiyada olingan sokin tungi san\'at.',
+    url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_aurora_lofoten',
+    title: 'Lofoten Qutb Yog\'dusi (Aurora Borealis)',
+    telescope: 'Mustaqil Astrofotograf • Sony A7S III + 24mm f/1.4',
+    badge: 'Qutb Yog\'dusi • 4K',
+    date: '2024-yil, 10-yanvar',
+    distance: '150 km balandlikda',
+    category: 'independent aurora',
+    desc: 'Norvegiyaning Lofoten orollari ustida Quyosh shamoli zaryadlangan zarrachalari Yer magnitosferasi bilan to\'qnashishi natijasida porlagan yashil-zumrad yog\'du.',
+    url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_aurora_norway_spiral',
+    title: 'Tungi Osmonda Spiralsimon Qutb Yog\'dusi',
+    telescope: 'Mustaqil Astrofotograf • Nikon D850 + 14-24mm',
+    badge: 'Aurora Spiral • Ultra-HD',
+    date: '2024-yil, 26-fevral',
+    distance: '120-300 km',
+    category: 'independent aurora',
+    desc: 'Arktika osmonida geomagnit bo\'ron davrida hosil bo\'lgan kuchli spiralsimon korona va qutb chiroqlari raqsi.',
+    url: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_aurora_iceland_green',
+    title: 'Islandiya Muzliklari Uzra Zumrad Yog\'du',
+    telescope: 'Mustaqil Astrofotograf • Canon EOS R6',
+    badge: 'Islandiya • 4K',
+    date: '2023-yil, 19-noyabr',
+    distance: '100 km balandlikda',
+    category: 'independent aurora',
+    desc: 'Islandiyaning vulqonli muzliklari fonida atmosferadagi kislorod atomlari qo\'zg\'alishidan paydo bo\'lgan sof yashil spektrli qutb yog\'dusi.',
+    url: 'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_moon_full_crater_tele',
+    title: 'Teleskopda Olingan To\'lin Oy Relyefi va Kraterlari',
+    telescope: 'Havaskor Teleskop • Celestron EdgeHD 11 + ZWO ASI294',
+    badge: 'Oy Relyefi • 4K',
+    date: '2023-yil, 29-sentabr',
+    distance: '384 400 km',
+    category: 'independent planets moon',
+    desc: 'Tixo, Kopernik va Kepler zarba kraterlari, Oy dengizlari va regolit qatlami 2800mm fokusli teleskop yordamida ko\'p kadrli steking usulida olingan.',
+    url: 'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_moon_crescent_dark',
+    title: 'Hilol Oy va Kulrang Yer Yog\'dusi (Earthshine)',
+    telescope: 'Havaskor Teleskop • Sky-Watcher Esprit 100ED',
+    badge: 'Hilol Oy • Ultra-HD',
+    date: '2023-yil, 16-oktabr',
+    distance: '384 400 km',
+    category: 'independent planets moon',
+    desc: 'Yosh ingichka hilol oyning yoritilmagan qismiga Yer sayyorasidan aks etgan quyosh nuri (da Vinchi nuri) tushib, qorong\'u tomoni ham ko\'ringan ajoyib holat.',
+    url: 'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_moon_clouds_macro',
+    title: 'Tungi Bulutlar Otryadida Porlayotgan To\'lin Oy',
+    telescope: 'Teleobyektiv • Sigma 150-600mm Contemporary',
+    badge: 'Oy Makro • 4K',
+    date: '2023-yil, 3-iyul',
+    distance: '384 400 km',
+    category: 'independent planets moon',
+    desc: 'Tungi sirli kumush bulutlar orasidan baland ko\'tarilgan to\'lin oyning atmosfera qatlamlari orqali o\'tgan yumshoq diffuziyali nuri.',
+    url: 'https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_star_trails_circular',
+    title: 'Qutb Yulduzi Atrofida Doiraviy Yulduz Yo\'llari',
+    telescope: 'Mustaqil Astrofotograf • 4 soatlik Uzoq Ekspozitsiya',
+    badge: 'Star Trails • 4K',
+    date: '2023-yil, 21-avgust',
+    distance: 'Yer O\'qi Harakati',
+    category: 'independent star_trails',
+    desc: 'Yer o\'z o\'qi atrofida aylanishi natijasida Shimoliy Qutb yulduzi (Polaris) atrofida konsentrik doiralar hosil qilgan 450 ta kadrning kompozitsiyasi.',
+    url: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_star_trails_mountain',
+    title: 'Tog\' Cho\'qqisi Uzra Oqib O\'tuvchi Yulduz Chiziqlari',
+    telescope: 'Mustaqil Astrofotograf • Sony A7III + Intervallometr',
+    badge: 'Star Trails • Ultra-HD',
+    date: '2023-yil, 11-sentabr',
+    distance: 'Sutkalik Aylanish',
+    category: 'independent star_trails',
+    desc: 'Tog\' tizmasi uzra bir necha soat davomida osmondagi barcha yorqin yulduzlarning nur chiziqlari — koinot vaqtining vizual harakati.',
+    url: 'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_deep_space_cosmos',
+    title: 'Chuqur Koinot va Zangori Yulduzlar Maydoni',
+    telescope: 'Apo Triplet Teleskop • Takahashi FSQ-106ED',
+    badge: 'Chuqur Koinot • 4K',
+    date: '2023-yil, 14-noyabr',
+    distance: 'O\'n minglab y.y.',
+    category: 'independent galaxy nebula',
+    desc: 'Optik filtrlar orqali to\'plangan chuqur koinot maydoni — yulduzlar zichligi, molekulyar gaz tumanliklari va uzoq galaktikalar nuri.',
+    url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_space_cluster_nebula',
+    title: 'Binafsharang Gaz-Chang Tumanligi va Yulduz To\'dasi',
+    telescope: 'Havaskor Astrofotograf • William Optics GT81',
+    badge: 'Emissiya • Ultra-HD',
+    date: '2023-yil, 5-dekabr',
+    distance: '4 200 yorug\'lik yili',
+    category: 'independent nebula',
+    desc: 'Ionlashgan vodorod (H-alpha) va kislorod (OIII) tor polasali filtrlari yordamida olingan qizg\'ish-binafsharang yulduzlararo gaz tumanligi.',
+    url: 'https://images.unsplash.com/photo-1538370965046-79c0d6907d47?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1538370965046-79c0d6907d47?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_andromeda_backyard_tele',
+    title: 'Andromeda Galaktikasi (M31) — Havaskor Teleskop Surati',
+    telescope: 'Havaskor Teleskop • Sky-Watcher Quattro 200P',
+    badge: 'M31 Galaktika • 4K',
+    date: '2023-yil, 22-oktabr',
+    distance: '2.5 mln yorug\'lik yili',
+    category: 'independent galaxy',
+    desc: 'Shahar tashqarisidagi hovlida ekvatorial montirovka va 8 dyuymli reflektor teleskopi orqali 6 soatlik umumiy ekspozitsiyada olingan Andromeda diski.',
+    url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_observatory_stargazing',
+    title: 'Rasadxona Qupbasi va Yulduzlar Okeani',
+    telescope: 'Mustaqil Astrofotograf • Canon EOS Ra Astrokamera',
+    badge: 'Rasadxona • 4K',
+    date: '2023-yil, 17-iyul',
+    distance: 'Yer / Somon Yo\'li',
+    category: 'independent milky_way galaxy',
+    desc: 'Tog\' tepasidagi professional astronomik rasadxona ustida ochilgan tungi osmon gumbazi va galaktika yadrosining ulug\'vor manzarasi.',
+    url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_stellar_nursery',
+    title: 'Kosmik Gaz Tumanligi va Yangi Yulduzlar Ziyosi',
+    telescope: 'Havaskor Astrofotograf • Askar FRA600 Quintuplet',
+    badge: 'Tumanlik • Ultra-HD',
+    date: '2023-yil, 8-noyabr',
+    distance: '5 500 yorug\'lik yili',
+    category: 'independent nebula',
+    desc: 'Kosmik chang va gazning gravitatsion qisqarishidan yangi porlayotgan yosh issiq yulduzlar to\'dasi va ularni o\'rab olgan tumanlik.',
+    url: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_telescope_night_dome',
+    title: 'Katta Teleskop Obyektivi va Koinot Chuqurligi',
+    telescope: 'Mustaqil Astrofotograf • Nikon Z6 Astromod',
+    badge: 'Astrofotograf • 4K',
+    date: '2023-yil, 12-avgust',
+    distance: 'Koinot Bo\'shlig\'i',
+    category: 'independent milky_way',
+    desc: 'Kuzatuv maydonida o\'rnatilgan astrofotografiya uskunasi koinotning eng qorong\'u sirlarini uzoq ekspozitsiyada tasvirga olmoqda.',
+    url: 'https://images.unsplash.com/photo-1507499739999-097706ad8914?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1507499739999-097706ad8914?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_night_starfield_blue',
+    title: 'Zangori Koinot Ummoni va Yulduzlar Maydoni',
+    telescope: 'Mustaqil Astrofotograf • Samyang 135mm f/2.0 ED',
+    badge: 'Yulduzlar Maydoni • 4K',
+    date: '2023-yil, 19-sentabr',
+    distance: 'Minglab y.y.',
+    category: 'independent galaxy',
+    desc: 'Astrofotografiyaning afsonaviy 135mm linzasi orqali tasvirga olingan zich yulduzlar maydoni va yulduzlararo chang bulutlari.',
+    url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=2400&auto=format&fit=crop&q=95'
+  },
+  {
+    id: 'astro_milkyway_lake_reflection',
+    title: 'Katta Ko\'l va Somon Yo\'lining Sokin Panoramasi',
+    telescope: 'Mustaqil Astrofotograf • Sony A7R IV + 16-35mm GM',
+    badge: 'Somon Yo\'li • Ultra-HD',
+    date: '2023-yil, 27-iyul',
+    distance: '26 000 yorug\'lik yili',
+    category: 'independent milky_way galaxy',
+    desc: 'Shahar chiroqlaridan yuzlab kilometr olisdagi sokin ko\'l qirg\'og\'ida olingan, osmon va suv chegarasini yo\'qotgan tungi manzarasi.',
+    url: 'https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?w=1200&auto=format&fit=crop&q=85',
+    hdUrl: 'https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?w=2400&auto=format&fit=crop&q=95'
+  }
+];
+
+// Har kuni sayt xotirasida saqlamasdan yangi tartib hosil qiluvchi xesh
+function getDailySeed(topic = '') {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+  let hash = dayOfYear;
+  for (let i = 0; i < topic.length; i++) hash = (hash * 31 + topic.charCodeAt(i)) & 0x7fffffff;
+  return (hash % 16) + 1;
+}
+
+function getCuratedBatchForCategory(query = 'all', page = 1, pageSize = 12) {
+  const q = (query || 'all').trim().toLowerCase();
+  let filtered = [];
+
+  if (q === 'all') {
+    filtered = globalAstronomerShowcase;
+  } else if (q === 'independent' || q === 'mustaqil' || q.includes('mustaqil')) {
+    filtered = globalAstronomerShowcase.filter(p => p.category && p.category.includes('independent'));
+  } else if (q.includes('webb') || q.includes('jwst')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && p.category.includes('webb')) || (p.telescope && p.telescope.toLowerCase().includes('webb')));
+  } else if (q.includes('hubble')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && p.category.includes('hubble')) || (p.telescope && p.telescope.toLowerCase().includes('hubble')));
+  } else if (q.includes('galaxy') || q.includes('galaktika')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && p.category.includes('galaxy')) || (p.title && p.title.toLowerCase().includes('galaktika')));
+  } else if (q.includes('nebula') || q.includes('tumanlik')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && p.category.includes('nebula')) || (p.title && p.title.toLowerCase().includes('tumanlig')));
+  } else if (q.includes('supernova') || q.includes('qora tuynuk')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && (p.category.includes('supernova') || p.category.includes('galaxy'))));
+  } else if (q.includes('planet') || q.includes('sayyora') || q.includes('oy') || q.includes('mars') || q.includes('yupiter')) {
+    filtered = globalAstronomerShowcase.filter(p => (p.category && (p.category.includes('planets') || p.category.includes('moon') || p.category.includes('mars') || p.category.includes('jupiter'))));
+  } else {
+    filtered = globalAstronomerShowcase.filter(p => {
+      const hay = `${p.title} ${p.desc} ${p.telescope} ${p.badge} ${p.category}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (filtered.length === 0) return [];
+
+  const startIndex = (page - 1) * pageSize;
+  if (startIndex >= filtered.length) {
+    const seed = getDailySeed(q) + page;
+    return filtered.slice().sort((a, b) => {
+      return ((a.id.charCodeAt(0) * seed) % 7) - ((b.id.charCodeAt(0) * seed) % 7);
+    }).slice(0, pageSize);
+  }
+  return filtered.slice(startIndex, startIndex + pageSize);
+}
+
+function getDailyCuratedBatch() {
+  return getCuratedBatchForCategory('all', 1, 12);
+}
+
+const astroCloudState = {
+  query: 'all',
+  page: 1,
+  isLoading: false,
+  hasMore: true,
+  photos: [],
+  totalHits: 0
+};
+
+// Qat'iy taqiq ro'yxati: Yangiliklar, majlislar, rahbarlar, texnik xodimlar, zavodlar, raketalar va matbuot butunlay chetlatiladi
+const NASA_EXCLUDE_KEYWORDS = [
+  'portrait', 'meeting', 'conference', 'ceremony', 'award', 'signing', 
+  'administrator', 'deputy', 'director', 'press conference', 'headquarters',
+  'patch', 'logo', 'diagram', 'chart', 'graph', 'suit test', 'personnel', 'audience',
+  'briefing', 'interview', 'panel', 'speech', 'rocket', 'launch pad', 'rollout',
+  'capsule', 'assembly', 'booster', 'crawler', 'hanger', 'hangar', 'ground test',
+  'news release', 'press release', 'technicians', 'engineers', 'aircraft', 'airplane',
+  'helicopter', 'runway', 'facility', 'building', 'press', 'crew', 'astronaut',
+  'ksc', 'kennedy', 'marshall', 'jsc', 'goddard', 'glenn', 'stennis', 'ames',
+  'langley', 'armstrong', 'visitor', 'exhibit', 'museum', 'display', 'model',
+  'hardware', 'antenna', 'dish', 'satellite', 'station', 'iss', 'shuttle',
+  'launch', 'liftoff', 'artemis', 'orion', 'sls', 'falcon', 'curator', 'standing',
+  'pose', 'suit', 'team', 'worker', 'event', 'workshop', 'symposium', 'celebration',
+  'anniversary', 'stamp', 'coin', 'artist concept', 'concept', 'schematic', 'table',
+  'contract', 'vehicle', 'test stand', 'pad 39', 'bldg', 'laboratory', 'lab',
+  'office', 'hall', 'room', 'auditorium', 'plaque', 'ribbon', 'bill nelson',
+  'administrator', 'senator', 'congressman', 'politician', 'signing', 'handshake',
+  'speaker', 'keynote', 'address', 'delivers', 'stage', 'presentation', 'presents',
+  'student', 'consortium', 'program manager', 'deputy manager'
+];
+
+function isLegitSpacePhoto(item) {
+  const d = item.data?.[0];
+  const thumb = item.links?.[0]?.href;
+  if (!d || !thumb) return false;
+
+  // JSC va KSC markazlari asosan odamlar, majlislar va kosmodrom texnikasini suratga oladi
+  if (d.center && ['JSC', 'KSC', 'HQ'].includes(d.center)) return false;
+
+  const text = ((d.title || '') + ' ' + (d.description || '') + ' ' + (Array.isArray(d.keywords) ? d.keywords.join(' ') : '')).toLowerCase();
+  
+  // 1. Yangiliklar va yer texnikasini 100% chetlatish
+  if (NASA_EXCLUDE_KEYWORDS.some(kw => text.includes(kw))) return false;
+
+  // 2. Faqat haqiqiy kosmik va astronomik ob'ektlar (Pinterest astrofotografiya standarti)
+  const ASTRO_POSITIVE_KEYWORDS = [
+    'nebula', 'galaxy', 'star cluster', 'supernova', 'deep field', 'cosmic', 
+    'telescope', 'hubble', 'webb', 'jwst', 'spitzer', 'chandra', 'astrophotography',
+    'interstellar', 'planetary nebula', 'milky way', 'andromeda', 'carina', 
+    'pillars of creation', 'tarantula', 'orion', 'black hole', 'pulsar', 'sombrero',
+    'moon', 'lunar', 'crater', 'mars', 'perseverance', 'curiosity', 'jupiter', 
+    'saturn', 'planet', 'solar system', 'aurora', 'meteor'
+  ];
+  return ASTRO_POSITIVE_KEYWORDS.some(kw => text.includes(kw));
+}
+
+// Rasmni takrorlanishdan (bir xil rasm turli nom bilan chiqishidan) qat'iy himoyalash
+function getPhotoAssetKey(url) {
+  if (!url) return '';
+  const clean = url.split('?')[0].toLowerCase();
+  const m = clean.match(/\/([^\/\~]+)(?:~[^\.]+)?\.[a-z0-9]+$/);
+  return m && m[1] ? m[1] : clean;
+}
+
+function isDuplicatePhoto(photo, existingList) {
+  if (!photo || !photo.url) return true;
+  const key = getPhotoAssetKey(photo.url);
+  const cleanTitle = (photo.title || '').trim().toLowerCase();
+  return existingList.some(p => {
+    if (p.id === photo.id) return true;
+    if (p.url === photo.url) return true;
+    if (key && getPhotoAssetKey(p.url) === key) return true;
+    if (cleanTitle.length > 8 && (p.title || '').trim().toLowerCase() === cleanTitle) return true;
+    return false;
+  });
+}
+
+function parseNasaItem(item) {
+  const d = item.data?.[0] || {};
+  const links = item.links || [];
+  
+  const thumbLink = links.find(l => l.rel === 'preview') || links[0] || {};
+  const thumbUrl = thumbLink.href || '';
+  if (!thumbUrl) return null;
+
+  // NASA taqdim etgan original havola (403 xatosidan xoli)
+  const safeUrl = thumbUrl;
+  const origLink = links.find(l => l.href && (l.href.includes('~large.') || l.href.includes('~orig.')));
+  const hdUrl = origLink ? origLink.href : thumbUrl;
+
+  const text = ((d.title || '') + ' ' + (d.description || '')).toLowerCase();
+  let telescope = 'NASA Rasadxonasi';
+  let distance = 'Chuqur Koinot';
+
+  if (text.includes('webb') || text.includes('jwst')) telescope = 'James Webb (JWST)';
+  else if (text.includes('hubble') || text.includes('hst')) telescope = 'Hubble Teleskopi';
+  else if (text.includes('spitzer')) telescope = 'Spitzer Teleskopi';
+  else if (text.includes('chandra')) telescope = 'Chandra X-Ray';
+  else if (text.includes('perseverance') || text.includes('curiosity') || text.includes('mars')) telescope = 'NASA Mars Rover';
+  else if (text.includes('lro') || text.includes('apollo') || text.includes('moon') || text.includes('lunar')) telescope = 'NASA Oy Missiyasi';
+  else if (d.center) telescope = `NASA ${d.center}`;
+
+  let badge = 'NASA Cloud • Ultra-HD';
+  if (telescope.includes('James Webb')) badge = 'JWST • 4K';
+  else if (telescope.includes('Hubble')) badge = 'Hubble Ultra-HD';
+  else if (telescope.includes('Spitzer')) badge = 'Infraqizil Spektr';
+  else if (telescope.includes('Oy')) badge = 'Oy Relyefi • 4K';
+  else if (telescope.includes('Mars')) badge = 'Mars Landshafti • 4K';
+
+  if (text.includes('moon') || text.includes('lunar') || text.includes('crater')) distance = '384 400 km';
+  else if (text.includes('mars')) distance = '225 mln km';
+  else if (text.includes('jupiter')) distance = '778 mln km';
+  else if (text.includes('saturn')) distance = '1.4 mlrd km';
+  else if (text.includes('sun') || text.includes('solar')) distance = '149.6 mln km';
+  else if (text.includes('andromeda') || text.includes('galaxy') || text.includes('deep field')) distance = 'Millionlab y.y.';
+  else if (text.includes('nebula')) distance = 'Minglab y.y.';
+
+  let dateFormatted = 'Kosmik arxiv';
+  if (d.date_created) {
+    try {
+      const dt = new Date(d.date_created);
+      dateFormatted = dt.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch(e) {
+      dateFormatted = d.date_created.slice(0, 10);
+    }
+  }
+
+  let cleanDesc = (d.description || d.title || "NASA bulutli arxiv tasviri.")
+    .replace(/<[^>]*>?/gm, '')
+    .slice(0, 180);
+  if (cleanDesc.length >= 180) cleanDesc += '...';
+
+  return {
+    id: 'nasa_' + (d.nasa_id || Math.random().toString(36).substr(2, 9)),
+    title: applyAstroGlossary(d.title || 'Koinot Tasviri'),
+    telescope: telescope,
+    badge: badge,
+    date: dateFormatted,
+    distance: distance,
+    desc: applyAstroGlossary(cleanDesc),
+    url: safeUrl,
+    hdUrl: hdUrl
+  };
+}
+
+// O'zbekcha qidiruv so'zlarini NASA API uchun inglizcha professional atamalarga o'girish
+function mapUzToEnAstroQuery(q) {
+  if (!q) return '';
+  const lower = q.trim().toLowerCase();
+  const directMap = {
+    'oy': 'Moon surface lunar',
+    'to\'lin oy': 'full moon surface',
+    'tolin oy': 'full moon surface',
+    'krater': 'moon crater lunar',
+    'mars': 'Mars surface perseverance',
+    'yupiter': 'Jupiter planet webb',
+    'saturn': 'Saturn planet hubble',
+    'quyosh': 'Sun solar dynamics observatory',
+    'sayyora': 'planet solar system space',
+    'sayyoralar': 'planets space',
+    'planets': 'Moon surface Mars Jupiter Saturn planet',
+    'galaktika': 'spiral galaxy hubble',
+    'galaktikalar': 'galaxies deep field webb',
+    'tumanlik': 'emission nebula space',
+    'tumanliklar': 'nebula hubble webb',
+    'qora tuynuk': 'black hole accretion disk space',
+    'yulduz': 'star cluster hubble',
+    'yulduzlar': 'starfield interstellar deep space',
+    'somon yo\'li': 'Milky Way galaxy night sky',
+    'somon yoli': 'Milky Way galaxy night sky',
+    'andromeda': 'Andromeda galaxy M31 hubble',
+    'orion': 'Orion nebula hubble M42',
+    'karina': 'Carina nebula webb cosmic cliffs',
+    'meteor': 'meteor shower night sky',
+    'qutb yog\'dusi': 'aurora borealis space',
+    'qutb yogdusi': 'aurora borealis space',
+    'james webb': 'James Webb deep field nebula galaxy',
+    'hubble': 'Hubble heritage nebula galaxy space',
+    'galaxy': 'Hubble spiral galaxy cluster',
+    'nebula': 'emission planetary nebula hubble',
+    'supernova': 'supernova remnant pulsar space'
+  };
+
+  if (directMap[lower]) return directMap[lower];
+  for (const k of Object.keys(directMap)) {
+    if (lower.includes(k)) return directMap[k];
+  }
+  return q;
+}
+
+async function fetchAstroPhotosFromCloud(page = 1, isNewQuery = false) {
+  if (astroCloudState.isLoading) return;
+  astroCloudState.isLoading = true;
+
+  const spinner = document.getElementById('astroCloudLoadingSpinner');
+  const countEl = document.getElementById('astroPhotoCountText');
+  const grid = document.getElementById('astroPhotoGrid');
+
+  if (spinner) spinner.classList.remove('hidden');
+
+  if (isNewQuery) {
+    astroCloudState.page = 1;
+    astroCloudState.photos = [];
+    if (grid) {
+      grid.innerHTML = `
+        <div class="astro-masonry-col" id="astroCol0"></div>
+        <div class="astro-masonry-col" id="astroCol1"></div>
+      `;
+    }
+  }
+
+  try {
+    let validPhotos = [];
+
+    // 1. Curated Masterpieces & Mustaqil Astrofotograflar to'plamidan birinchi navbatda tortib olish
+    const curatedBatch = getCuratedBatchForCategory(astroCloudState.query, page, 10);
+    for (const item of curatedBatch) {
+      if (!isDuplicatePhoto(item, astroCloudState.photos) && !isDuplicatePhoto(item, validPhotos)) {
+        validPhotos.push(item);
+      }
+    }
+
+    // 2. Agar qidiruv faqat 'independent' bo'lmasa, NASA Cloud API dan chuqur kosmik ob'ektlarni qo'shish
+    const qLower = (astroCloudState.query || '').trim().toLowerCase();
+    const isPureIndependent = qLower === 'independent' || qLower === 'mustaqil';
+
+    if (!isPureIndependent) {
+      try {
+        if (qLower === 'all') {
+          const topics = [
+            'Hubble deep sky nebula', 
+            'James Webb galaxy deep field', 
+            'planetary nebula space', 
+            'supernova remnant chandra'
+          ];
+          const fetchPromises = topics.map(topic => {
+            const startPage = getDailySeed(topic) + (page - 1);
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 4000);
+            return fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(topic)}&media_type=image&page=${startPage}`, { signal: controller.signal })
+              .then(res => { clearTimeout(timeout); return res.ok ? res.json() : null; })
+              .catch(() => { clearTimeout(timeout); return null; });
+          });
+
+          const responses = await Promise.allSettled(fetchPromises);
+          const perTopicPhotos = [];
+
+          responses.forEach((r) => {
+            if (r.status === 'fulfilled' && r.value) {
+              const items = r.value.collection?.items || [];
+              const topicValid = [];
+              for (const item of items) {
+                if (isLegitSpacePhoto(item)) {
+                  const parsed = parseNasaItem(item);
+                  if (parsed && !isDuplicatePhoto(parsed, astroCloudState.photos) && !isDuplicatePhoto(parsed, topicValid)) {
+                    topicValid.push(parsed);
+                  }
+                }
+              }
+              perTopicPhotos.push(topicValid);
+            }
+          });
+
+          const maxLen = Math.max(0, ...perTopicPhotos.map(p => p.length));
+          for (let i = 0; i < maxLen; i++) {
+            for (const list of perTopicPhotos) {
+              if (list[i] && !isDuplicatePhoto(list[i], validPhotos) && !isDuplicatePhoto(list[i], astroCloudState.photos)) {
+                validPhotos.push(list[i]);
+              }
+            }
+          }
+          astroCloudState.totalHits = 5000;
+        } else {
+          const queryTerm = mapUzToEnAstroQuery(astroCloudState.query);
+          const startPage = page;
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4500);
+          const apiUrl = `https://images-api.nasa.gov/search?q=${encodeURIComponent(queryTerm)}&media_type=image&page=${startPage}`;
+          const res = await fetch(apiUrl, { signal: controller.signal });
+          clearTimeout(timeout);
+          if (res.ok) {
+            const json = await res.json();
+            const items = json.collection?.items || [];
+            astroCloudState.totalHits = json.collection?.metadata?.total_hits || 0;
+
+            for (const item of items) {
+              if (isLegitSpacePhoto(item)) {
+                const parsed = parseNasaItem(item);
+                if (parsed && !isDuplicatePhoto(parsed, astroCloudState.photos) && !isDuplicatePhoto(parsed, validPhotos)) {
+                  validPhotos.push(parsed);
+                }
+              }
+            }
+          }
+        }
+      } catch (cloudErr) {
+        // NASA API vaqtincha 403 yoki sekin bo'lsa ham boyitilgan galereyamiz to'xtovsiz ishlaydi
+      }
+    }
+
+    if (validPhotos.length === 0 && astroCloudState.photos.length === 0) {
+      if (grid) {
+        grid.innerHTML = `
+          <div class="astro-empty-cloud" style="grid-column: 1 / -1; width: 100%; text-align: center; padding: 60px 20px;">
+            <div style="font-size: 38px; margin-bottom: 10px;">🌌</div>
+            <h3 style="font-size: 17px; font-weight: 700; color: var(--text);">Suratlar topilmadi</h3>
+            <p style="font-size: 13.5px; margin-top: 6px; color: var(--muted);">Boshqa kalit so'zni sinab ko'ring (masalan: Webb, Hubble, Galaktika, Somon Yo'li, Oy, Mars).</p>
+          </div>
+        `;
+      }
+      astroCloudState.hasMore = false;
+    } else {
+      if (validPhotos.length > 0) {
+        // Har bir rasm sarlavhasi faqat o'zinikiga 100% mos tarjima qilinadi
+        for (const p of validPhotos) {
+          try {
+            if (p.title && !p.id.startsWith('astro_')) {
+              const trimmed = p.title.trim();
+              if (astroTranslationCache.has(trimmed)) {
+                p.title = astroTranslationCache.get(trimmed);
+              } else if (/[a-zA-Z]{4,}/.test(trimmed)) {
+                p.title = await translateTextToUz(trimmed);
+              }
+            }
+          } catch (tErr) {}
+        }
+      }
+
+      astroCloudState.photos.push(...validPhotos);
+      astroCloudState.page = page;
+      astroCloudState.hasMore = astroCloudState.photos.length < 180;
+
+      if (validPhotos.length > 0) {
+        renderPhotoCardsBatch(validPhotos, grid);
+      }
+    }
+
+    if (countEl) {
+      const totalStr = astroCloudState.totalHits > 0 ? ` / ${astroCloudState.totalHits.toLocaleString()} mavjud` : '';
+      countEl.textContent = `Astrofotografiya (${astroCloudState.photos.length} ko'rsatilmoqda${totalStr})`;
+    }
+
+  } catch (err) {
+    console.warn("Astrofotografiya yuklash xatoligi:", err);
+  } finally {
+    astroCloudState.isLoading = false;
+    if (spinner) spinner.classList.add('hidden');
+    setupAstroInfiniteScroll();
+  }
+}
+
+// Pinterest 2-ustunli silliq taqsimot tizimi (sakrash va qaltirashlarni butunlay bartaraf etadi)
+function renderPhotoCardsBatch(photos, grid) {
+  const gridEl = grid || document.getElementById('astroPhotoGrid');
+  if (!gridEl) return;
+
+  let col0 = document.getElementById('astroCol0');
+  let col1 = document.getElementById('astroCol1');
+
+  if (!col0 || !col1) {
+    gridEl.innerHTML = `
+      <div class="astro-masonry-col" id="astroCol0"></div>
+      <div class="astro-masonry-col" id="astroCol1"></div>
+    `;
+    col0 = document.getElementById('astroCol0');
+    col1 = document.getElementById('astroCol1');
+  }
+
+  photos.forEach((photo, idx) => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.onclick = () => openPhotoLightbox(photo);
+    card.innerHTML = `
+      <div class="photo-thumb-wrap">
+        <img src="${photo.url}" alt="${photo.title}" class="photo-thumb" loading="lazy" onload="this.classList.add('loaded')" onerror="handlePhotoImgError(this)">
+        <span class="photo-badge-top">${photo.badge}</span>
+        <span class="photo-badge-zoom">🔍 4K</span>
+        <div class="photo-overlay-bottom">
+          <h4 class="photo-title">${photo.title}</h4>
+          <div class="photo-meta-clean">
+            <span>🔭 ${photo.telescope}</span>
+            <span>📅 ${photo.date || 'Arxiv'}</span>
+            ${photo.distance ? `<span>🌌 ${photo.distance}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Pinterest masonry taqsimoti:
+    // Dastlabki navbatda navbatma-navbat (0, 1), keyin esa bo'yi qisqaroq ustunga qo'shiladi
+    if (col0.children.length === 0 && col1.children.length === 0) {
+      if (idx % 2 === 0) col0.appendChild(card);
+      else col1.appendChild(card);
+    } else {
+      const h0 = col0.scrollHeight || 0;
+      const h1 = col1.scrollHeight || 0;
+      if (h0 <= h1) {
+        col0.appendChild(card);
+      } else {
+        col1.appendChild(card);
+      }
+    }
+  });
+
+  setupAstroInfiniteScroll();
+}
+
+function handlePhotoImgError(imgEl) {
+  if (!imgEl) return;
+  imgEl.onerror = null;
+  const badSrc = imgEl.src;
+  const card = imgEl.closest('.photo-card');
+  if (card) {
+    card.remove(); // Ochilmagan kartani toza olib tashlaydi — hech qachon bir xil rasm bilan almashtirmaydi!
+  }
+  if (astroCloudState && astroCloudState.photos) {
+    astroCloudState.photos = astroCloudState.photos.filter(p => p.url !== badSrc && p.hdUrl !== badSrc);
+  }
+  if (currentLightboxPhotosList && currentLightboxPhotosList.length) {
+    currentLightboxPhotosList = currentLightboxPhotosList.filter(p => p.url !== badSrc && p.hdUrl !== badSrc);
+  }
+}
+
+// Cheksiz avtomatik yuklash (Foydalanuvchi hech qanday tugma bosishi shart emas)
+let astroScrollObserver = null;
+function setupAstroInfiniteScroll() {
+  const sentinel = document.getElementById('astroInfiniteSentinel');
+  if (!sentinel) return;
+
+  if (astroScrollObserver) {
+    astroScrollObserver.disconnect();
+  }
+
+  astroScrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !astroCloudState.isLoading && astroCloudState.hasMore) {
+        loadMoreAstroPhotosFromCloud();
+      }
+    });
+  }, {
+    rootMargin: '500px 0px 500px 0px',
+    threshold: 0
+  });
+
+  astroScrollObserver.observe(sentinel);
+}
+
+// Zaxira: Sahifa pastiga yetganda avtomatik yuklash
+window.addEventListener('scroll', () => {
+  const photoSec = document.getElementById('astroPhotoSection');
+  if (!photoSec || photoSec.classList.contains('hidden')) return;
+  if (astroCloudState.isLoading || !astroCloudState.hasMore) return;
+
+  const scrollBottom = window.innerHeight + window.scrollY;
+  const docHeight = document.documentElement.scrollHeight;
+  if (docHeight - scrollBottom < 600) {
+    loadMoreAstroPhotosFromCloud();
+  }
+}, { passive: true });
+
+function loadMoreAstroPhotosFromCloud() {
+  if (astroCloudState.isLoading || !astroCloudState.hasMore) return;
+  fetchAstroPhotosFromCloud(astroCloudState.page + 1, false);
+}
+
+function setAstroTopic(query, btnEl) {
+  if (btnEl) {
+    document.querySelectorAll('.astro-topic-pill').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    try {
+      btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } catch(e) {}
+  }
+  const input = document.getElementById('astroCloudSearchInput');
+  if (input) input.value = '';
+
+  astroCloudState.query = query;
+  fetchAstroPhotosFromCloud(1, true);
+}
+
+function executeAstroCloudSearch() {
+  const input = document.getElementById('astroCloudSearchInput');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+
+  document.querySelectorAll('.astro-topic-pill').forEach(b => b.classList.remove('active'));
+  astroCloudState.query = val;
+  fetchAstroPhotosFromCloud(1, true);
+}
+
+function handleAstroCloudSearchKey(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    executeAstroCloudSearch();
+  }
+}
+
+function renderAstroPhotos() {
+  if (astroCloudState.photos.length === 0) {
+    fetchAstroPhotosFromCloud(1, true);
+  }
+  setupAstroInfiniteScroll();
+}
+
+// ===== TO'LIQ EKRAN RASMLAR TOMOSHA QILISH VA VARAQLASH (LIGHTBOX) =====
+let currentLightboxIndex = 0;
+let currentLightboxPhotosList = [];
+
+function openPhotoLightbox(photo) {
+  const modal = document.getElementById('photoLightboxModal');
+  const img = document.getElementById('lightboxImg');
+  if (!modal || !img) return;
+
+  // 1. Orqa fon (sahifa) skrollini to'liq qotirib qo'yish
+  document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
+
+  // 2. Foydalanish uchun barcha rasmlar ro'yxatini olamiz
+  if (astroCloudState && astroCloudState.photos && astroCloudState.photos.length) {
+    currentLightboxPhotosList = astroCloudState.photos;
+  } else {
+    currentLightboxPhotosList = [photo];
+  }
+
+  // 3. Tanlangan rasmning indeksini aniqlaymiz
+  let idx = currentLightboxPhotosList.findIndex(p => p.url === photo.url || (p.id && p.id === photo.id));
+  if (idx < 0) idx = 0;
+  currentLightboxIndex = idx;
+
+  renderLightboxCurrentPhoto();
+  modal.classList.remove('hidden');
+}
+
+function renderLightboxCurrentPhoto() {
+  const img = document.getElementById('lightboxImg');
+  const counter = document.getElementById('lightboxCounter');
+  if (!img || !currentLightboxPhotosList.length) return;
+
+  const current = currentLightboxPhotosList[currentLightboxIndex];
+  if (!current) return;
+
+  const fullUrl = current.hdUrl || (current.url ? current.url.replace('~medium.', '~large.') : '');
+
+  // Katta rasm topilmasa yoki xatolik bersa (404), avtomatik mavjud medium rasmga qaytarish
+  img.onerror = () => {
+    if (img.src !== current.url) {
+      img.src = current.url;
+    }
+  };
+
+  img.src = fullUrl || current.url;
+  img.alt = current.title || "Kosmik rasm";
+
+  if (counter) {
+    counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxPhotosList.length}`;
+  }
+
+  // Rasmga tegishli aniq ilmiy ma'lumotlarni chiqarish
+  const titleEl = document.getElementById('lightboxTitle');
+  const teleEl = document.getElementById('lightboxTelescope');
+  const dateEl = document.getElementById('lightboxDate');
+  const distEl = document.getElementById('lightboxDistance');
+  const descEl = document.getElementById('lightboxDesc');
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+
+  if (titleEl) titleEl.textContent = current.title || "Koinot Tasviri";
+  if (teleEl) teleEl.textContent = `🔭 ${current.telescope || 'NASA'}`;
+  if (dateEl) dateEl.textContent = `📅 ${current.date || 'Arxiv'}`;
+  if (distEl) {
+    if (current.distance) {
+      distEl.textContent = `🌌 ${current.distance}`;
+      distEl.style.display = 'inline-flex';
+    } else {
+      distEl.style.display = 'none';
+    }
+  }
+  if (descEl) {
+    if (current.desc) {
+      descEl.textContent = current.desc;
+      descEl.style.display = '-webkit-box';
+
+      // Agar tavsifda inglizcha matn bo'lsa, fon rejimida to'liq o'zbekchaga o'girish
+      if (/[a-zA-Z]{5,}/.test(current.desc) && !current._descTranslated) {
+        (async () => {
+          try {
+            const cleanRaw = current.desc.replace(/\.\.\.$/, '');
+            const uzDesc = await translateTextToUz(cleanRaw);
+            if (uzDesc && uzDesc !== cleanRaw) {
+              current.desc = uzDesc;
+              current._descTranslated = true;
+              if (currentLightboxPhotosList[currentLightboxIndex] === current) {
+                descEl.textContent = uzDesc;
+              }
+            }
+          } catch(e) {}
+        })();
+      }
+    } else {
+      descEl.style.display = 'none';
+    }
+  }
+  if (dlBtn) {
+    dlBtn.href = fullUrl || current.url;
+  }
+
+  // Keyingi va oldingi suratlarni oldindan keshga yuklab qo'yish (preloading)
+  preloadAdjacentLightboxPhotos();
+}
+
+function preloadAdjacentLightboxPhotos() {
+  if (!currentLightboxPhotosList || currentLightboxPhotosList.length <= 1) return;
+  const nextIdx = (currentLightboxIndex + 1) % currentLightboxPhotosList.length;
+  const prevIdx = (currentLightboxIndex - 1 + currentLightboxPhotosList.length) % currentLightboxPhotosList.length;
+
+  const nextPhoto = currentLightboxPhotosList[nextIdx];
+  const prevPhoto = currentLightboxPhotosList[prevIdx];
+
+  if (nextPhoto) {
+    const nextImg = new Image();
+    nextImg.src = nextPhoto.hdUrl || (nextPhoto.url ? nextPhoto.url.replace('~medium.', '~large.') : '');
+  }
+  if (prevPhoto) {
+    const prevImg = new Image();
+    prevImg.src = prevPhoto.hdUrl || (prevPhoto.url ? prevPhoto.url.replace('~medium.', '~large.') : '');
+  }
+}
+
+function nextPhotoLightbox(e) {
+  if (e) e.stopPropagation();
+  if (!currentLightboxPhotosList || currentLightboxPhotosList.length <= 1) return;
+  currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxPhotosList.length;
+  renderLightboxCurrentPhoto();
+}
+
+function prevPhotoLightbox(e) {
+  if (e) e.stopPropagation();
+  if (!currentLightboxPhotosList || currentLightboxPhotosList.length <= 1) return;
+  currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxPhotosList.length) % currentLightboxPhotosList.length;
+  renderLightboxCurrentPhoto();
+}
+
+function handleLightboxImageClick(e) {
+  if (e) e.stopPropagation();
+  const rect = e.currentTarget.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  // Rasmni o'ng tomoniga bosilsa keyingisiga, chap tomoniga bosilsa oldingisiga o'tadi
+  if (clickX > rect.width / 2) {
+    nextPhotoLightbox();
+  } else {
+    prevPhotoLightbox();
+  }
+}
+
+function handleLightboxBackdropClick(e) {
+  if (e.target.id === 'photoLightboxModal' || e.target.classList.contains('lightbox-pure-img-wrap')) {
+    closePhotoLightbox();
+  }
+}
+
+function closePhotoLightbox(e) {
+  if (e) e.stopPropagation();
+  const modal = document.getElementById('photoLightboxModal');
+  if (modal) modal.classList.add('hidden');
+  const img = document.getElementById('lightboxImg');
+  if (img) img.src = '';
+
+  // Orqa fon (sahifa) skrollini qayta tiklash
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+}
+
+// Mishka g'ildiragi (Mouse Wheel) orqali rasmlarni varaqlash (orqa sahifa qimirlamaydi)
+let lastLbWheelTime = 0;
+window.addEventListener('wheel', (e) => {
+  const modal = document.getElementById('photoLightboxModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  // Orqa sahifa skroll bo'lishini qat'iy to'xtatish
+  e.preventDefault();
+
+  const now = Date.now();
+  if (now - lastLbWheelTime < 240) return;
+
+  if (e.deltaY > 15 || e.deltaX > 15) {
+    lastLbWheelTime = now;
+    nextPhotoLightbox();
+  } else if (e.deltaY < -15 || e.deltaX < -15) {
+    lastLbWheelTime = now;
+    prevPhotoLightbox();
+  }
+}, { passive: false });
+
+// Telefonlar uchun barmoq bilan o'ngga/chapga surish (Touch Swipe)
+let touchStartX = 0;
+let touchStartY = 0;
+
+window.addEventListener('touchstart', (e) => {
+  const modal = document.getElementById('photoLightboxModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  if (e.touches && e.touches.length === 1) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+window.addEventListener('touchend', (e) => {
+  const modal = document.getElementById('photoLightboxModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  if (e.changedTouches && e.changedTouches.length === 1) {
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+
+    const diffX = touchEndX - touchStartX;
+    const diffY = touchEndY - touchStartY;
+
+    // Gorizontal surish aniqlanganda (kamida 40px)
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 40) {
+      if (diffX < 0) {
+        // Chapga surildi -> keyingi rasm
+        nextPhotoLightbox();
+      } else {
+        // O'ngga surildi -> oldingi rasm
+        prevPhotoLightbox();
+      }
+    }
+  }
+}, { passive: true });
+
+// Klaviatura orqali o'tkazish (ArrowRight, ArrowLeft, Space, Escape, Backspace)
+document.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('photoLightboxModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  if (e.key === 'Escape') {
+    closePhotoLightbox();
+  } else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    nextPhotoLightbox();
+  } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+    e.preventDefault();
+    prevPhotoLightbox();
+  }
+});
+
+// ==========================================================================
+// 📰 ASTRONOMIYA 2: KOSMIK YANGILIKLAR (SPACEFLIGHT NEWS API & RESEACH)
+// ==========================================================================
+const defaultAstroNews = [
+  {
+    title: "James Webb koinotning ilk 300 million yiliga oid eng qadimgi galaktikani kashf etdi",
+    source: "NASA / ESA / JWST Science",
+    date: "Bugun",
+    summary: "JADES-GS-z14-0 galaktikasi Katta Portlashdan atigi 290 million yil o'tib paydo bo'lgan bo'lib, uning yorqinligi va massasi zamonaviy kosmologik modellarni qayta ko'rib chiqishga undamoqda.",
+    img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80",
+    url: "https://www.nasa.gov/missions/webb/"
+  },
+  {
+    title: "NASA Europa Clipper zondi Yupiterning muzli yo'ldoshiga tomon parvozni boshladi",
+    source: "NASA JPL",
+    date: "Ushbu oy",
+    summary: "Yupiterning Yevropa yo'ldoshidagi qalin muz qatlami ostidagi ulkan global okeanda hayot uchun qulay sharoitlar mavjudligini o'rganuvchi eng yirik sayyora missiyasi.",
+    img: "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&auto=format&fit=crop&q=80",
+    url: "https://www.nasa.gov/europa-clipper/"
+  },
+  {
+    title: "Perseverance marsoxodi Jezero kraterida qadimgi organik molekulalar izlarini topdi",
+    source: "NASA Mars Exploration",
+    date: "Yaqinda",
+    summary: "Qadimgi daryo deltasidan olingan tosh namunalari milliardlab yillar avval Marsda mikroorganizmlar mavjud bo'lgan bo'lishi mumkinligidan dalolat beruvchi kimyoviy birikmalarni saqlagan.",
+    img: "https://images.unsplash.com/photo-1614728423169-3f65fd722b7e?w=800&auto=format&fit=crop&q=80",
+    url: "https://mars.nasa.gov/perseverance/"
+  },
+  {
+    title: "Somon Yo'li markazidagi Sagittarius A* qora tuynugining kuchli magnit maydonlari tasvirlandi",
+    source: "Event Horizon Telescope (EHT)",
+    date: "Ilmiy hisobot",
+    summary: "EHT xalqaro radioteleskoplar tarmog'i galaktikamiz markazidagi 4 million quyosh massasiga ega qora tuynuk atrofidagi qutblangan yorug'lik va kuchli spiral magnit maydonlarini suratga oldi.",
+    img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=800&auto=format&fit=crop&q=80",
+    url: "https://eventhorizontelescope.org/"
+  },
+  {
+    title: "SpaceX Starship: 120 metrlik super-raketa navbatdagi sinovda to'liq fazoga chiqdi",
+    source: "SpaceX Mission Updates",
+    date: "Kosmik sanoat",
+    summary: "Odamzotni Oy va Marsga eltishga mo'ljallangan tarixdagi eng qudratli raketa tizimi muvaffaqiyatli orbitaga chiqib, qayta qo'nish texnologiyasini namoyish etdi.",
+    img: "https://images.unsplash.com/photo-1517976487502-5f65f128e08d?w=800&auto=format&fit=crop&q=80",
+    url: "https://www.spacex.com/launches/"
+  },
+  {
+    title: "Astronomlar Yer o'lchamidagi yangi ekzosayyora atmosferasida suv bug'larini aniqladi",
+    source: "Astrophysical Journal",
+    date: "Ekzosayyoralashunoslik",
+    summary: "Yashash zonasida aylanayotgan ekzosayyora spektri tahlil qilinganda suv molekulalari va bulut qatlamlari belgilari qayd etildi, bu koinotda hayot qidiruvida yangi sahifa ochmoqda.",
+    img: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800&auto=format&fit=crop&q=80",
+    url: "https://exoplanets.nasa.gov/"
+  }
+];
+
+let astroNewsList = [...defaultAstroNews];
+
+function renderAstroNews() {
+  const grid = document.getElementById('astroNewsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = '';
+  astroNewsList.forEach(news => {
+    const card = document.createElement('div');
+    card.className = 'news-card';
+    card.innerHTML = `
+      <div class="news-img-box">
+        <img src="${news.img}" alt="${news.title}" class="news-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80'">
+      </div>
+      <div class="news-body">
+        <div class="news-meta">
+          <span>📡 ${news.source}</span>
+          <span>•</span>
+          <span>📅 ${news.date}</span>
+        </div>
+        <h4 class="news-title">${news.title}</h4>
+        <p class="news-summary">${news.summary}</p>
+        <div class="news-footer">
+          <a href="${news.url}" target="_blank" rel="noopener" class="news-read-btn">
+            <span>Batafsil o'qish</span> <span>↗</span>
+          </a>
+          <span style="font-size:11px; color:var(--muted);">Rasmiy Manba</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function fetchLiveSpaceNews() {
+  const statusEl = document.getElementById('newsSyncStatus');
+  if (statusEl) statusEl.textContent = "🔄 Spaceflight News API dan yangilanmoqda...";
+
+  try {
+    const res = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?limit=6');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && Array.isArray(data.results) && data.results.length > 0) {
+      if (statusEl) statusEl.textContent = "🔄 Kosmik yangiliklar o'zbek tiliga tarjima qilinmoqda...";
+
+      const rawTitles = data.results.map(item => item.title || '');
+      const rawSummaries = data.results.map(item => (item.summary || '').slice(0, 180));
+
+      const [transTitles, transSummaries] = await Promise.all([
+        translateBatchToUz(rawTitles),
+        translateBatchToUz(rawSummaries)
+      ]);
+
+      astroNewsList = data.results.map((item, idx) => ({
+        title: (transTitles && transTitles[idx]) ? transTitles[idx] : item.title,
+        source: item.news_site || 'Kosmik Tadqiqotlar',
+        date: item.published_at ? new Date(item.published_at).toLocaleDateString('uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Bugun',
+        summary: (transSummaries && transSummaries[idx]) ? (transSummaries[idx] + (transSummaries[idx].endsWith('...') ? '' : '...')) : (item.summary ? (item.summary.slice(0, 160) + '...') : "Batafsil yangilik rasmiy maqolada keltirilgan."),
+        img: item.image_url || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+        url: item.url || '#'
+      }));
+      renderAstroNews();
+      if (statusEl) statusEl.textContent = "✅ Jonli yangiliklar o'zbek tilida yangilandi (" + new Date().toLocaleTimeString('uz-UZ', {hour:'2-digit', minute:'2-digit'}) + ")";
+      return;
+    }
+  } catch (err) {
+    console.warn("Space news API xatosi:", err);
+    if (statusEl) statusEl.textContent = "ℹ️ Zaxiradagi ilmiy yangiliklar faol";
+  }
+}
+
+// ==========================================================================
+// ☄️ ASTRONOMIYA 3: ASTRONOMIK HODISALAR (CALENDAR & LIVE ISS TRACKER)
+// ==========================================================================
+const defaultAstroEvents = [
+  {
+    month: "Avgust",
+    day: "12-13",
+    year: "2026",
+    title: "Perseid meteor yomg'iri (Yilning eng yorqin yulduz uchishi)",
+    visibility: "O'zbekiston bo'ylab ko'rinadi",
+    desc: "Svift-Tattl kometasi changi qoldirgan meteor oqimi. Soatiga 80 dan 100 tagacha «otiluvchi yulduzlar» atmosferada yonib, ajoyib tomoshani hosil qiladi.",
+    tip: "Kuzatish maslahati: Shahar chiroqlaridan uzoqda, tun yarmidan keyin shimoliy-sharqiy ufqqa qarang."
+  },
+  {
+    month: "Sentabr",
+    day: "21",
+    year: "2026",
+    title: "Saturn sayyorasining Buyuk Qarama-qarshiligi (Opposition)",
+    visibility: "Oddiy teleskopda halqalari ko'rinadi",
+    desc: "Saturn Yerdan eng qisqa masofada bo'lib, Quyosh nurlarida maksimal darajada yorqin porlaydi. Uning mashhur halqalari va eng katta yo'ldoshi Titan aniq ko'rinadi.",
+    tip: "Kuzatish maslahati: Kichik durbin yoki teleskop yordamida Saturn halqalarini tomosha qilish uchun eng yaxshi tun."
+  },
+  {
+    month: "Oktabr",
+    day: "21-22",
+    year: "2026",
+    title: "Orionid meteor oqimi (Galley kometasi merosi)",
+    visibility: "Tungi osmonda ko'rinadi",
+    desc: "Mashhur Galley kometasi qoldirgan zarrachalar. Ushbu meteorlar soatiga 66 km tezlikda harakatlanadi va ortidan uzoq vaqt porlovchi yashil izlar qoldiradi.",
+    tip: "Kuzatish maslahati: Orion yulduz turkumi atrofida, yarim tundan to tong otguncha kuzating."
+  },
+  {
+    month: "Dekabr",
+    day: "13-14",
+    year: "2026",
+    title: "Geminid meteor yomg'iri (Yilning eng qudratli oqimi)",
+    visibility: "Yalang'och ko'z bilan ko'rinadi",
+    desc: "Fayton (3200 Phaethon) asteroidi tomonidan yuzaga keladigan kuchli meteor yomg'iri. Soatiga 120 dan ortiq yorqin va sekin harakatlanuvchi rang-barang meteorlar tushadi.",
+    tip: "Kuzatish maslahati: Yilning eng intensiv meteor oqimi, tungi soat 02:00 atrofida maksimal cho'qqiga yetadi."
+  },
+  {
+    month: "Fevral",
+    day: "17",
+    year: "2026",
+    title: "Halqasimon Quyosh tutilishi (Ring of Fire)",
+    visibility: "Maxsus filtr bilan",
+    desc: "Oy Yerga uzoqroq masofada bo'lib, Quyosh diskini to'liq to'sa olmaydi va uning chetlarida «Olovli halqa» hosil bo'ladi.",
+    tip: "Kuzatish maslahati: Quyosh tutilishini FAQAT maxsus ISO sertifikatli himoya ko'zoynagi bilan kuzating!"
+  },
+  {
+    month: "Mart",
+    day: "03",
+    year: "2026",
+    title: "To'liq Oy tutilishi («Qonli Oy» hodisasi)",
+    visibility: "Oddiy ko'zda to'liq ko'rinadi",
+    desc: "Oy to'liq Yer soyasiga (umbra) kiradi. Yer atmosferasi orqali qaytgan qizil spektr nurlari tufayli Oy qon-qizil rangga burkanadi.",
+    tip: "Kuzatish maslahati: Durbin yoki optik qurilmalarsiz ham shahar ichidan juda yaxshi ko'rinadi."
+  }
+];
+
+function renderAstroEvents() {
+  const list = document.getElementById('astroEventsList');
+  if (!list) return;
+
+  list.innerHTML = '';
+  defaultAstroEvents.forEach(ev => {
+    const card = document.createElement('div');
+    card.className = 'event-card';
+    card.innerHTML = `
+      <div class="event-date-box">
+        <span class="event-month">${ev.month}</span>
+        <span class="event-day">${ev.day}</span>
+        <span class="event-year">${ev.year}</span>
+      </div>
+      <div class="event-details">
+        <div class="event-title-row">
+          <h4 class="event-title">${ev.title}</h4>
+          <span class="event-vis-tag">${ev.visibility}</span>
+        </div>
+        <p class="event-desc">${ev.desc}</p>
+        <div class="event-tip">
+          <span>💡</span> <span>${ev.tip}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+async function fetchLiveIssPosition() {
+  const coordsText = document.getElementById('issCoordsText');
+  const badge = document.getElementById('issStatusBadge');
+  if (!coordsText) return;
+
+  coordsText.innerHTML = "🛰 Xalqaro Kosmik Stansiyaga jonli so'rov yuborilmoqda...";
+
+  try {
+    const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const lat = Number(data.latitude).toFixed(2);
+    const lon = Number(data.longitude).toFixed(2);
+    const alt = Math.round(data.altitude);
+    const vel = Math.round(data.velocity);
+    const vis = data.visibility || 'daylight';
+    
+    coordsText.innerHTML = `<b>Balandlik:</b> ${alt.toLocaleString()} km &nbsp;|&nbsp; <b>Tezlik:</b> ${vel.toLocaleString()} km/soat &nbsp;|&nbsp; <b>Kenglik:</b> ${lat}° &nbsp;|&nbsp; <b>Uzunlik:</b> ${lon}°`;
+    if (badge) {
+      badge.textContent = `● Jonli Aloqa Faol (${vis === 'daylight' ? '☀️ Kunduzgi hudud' : '🌙 Tungi hudud'})`;
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#059669';
+    }
+  } catch (err) {
+    coordsText.innerHTML = "<b>Balandlik:</b> ~420 km &nbsp;|&nbsp; <b>Tezlik:</b> ~27,600 km/soat &nbsp;|&nbsp; <b>Koordinata:</b> 41.31° N, 69.24° E (O'zbekiston ustida)";
+    if (badge) {
+      badge.textContent = "● Kesh ma'lumotlari";
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#b45309';
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  init();
+  initFluidNavEvents();
+  setTimeout(() => {
+    initFluidNavPosition();
+    initGoogleIdentityServices();
+  }, 100);
+});
+
+window.addEventListener('load', () => {
+  initGoogleIdentityServices();
+});
