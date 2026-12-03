@@ -374,23 +374,14 @@
 <div class="wrapper hidden" id="appWrapper">
   <div class="header-box" id="appHeaderBox">
     <div class="header-box-inner">
-      <!-- Chap tomon: Bosh sahifaga qaytish va Bo'limning asosiy nomi (teparoqda ajralib turadi) -->
+      <!-- Chap tomon: Bosh sahifaga qaytish va Bo'limning asosiy nomi -->
       <div class="header-nav-left">
         <button type="button" class="btn-hub-return" onclick="returnToHub()" title="Bosh sahifaga qaytish">🏠 Bosh sahifa</button>
         <span class="app-title" id="currentSubjectTitle"><span class="emoji-clean" style="margin-right:6px;">📚</span> Rus tili</span>
       </div>
 
-      <!-- O'ng tomon: Mavzular filtri, Amallar guruhi va Profil (Barchasi bitta qatorda o'ng chetga surilgan) -->
+      <!-- O'ng tomon: Profil chipi -->
       <div class="header-controls-right">
-        <select class="filter-select" id="catFilter" onchange="changeCategory(this.value)">
-          <option value="all">Barcha mavzular</option>
-        </select>
-        <div class="btn-group" id="btnGroup">
-          <button class="mode-btn active" id="modeBtn" onclick="toggleMode()">⚡ Darhol</button>
-          <button class="trans-btn" onclick="toggleTranslations()" id="transBtn">👁 Tarjima</button>
-          <button class="icon-btn" id="resetBtn" onclick="confirmReset()" title="Boshidan boshlash">🔄</button>
-        </div>
-        <!-- User Profile Badge & Chiqish/Tahrirlash -->
         <div class="user-profile-chip" id="userProfileChip" onclick="openProfileModal()" title="Profil oynasini ochish">
           <span class="user-avatar-initials" id="userAvatarBox">👤</span>
           <span id="userChipName">Foydalanuvchi</span>
@@ -400,48 +391,71 @@
     </div>
   </div>
 
-  <!-- ASOSIY REJIMLAR: Barcha testlar / DTM Imtihon / DTM Xatolari / Mashq Xatolari (1. Yengil Suv Tomchisi) -->
-  <div class="modes-nav" id="modesNav">
-    <div class="nav-sheen" id="navSheen"></div>
-    <div class="fluid-pill style-raindrop" id="fluidPill"></div>
+  <!-- 2-USTUNLI ISHCHI OYNA: Chapda boshqaruv paneli, O'ngda asosiy savol kartasi -->
+  <div class="test-workspace-layout" id="testWorkspaceLayout">
+    <aside class="test-sidebar" id="testSidebar">
+      <!-- Rejimlar paneli -->
+      <div class="sidebar-panel sidebar-modes-panel">
+        <div class="sidebar-panel-label">Rejimlar</div>
+        <div class="modes-nav" id="modesNav">
+          <div class="nav-sheen" id="navSheen"></div>
+          <div class="fluid-pill style-raindrop" id="fluidPill"></div>
 
-    <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
-      <span class="tab-text">📚 Barcha testlar</span>
-    </button>
-    <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
-      <span class="tab-text">⏱ Imtihon</span>
-      <span class="tab-badge">30 ta</span>
-    </button>
-    <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
-      <span class="tab-text">🎯 Imtihon Xatolari</span>
-      <span class="tab-badge" id="dtmMistakesBadge">0</span>
-    </button>
-    <button type="button" class="mode-tab" id="tabPracticeMistakes" onclick="switchMainMode('practice_mistakes')">
-      <span class="tab-text">📝 Mashq xatolari</span>
-      <span class="tab-badge" id="practiceMistakesBadge">0</span>
-    </button>
-  </div>
+          <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
+            <span class="tab-text">📚 Barcha testlar</span>
+          </button>
+          <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
+            <span class="tab-text">⏱ Imtihon</span>
+            <span class="tab-badge">30 ta</span>
+          </button>
+          <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
+            <span class="tab-text">🎯 Imtihon Xatolari</span>
+            <span class="tab-badge" id="dtmMistakesBadge">0</span>
+          </button>
+          <button type="button" class="mode-tab" id="tabPracticeMistakes" onclick="switchMainMode('practice_mistakes')">
+            <span class="tab-text">📝 Mashq xatolari</span>
+            <span class="tab-badge" id="practiceMistakesBadge">0</span>
+          </button>
+        </div>
+      </div>
 
-  <!-- DTM IMTIHON TAYMERI VA YAKUNLASH PANELI (Faqat DTM rejimida) -->
-  <div class="exam-header-bar hidden" id="examHeaderBar">
-    <div class="exam-timer-box" id="examTimerBox">
-      <span class="timer-icon">⏳</span>
-      <span class="timer-label">Qolgan vaqt:</span>
-      <span class="timer-digits" id="examTimerDigits">30:00</span>
-    </div>
-    <button class="btn-finish-exam" onclick="finishExamPrompt()">🏁 Imtihonni topshirish</button>
-  </div>
+      <!-- Progress va statistika -->
+      <div class="progress-wrap">
+        <div class="sidebar-panel-label">Jarayon</div>
+        <div class="progress-meta">
+          <span id="counterText">Savol: 1</span>
+          <span id="scoreText">To'g'ri: 0 | Xato: 0</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+      </div>
 
-  <div class="progress-wrap">
-    <div class="progress-meta">
-      <span id="counterText">Savol: 1</span>
-      <span id="scoreText">To'g'ri: 0 | Xato: 0</span>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-  </div>
+      <!-- Mavzu filtri va tezkor sozlamalar -->
+      <div class="sidebar-panel sidebar-controls-panel" id="sidebarControlsPanel">
+        <div class="sidebar-panel-label">Boshqaruv</div>
+        <select class="filter-select" id="catFilter" onchange="changeCategory(this.value)">
+          <option value="all">Barcha mavzular</option>
+        </select>
+        <div class="btn-group" id="btnGroup">
+          <button class="mode-btn active" id="modeBtn" onclick="toggleMode()">⚡ Darhol</button>
+          <button class="trans-btn" onclick="toggleTranslations()" id="transBtn">👁 Tarjima</button>
+          <button class="icon-btn" id="resetBtn" onclick="confirmReset()" title="Boshidan boshlash">🔄</button>
+        </div>
+      </div>
+    </aside>
 
-  <!-- DTM IMTIHONNI BOSHLASH KARTASI (Faqat foydalanuvchi "Boshlash" tugmasini bosganda boshlanadi) -->
-  <div class="card exam-start-card hidden" id="examStartCard">
+    <main class="test-main-stage" id="testMainStage">
+      <!-- DTM IMTIHON TAYMERI VA YAKUNLASH PANELI (Faqat DTM rejimida) -->
+      <div class="exam-header-bar hidden" id="examHeaderBar">
+        <div class="exam-timer-box" id="examTimerBox">
+          <span class="timer-icon">⏳</span>
+          <span class="timer-label">Qolgan vaqt:</span>
+          <span class="timer-digits" id="examTimerDigits">30:00</span>
+        </div>
+        <button class="btn-finish-exam" onclick="finishExamPrompt()">🏁 Imtihonni topshirish</button>
+      </div>
+
+      <!-- DTM IMTIHONNI BOSHLASH KARTASI (Faqat foydalanuvchi "Boshlash" tugmasini bosganda boshlanadi) -->
+      <div class="card exam-start-card hidden" id="examStartCard">
     <div style="text-align: center; max-width: 540px; margin: 0 auto; padding: 10px 0; width: 100%;">
       <div style="font-size: 56px; margin-bottom: 12px;">⏱</div>
       <h2 style="font-size: 23px; font-weight: 700; color: var(--text); margin-bottom: 10px;">
@@ -617,6 +631,8 @@
     <div style="display:flex; flex-direction:column; gap:16px;" id="astroEventsList"></div>
   </div>
 
+    </main>
+  </div>
 </div>
 
 <!-- KOSMIK RASMLAR TO'LIQ EKRAN TOMOSHA QILISH -->

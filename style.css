@@ -3784,3 +3784,281 @@
     color: #64748b !important;
   }
 }
+
+/* ============================================================
+   YANGI 2-USTUNLI TEST ISHLASH OYNA JOYLASHUVI (WORKSPACE LAYOUT)
+   Desktop: Chap sticky boshqaruv paneli + O'ngda asosiy savol kartasi
+   Mobil/Planshet (< 980px): Silliq 1-ustunli tartibli oqim
+   ============================================================ */
+#appWrapper .header-box {
+  padding: 10px 24px;
+  margin-bottom: 20px;
+}
+#appWrapper .header-box-inner {
+  max-width: 1240px;
+}
+#appWrapper.astro-wide .header-box-inner {
+  max-width: 1380px;
+}
+
+.test-workspace-layout {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  box-sizing: border-box;
+}
+#appWrapper.astro-wide .test-workspace-layout {
+  max-width: 1380px;
+}
+
+/* Chap ustun: Sticky boshqaruv paneli */
+.test-sidebar {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sidebar-panel,
+.test-sidebar .progress-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 15px;
+  box-sizing: border-box;
+}
+body.dark .sidebar-panel,
+body.dark .test-sidebar .progress-wrap {
+  background: rgba(13, 17, 32, 0.92);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+.sidebar-panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* Desktopda vertikal rejimlar menyusi */
+@media (min-width: 980px) {
+  .test-sidebar .modes-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: 5px;
+    border-radius: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible;
+  }
+  .test-sidebar .fluid-pill,
+  .test-sidebar .nav-sheen {
+    display: none !important;
+  }
+  .test-sidebar .mode-tab {
+    flex: none;
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent !important;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .test-sidebar .mode-tab .tab-text {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .test-sidebar .mode-tab:hover {
+    background: rgba(15, 23, 42, 0.05) !important;
+    color: var(--text);
+  }
+  body.dark .test-sidebar .mode-tab:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #f8fafc;
+  }
+  .test-sidebar .mode-tab.active,
+  .test-sidebar .mode-tab.is-active {
+    background: #0f172a !important;
+    color: #ffffff !important;
+  }
+  body.dark .test-sidebar .mode-tab.active,
+  body.dark .test-sidebar .mode-tab.is-active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+}
+
+/* Progress paneli ichki ko'rinishi */
+.test-sidebar .progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  margin-bottom: 9px;
+}
+.test-sidebar #counterText {
+  font-weight: 700;
+  color: var(--text);
+}
+.test-sidebar .progress-track {
+  height: 8px;
+}
+
+/* Boshqaruv paneli (Filtr + Tezkor tugmalar) */
+.sidebar-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sidebar-controls-panel .sidebar-panel-label {
+  margin-bottom: 0;
+}
+.sidebar-controls-panel .filter-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+.sidebar-controls-panel .btn-group {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.sidebar-controls-panel .mode-btn,
+.sidebar-controls-panel .trans-btn {
+  flex: 1 1 0;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sidebar-controls-panel .icon-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 11px;
+  justify-content: center;
+}
+
+/* O'ng ustun: Asosiy test maydoni */
+.test-main-stage {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.test-main-stage .card,
+.test-main-stage .exam-header-bar,
+.test-main-stage .result-card,
+.test-main-stage .astro-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+.test-main-stage #quizCard {
+  padding: 30px 32px 34px;
+  min-height: 500px;
+}
+body.dark .test-main-stage .actions {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Planshet va mobil (< 980px): 1-ustunli ixcham joylashuv */
+@media (max-width: 979px) {
+  #appWrapper .header-box {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .test-workspace-layout {
+    grid-template-columns: 1fr;
+    padding: 0 12px 32px;
+    gap: 12px;
+  }
+  .test-sidebar {
+    position: static;
+    gap: 10px;
+  }
+  .sidebar-panel-label {
+    display: none;
+  }
+  .sidebar-modes-panel {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .test-sidebar .modes-nav {
+    margin: 0;
+    max-width: 100%;
+  }
+  .test-sidebar .progress-wrap {
+    padding: 10px 14px;
+    border-radius: 14px;
+  }
+  .sidebar-controls-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  .sidebar-controls-panel .filter-select {
+    flex: 1 1 160px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .sidebar-controls-panel .btn-group {
+    width: auto;
+    flex: 0 1 auto;
+  }
+  .sidebar-controls-panel .mode-btn,
+  .sidebar-controls-panel .trans-btn {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .sidebar-controls-panel .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .test-main-stage #quizCard {
+    padding: 20px 16px 24px;
+    min-height: auto;
+  }
+}
+

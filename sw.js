@@ -2,7 +2,7 @@
 // KOINOT MEDIA SERVICE WORKER (PWA OFLAYN DASTURI)
 // ============================================================
 
-const CACHE_NAME = 'koinot-media-v2';
+const CACHE_NAME = 'koinot-media-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
