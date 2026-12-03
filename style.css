@@ -10,7 +10,7 @@
     /* ===== TUNGI (DARK) MAVZU - SCALE AI & GLANCE GLASSMORPHISM STYLE ===== */
     body.dark {
       --bg: #06070d; /* Scale AI Obsidian chuqur foni */
-      --card: rgba(14, 18, 34, 0.65); /* Shaffof frosted oyna */
+      --card: rgba(14, 18, 34, 0.92); /* Shaffof frosted oyna */
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.10); /* Nozik oyna qirrasi */
@@ -25,36 +25,32 @@
     }
     body.dark .auth-card,
     body.dark .modal-card {
-      background: rgba(14, 18, 34, 0.72);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      background: rgba(14, 18, 34, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
     }
     body.dark .form-input,
     body.dark .filter-select,
     body.dark .jump-box input {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(18, 23, 42, 0.90);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
     }
     body.dark .form-input:focus,
     body.dark .jump-box input:focus {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(24, 31, 56, 0.94);
       border-color: #60a5fa;
       box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
     }
     body.dark .option {
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(18, 24, 42, 0.90);
       border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: none;
     }
     body.dark .option:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(26, 34, 58, 0.94);
       border-color: rgba(96, 165, 250, 0.55);
       box-shadow: none;
       transform: translateY(-1px);
@@ -65,15 +61,13 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
     body.dark .google-btn {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(20, 26, 46, 0.90);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
     body.dark .google-btn:hover {
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(28, 36, 62, 0.94);
       border-color: rgba(255, 255, 255, 0.24);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
@@ -82,45 +76,35 @@
       border-color: rgba(255, 255, 255, 0.12) !important;
     }
     body.dark .user-profile-chip {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(20, 26, 46, 0.90);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f8fafc;
       box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     body.dark .user-profile-chip:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(28, 36, 62, 0.94);
       border-color: rgba(255, 255, 255, 0.25);
     }
     body.dark .cat-tag {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(20, 26, 46, 0.90);
       color: #cbd5e1;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     body.dark .stat {
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(18, 24, 42, 0.90);
       border: 1px solid rgba(255, 255, 255, 0.10);
     }
     body.dark .mistake-item {
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(18, 24, 42, 0.90);
       border: 1px solid rgba(255, 255, 255, 0.10);
     }
     body.dark .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(24, 31, 54, 0.92);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
     body.dark .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(34, 43, 72, 0.94);
       border-color: rgba(255, 255, 255, 0.25);
     }
     body.dark .badge-count {
@@ -128,15 +112,13 @@
       color: #cbd5e1;
     }
     body.dark .mode-btn, body.dark .trans-btn, body.dark .icon-btn {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(20, 26, 46, 0.90);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #cbd5e1;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     body.dark .mode-btn:hover, body.dark .trans-btn:hover, body.dark .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(30, 39, 66, 0.94);
       color: #fff;
     }
     body.dark .mode-btn.active {
@@ -585,8 +567,8 @@
       z-index: 1000;
       width: 100%;
       background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
       padding: 10px 28px;
@@ -595,9 +577,9 @@
       transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
     }
     body.dark .header-box {
-      background: rgba(6, 8, 16, 0.72);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: rgba(6, 8, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
     }
@@ -841,11 +823,11 @@
     }
 
     body.dark .modes-nav {
-      background: rgba(13, 17, 32, 0.65);
+      background: rgba(13, 17, 32, 0.92);
       border-color: rgba(255, 255, 255, 0.12);
       box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .nav-sheen {
@@ -1070,9 +1052,7 @@
       max-width: 1220px;
     }
     body.dark .card {
-      background: rgba(13, 17, 32, 0.70);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      background: rgba(13, 17, 32, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: none;
     }
@@ -1082,7 +1062,7 @@
     .question-uz { font-size: 14.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
     
     .options { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; }
-    .option { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 20px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.15s ease; width: 100%; min-height: 60px; box-sizing: border-box; }
+    .option { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 20px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; width: 100%; min-height: 60px; box-sizing: border-box; }
     .option:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; transform: translateY(-1px); }
     .option:disabled { cursor: default; }
     .option-inner { display: flex; align-items: center; gap: 14px; flex-grow: 1; min-width: 0; }
@@ -1506,14 +1486,14 @@
       color: rgba(241, 245, 249, 0.9);
     }
     body.dark .continue-pill {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(20px) saturate(190%);
-      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      background: rgba(18, 24, 42, 0.90);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.20);
     }
     body.dark .continue-pill:hover {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(26, 34, 58, 0.94);
       border-color: rgba(168, 85, 247, 0.55);
       box-shadow: 0 14px 38px rgba(124, 58, 237, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.30);
       transform: translateY(-2px);
@@ -1674,7 +1654,7 @@
     }
     .subject-card {
       background: #ffffff; border: 1.5px solid var(--border); border-radius: 20px;
-      padding: 24px; cursor: pointer; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 24px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
       box-shadow: none; text-align: left;
     }
@@ -1683,14 +1663,12 @@
       box-shadow: none;
     }
     body.dark .subject-card {
-      background: rgba(14, 18, 34, 0.65);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: rgba(14, 18, 34, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: none;
     }
     body.dark .subject-card:hover {
-      background: rgba(18, 24, 42, 0.75);
+      background: rgba(20, 27, 48, 0.94);
       border-color: rgba(96, 165, 250, 0.5);
       box-shadow: none;
       transform: translateY(-4px);
@@ -1960,7 +1938,7 @@
     .wrapper.ae-glass-enter #quizCard {
       animation: aeGlassCardReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: 0.16s;
-      will-change: transform, opacity, filter, backdrop-filter;
+      will-change: transform, opacity;
       position: relative;
       overflow: hidden;
     }
@@ -1969,31 +1947,14 @@
       0% {
         opacity: 0;
         transform: translateY(28px) scale(0.975);
-        filter: blur(14px) brightness(1.1);
-        backdrop-filter: blur(24px) saturate(200%);
-        -webkit-backdrop-filter: blur(24px) saturate(200%);
-        background: rgba(255, 255, 255, 0.52);
-        border: 1.5px solid rgba(255, 255, 255, 0.85);
-        box-shadow: none;
       }
       45% {
         opacity: 0.94;
         transform: translateY(8px) scale(0.99);
-        filter: blur(5px) brightness(1.04);
-        backdrop-filter: blur(14px) saturate(160%);
-        -webkit-backdrop-filter: blur(14px) saturate(160%);
-        background: rgba(255, 255, 255, 0.85);
-        border-color: rgba(255, 255, 255, 0.6);
       }
       100% {
         opacity: 1;
         transform: translateY(0) scale(1);
-        filter: blur(0px) brightness(1);
-        backdrop-filter: blur(0px);
-        -webkit-backdrop-filter: blur(0px);
-        background: #ffffff;
-        border-color: var(--border);
-        box-shadow: none;
       }
     }
 
@@ -2005,30 +1966,14 @@
       0% {
         opacity: 0;
         transform: translateY(28px) scale(0.975);
-        filter: blur(14px) brightness(1.12);
-        backdrop-filter: blur(24px) saturate(200%);
-        -webkit-backdrop-filter: blur(24px) saturate(200%);
-        background: rgba(22, 32, 50, 0.62);
-        border: 1.5px solid rgba(255, 255, 255, 0.3);
-        box-shadow: none;
       }
       45% {
         opacity: 0.94;
         transform: translateY(8px) scale(0.99);
-        filter: blur(5px) brightness(1.05);
-        backdrop-filter: blur(14px) saturate(160%);
-        -webkit-backdrop-filter: blur(14px) saturate(160%);
-        background: rgba(22, 32, 50, 0.88);
       }
       100% {
         opacity: 1;
         transform: translateY(0) scale(1);
-        filter: blur(0px) brightness(1);
-        backdrop-filter: blur(0px);
-        -webkit-backdrop-filter: blur(0px);
-        background: #162032;
-        border-color: #27354f;
-        box-shadow: none;
       }
     }
 
@@ -2047,19 +1992,17 @@
     .wrapper.ae-glass-enter .header-box {
       animation: aeGlassHeaderReveal 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: 0.04s;
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
     }
 
     @keyframes aeGlassHeaderReveal {
       0% {
         opacity: 0;
         transform: translateY(-14px);
-        filter: blur(8px);
       }
       100% {
         opacity: 1;
         transform: translateY(0);
-        filter: blur(0px);
       }
     }
 
@@ -2067,19 +2010,17 @@
     .wrapper.ae-glass-enter #modesNav {
       animation: aeGlassTabsReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: 0.08s;
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
     }
 
     @keyframes aeGlassTabsReveal {
       0% {
         opacity: 0;
         transform: translateY(16px);
-        filter: blur(8px);
       }
       100% {
         opacity: 1;
         transform: translateY(0);
-        filter: blur(0px);
       }
     }
 
@@ -2109,7 +2050,7 @@
     /* 6. A, B, C, D variantlari kaskadi - Xiralikdan tiniqqa o'tish */
     .wrapper.ae-glass-enter #optionsContainer .option {
       animation: aeGlassOptionCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
     }
 
     .wrapper.ae-glass-enter #optionsContainer .option:nth-child(1) { animation-delay: 0.30s; }
@@ -2122,12 +2063,10 @@
       0% {
         opacity: 0;
         transform: translateY(14px);
-        filter: blur(7px);
       }
       100% {
         opacity: 1;
         transform: translateY(0);
-        filter: blur(0px);
       }
     }
 
@@ -3291,7 +3230,7 @@
     /* Astronomiya kartasi uslubi */
     .subject-card.astro-card {
       border-color: rgba(168, 85, 247, 0.35);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .subject-card.astro-card:hover {
       border-color: #a855f7;
