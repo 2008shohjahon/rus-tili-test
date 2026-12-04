@@ -3791,38 +3791,38 @@
    Mobil/Planshet (< 980px): Silliq 1-ustunli tartibli oqim
    ============================================================ */
 #appWrapper .header-box {
-  padding: 10px 24px;
-  margin-bottom: 20px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
 }
 #appWrapper .header-box-inner {
-  max-width: 1240px;
+  max-width: 100%;
 }
 #appWrapper.astro-wide .header-box-inner {
-  max-width: 1380px;
+  max-width: 100%;
 }
 
 .test-workspace-layout {
   width: 100%;
-  max-width: 1240px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 24px 48px;
+  padding: 0 12px 40px;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
   box-sizing: border-box;
 }
 #appWrapper.astro-wide .test-workspace-layout {
-  max-width: 1380px;
+  max-width: 100%;
 }
 
 /* Chap ustun: Sticky boshqaruv paneli */
 .test-sidebar {
   position: sticky;
-  top: 76px;
+  top: 70px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -3980,10 +3980,10 @@ body.dark .test-sidebar .progress-wrap {
   flex-direction: column;
   gap: 16px;
 }
-.test-main-stage .card,
-.test-main-stage .exam-header-bar,
-.test-main-stage .result-card,
-.test-main-stage .astro-section {
+#appWrapper .test-main-stage .card,
+#appWrapper .test-main-stage .exam-header-bar,
+#appWrapper .test-main-stage .result-card,
+#appWrapper .test-main-stage .astro-section {
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -4000,13 +4000,13 @@ body.dark .test-main-stage .actions {
 /* Planshet va mobil (< 980px): 1-ustunli ixcham joylashuv */
 @media (max-width: 979px) {
   #appWrapper .header-box {
-    padding: 8px 12px;
-    margin-bottom: 12px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
   }
   .test-workspace-layout {
     grid-template-columns: 1fr;
-    padding: 0 12px 32px;
-    gap: 12px;
+    padding: 0 8px 28px;
+    gap: 10px;
   }
   .test-sidebar {
     position: static;
@@ -4057,7 +4057,7 @@ body.dark .test-main-stage .actions {
     height: 34px;
   }
   .test-main-stage #quizCard {
-    padding: 20px 16px 24px;
+    padding: 16px 12px 20px;
     min-height: auto;
   }
 }
