@@ -5915,11 +5915,20 @@ const MEDIA_IDB_NAME = 'quiz_profile_media_db_v1';
 const MEDIA_IDB_STORE = 'videos';
 
 // Agar barcha qurilmalarda avtomatik ishlashi uchun Supabase kalitlari berilsa shu yerga qo'yiladi:
-const DEFAULT_SUPABASE_URL = '';
-const DEFAULT_SUPABASE_ANON_KEY = '';
+const DEFAULT_SUPABASE_URL = 'https://akypyeqbawczestjkfio.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_OnQyMs_ith_o--rzdOqBbA_Cp3MYXzr';
 const DEFAULT_SUPABASE_BUCKET = 'profile-media';
 
 let mediaActiveObjectUrls = [];
+
+function buildSupabaseHeaders(anonKey, extra = {}) {
+  const headers = { 'apikey': anonKey, ...extra };
+  // Eski JWT (eyJ...) kalitlarda Bearer yuboriladi; yangi sb_publishable_ kalitlarda faqat apikey yetarli
+  if (anonKey && anonKey.split('.').length === 3) {
+    headers['Authorization'] = `Bearer ${anonKey}`;
+  }
+  return headers;
+}
 
 function getMediaSupabaseConfig() {
   try {
@@ -6032,10 +6041,11 @@ function uploadVideoToSupabase(cfg, file, onProgress) {
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', endpoint, true);
-    xhr.setRequestHeader('apikey', cfg.anonKey);
-    xhr.setRequestHeader('Authorization', `Bearer ${cfg.anonKey}`);
-    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
-    xhr.setRequestHeader('x-upsert', 'true');
+    const hdrs = buildSupabaseHeaders(cfg.anonKey, {
+      'Content-Type': file.type || 'video/mp4',
+      'x-upsert': 'true'
+    });
+    Object.keys(hdrs).forEach(k => xhr.setRequestHeader(k, hdrs[k]));
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable && typeof onProgress === 'function') {
@@ -6064,11 +6074,7 @@ async function listVideosFromSupabase(cfg) {
   const endpoint = `${cfg.url}/storage/v1/object/list/${encodeURIComponent(cfg.bucket)}`;
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      'apikey': cfg.anonKey,
-      'Authorization': `Bearer ${cfg.anonKey}`,
-      'Content-Type': 'application/json'
-    },
+    headers: buildSupabaseHeaders(cfg.anonKey, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       prefix: folder,
       limit: 100,
@@ -6105,10 +6111,7 @@ async function deleteVideoFromSupabase(cfg, fullPath) {
   const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
   const res = await fetch(endpoint, {
     method: 'DELETE',
-    headers: {
-      'apikey': cfg.anonKey,
-      'Authorization': `Bearer ${cfg.anonKey}`
-    }
+    headers: buildSupabaseHeaders(cfg.anonKey)
   });
   if (!res.ok) {
     throw new Error(`O'chirish xatosi (HTTP ${res.status})`);
