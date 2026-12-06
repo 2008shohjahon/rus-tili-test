@@ -362,23 +362,18 @@
     </div>
   </div>
 
-  <div class="history-hub-intro">
-    <h2>🏛️ Tarix fanlari majmuasi</h2>
-    <p>Quyidagi 4 ta yo'nalishdan birini tanlang.</p>
-  </div>
-
   <div class="hub-grid history-hub-grid">
     <!-- 1. Jahon tarixi -->
     <div class="subject-card history-card" onclick="selectHistorySubtopic('jahon_tarixi')">
       <div class="subj-top">
         <div class="subj-icon history">🌍</div>
-        <span class="subj-badge amber">1-bo'lim</span>
+        <span class="subj-badge amber" id="worldHistoryBadge">30 ta savol</span>
       </div>
       <div class="subj-content">
         <h3 class="subj-title">Jahon tarixi</h3>
-        <p class="subj-desc">Qadimgi dunyo, o'rta asrlar, yangi va eng yangi jahon tarixi mavzulari hamda testlari.</p>
+        <p class="subj-desc">Qadimgi dunyo, o'rta asrlar, yangi va eng yangi jahon tarixi mavzulari hamda yopiq yozma testlar.</p>
       </div>
-      <button type="button" class="subj-btn">Jahon tarixi →</button>
+      <button type="button" class="subj-btn">Testni Boshlash 🚀</button>
     </div>
 
     <!-- 2. O'zbekiston tarixi -->
@@ -453,6 +448,7 @@
       <!-- Chap tomon: Bosh sahifaga qaytish va Bo'limning asosiy nomi -->
       <div class="header-nav-left">
         <button type="button" class="btn-hub-return" onclick="returnToHub()" title="Bosh sahifaga qaytish">🏠 Bosh sahifa</button>
+        <button type="button" class="btn-hub-return hidden" id="btnReturnHistoryHub" onclick="openHistoryHub()" title="Tarix bo'limlariga qaytish">🏛️ Tarix bo'limlari</button>
         <span class="app-title" id="currentSubjectTitle"><span class="emoji-clean" style="margin-right:6px;">📚</span> Rus tili</span>
       </div>
 
@@ -572,12 +568,28 @@
   </div>
 
   <div class="card" id="quizCard">
-    <span class="cat-tag" id="catTag"></span>
+    <div class="quiz-card-top-row">
+      <span class="cat-tag" id="catTag"></span>
+      <div class="quiz-format-switch hidden" id="quizFormatSwitch">
+        <button type="button" class="q-format-btn active" id="qFormatMixedBtn" onclick="setWorldHistoryInputFormat('mixed')">📋 Test + ✍️ Yozma</button>
+        <button type="button" class="q-format-btn" id="qFormatWrittenOnlyBtn" onclick="setWorldHistoryInputFormat('written_only')">🔒 Faqat yopiq savol</button>
+      </div>
+    </div>
     <div class="question-box">
       <div class="question-ru" id="questionRu"></div>
       <div class="question-uz" id="questionUz"></div>
     </div>
     <div class="options" id="optionsContainer"></div>
+    <div class="written-answer-box hidden" id="writtenAnswerBox">
+      <div class="written-box-header">
+        <span class="written-box-title">✍️ Yopiq savol javobini qo'lda yozish</span>
+        <span class="written-box-hint" id="writtenBoxHint">Javobni yozib «Tekshirish» tugmasini yoki Enter'ni bosing</span>
+      </div>
+      <div class="written-input-row">
+        <input type="text" id="writtenAnswerInput" class="written-answer-input" placeholder="Javobni qo'lda yozing..." autocomplete="off">
+        <button type="button" id="writtenSubmitBtn" class="written-submit-btn" onclick="handleWrittenAnswerSubmit()">Tekshirish ✓</button>
+      </div>
+    </div>
     <div class="feedback-banner" id="feedbackBanner"></div>
     <div class="actions">
       <div class="jump-box">

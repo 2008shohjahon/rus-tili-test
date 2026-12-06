@@ -1654,12 +1654,12 @@
     }
     .subject-card {
       background: #ffffff; border: 1.5px solid var(--border); border-radius: 20px;
-      padding: 24px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 24px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
       box-shadow: none; text-align: left;
     }
     .subject-card:hover {
-      transform: translateY(-4px); border-color: #3b82f6;
+      transform: translateY(-4px); border-color: var(--border);
       box-shadow: none;
     }
     body.dark .subject-card {
@@ -1669,16 +1669,9 @@
     }
     body.dark .subject-card:hover {
       background: rgba(20, 27, 48, 0.94);
-      border-color: rgba(96, 165, 250, 0.5);
+      border-color: rgba(255, 255, 255, 0.10);
       box-shadow: none;
       transform: translateY(-4px);
-    }
-    body.dark .subject-card.astro-card {
-      border-color: rgba(192, 132, 252, 0.28);
-    }
-    body.dark .subject-card.astro-card:hover {
-      border-color: rgba(192, 132, 252, 0.65);
-      box-shadow: none;
     }
 
     .subj-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -1733,20 +1726,6 @@
       border-color: rgba(45, 212, 191, 0.35);
       color: initial !important;
     }
-    .subject-card.psych-card {
-      border-color: rgba(20, 184, 166, 0.25);
-    }
-    .subject-card.psych-card:hover {
-      border-color: #0d9488;
-      box-shadow: none;
-    }
-    body.dark .subject-card.psych-card {
-      border-color: rgba(20, 184, 166, 0.28);
-    }
-    body.dark .subject-card.psych-card:hover {
-      border-color: rgba(45, 212, 191, 0.65);
-      box-shadow: none;
-    }
 
     /* Tarix bo'limi kartalari va sub-hub stillari */
     .subj-badge.amber { background: #fef3c7; color: #92400e; }
@@ -1760,48 +1739,6 @@
       background: rgba(245, 158, 11, 0.16);
       border-color: rgba(251, 191, 36, 0.35);
       color: initial !important;
-    }
-    .subject-card.history-card {
-      border-color: rgba(245, 158, 11, 0.28);
-    }
-    .subject-card.history-card:hover {
-      border-color: #d97706;
-      box-shadow: none;
-    }
-    body.dark .subject-card.history-card {
-      border-color: rgba(245, 158, 11, 0.28);
-    }
-    body.dark .subject-card.history-card:hover {
-      border-color: rgba(251, 191, 36, 0.65);
-      box-shadow: none;
-    }
-
-    .history-hub-intro {
-      margin-bottom: 20px;
-      padding: 18px 22px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid var(--border);
-    }
-    .history-hub-intro h2 {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .history-hub-intro p {
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-    body.dark .history-hub-intro {
-      background: rgba(14, 18, 34, 0.92);
-      border-color: rgba(255, 255, 255, 0.10);
-    }
-    body.dark .history-hub-intro h2 {
-      color: #ffffff;
-    }
-    body.dark .history-hub-intro p {
-      color: #94a3b8;
     }
     .history-hub-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3293,18 +3230,17 @@
 
     /* Astronomiya kartasi uslubi */
     .subject-card.astro-card {
-      border-color: rgba(168, 85, 247, 0.35);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .subject-card.astro-card:hover {
-      border-color: #a855f7;
+      border-color: var(--border);
       box-shadow: none;
     }
     body.dark .subject-card.astro-card {
-      border-color: rgba(168, 85, 247, 0.45);
+      border-color: rgba(255, 255, 255, 0.10);
     }
     body.dark .subject-card.astro-card:hover {
-      border-color: #c084fc;
+      border-color: rgba(255, 255, 255, 0.10);
       box-shadow: none;
     }
 
@@ -3839,9 +3775,7 @@
   #subjectHub .subject-card,
   body.dark #subjectHub .subject-card,
   #historyHub .subject-card,
-  body.dark #historyHub .subject-card,
-  #historyHub .history-hub-intro,
-  body.dark #historyHub .history-hub-intro {
+  body.dark #historyHub .subject-card {
     background: #ffffff !important;
     border: 1px solid #e5e7eb !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
@@ -3853,13 +3787,11 @@
   body.dark #subjectHub .subj-title,
   body.dark #subjectHub .hub-brand-name,
   body.dark #historyHub .subj-title,
-  body.dark #historyHub .hub-brand-name,
-  body.dark #historyHub .history-hub-intro h2 {
+  body.dark #historyHub .hub-brand-name {
     color: #0f172a !important;
   }
   body.dark #subjectHub .subj-desc,
-  body.dark #historyHub .subj-desc,
-  body.dark #historyHub .history-hub-intro p {
+  body.dark #historyHub .subj-desc {
     color: #64748b !important;
   }
 }
@@ -4138,6 +4070,187 @@ body.dark .test-main-stage .actions {
   .test-main-stage #quizCard {
     padding: 16px 12px 20px;
     min-height: auto;
+  }
+}
+
+/* ============================================================
+   JAHON TARIXI: KARTA ICHIDAGI YOPIQ SAVOL (QO'LDA YOZISH) BLOKI
+   ============================================================ */
+.quiz-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.quiz-card-top-row .cat-tag {
+  margin-bottom: 0;
+}
+
+.quiz-format-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+}
+body.dark .quiz-format-switch {
+  background: rgba(18, 24, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.q-format-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+.q-format-btn:hover {
+  color: var(--text);
+}
+.q-format-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+body.dark .q-format-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.written-only-notice {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+body.dark .written-only-notice {
+  background: rgba(18, 24, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+}
+
+.written-answer-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+body.dark .written-answer-box {
+  background: rgba(18, 24, 42, 0.90);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.written-answer-box.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+}
+.written-answer-box.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+}
+
+.written-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.written-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.written-box-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.written-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.written-answer-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.written-answer-input:focus {
+  border-color: #2563eb;
+}
+body.dark .written-answer-input {
+  background: rgba(10, 14, 28, 0.94);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+body.dark .written-answer-input:focus {
+  border-color: #60a5fa;
+}
+.written-answer-input:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.written-submit-btn {
+  flex: 0 0 auto;
+  padding: 11px 18px;
+  border-radius: 11px;
+  border: none;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+  white-space: nowrap;
+}
+.written-submit-btn:hover:not(:disabled) {
+  background: #2563eb;
+}
+body.dark .written-submit-btn {
+  background: #2563eb;
+}
+body.dark .written-submit-btn:hover:not(:disabled) {
+  background: #3b82f6;
+}
+.written-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .written-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .written-submit-btn {
+    width: 100%;
+    text-align: center;
   }
 }
 

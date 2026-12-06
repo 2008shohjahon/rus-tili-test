@@ -9,15 +9,473 @@ function shuffleArray(arr) {
 }
 
 // ===== APP STATE & SUBJECTS =====
-let currentSubject = 'russian'; // 'russian' | 'astronomy' | 'psychology'
+let currentSubject = 'russian'; // 'russian' | 'astronomy' | 'psychology' | 'world_history'
 let astronomyQuizData = [];
 let psychologyQuizData = [];
+let worldHistoryQuizData = [];
+let worldHistoryInputFormat = 'mixed'; // 'mixed' | 'written_only'
 
-// Default starter astronomy & psychology questions (high-level academic standards, pure Uzbek)
+const defaultWorldHistoryQuestions = [
+  {
+    id: 1,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Qadimgi Misrni birlashtirib, birinchi sulolaga asos solgan hukmdor kim?",
+    ru: "Qadimgi Misrni birlashtirib, birinchi sulolaga asos solgan hukmdor kim?",
+    isWritten: false,
+    acceptedAnswers: ["menes", "narmer"],
+    explanation: "Miloddan avvalgi taxminan 3100-yilda Yuqori va Quyi Misrni birlashtirgan birinchi fir'avn Menes (Narmer) hisoblanadi.",
+    options: [
+      { uz: "Menes", ru: "Menes", isCorrect: true },
+      { uz: "Tutanxamon", ru: "Tutanxamon", isCorrect: false },
+      { uz: "Ramzes II", ru: "Ramzes II", isCorrect: false },
+      { uz: "Xeops", ru: "Xeops", isCorrect: false }
+    ]
+  },
+  {
+    id: 2,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Miloddan avvalgi XVIII asrda Bobil davlatida mashhur qonunlar to'plamini tuzdirgan podshoh kim?",
+    ru: "Miloddan avvalgi XVIII asrda Bobil davlatida mashhur qonunlar to'plamini tuzdirgan podshoh kim?",
+    isWritten: false,
+    acceptedAnswers: ["xammurapi", "hammurapi", "xammurapiy"],
+    explanation: "Bobil podshohi Xammurapi (mil. avv. 1792–1750) tosh ustunga o'yib yozilgan qadimgi qonunlar majmuasini yaratgan.",
+    options: [
+      { uz: "Xammurapi", ru: "Xammurapi", isCorrect: true },
+      { uz: "Navuxodonosor II", ru: "Navuxodonosor II", isCorrect: false },
+      { uz: "Sargon I", ru: "Sargon I", isCorrect: false },
+      { uz: "Ashshurbanipal", ru: "Ashshurbanipal", isCorrect: false }
+    ]
+  },
+  {
+    id: 3,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Qadimgi Yunonistonda ilk Olimpiada o'yinlari miloddan avvalgi nechanchi yilda o'tkazilgan?",
+    ru: "Qadimgi Yunonistonda ilk Olimpiada o'yinlari miloddan avvalgi nechanchi yilda o'tkazilgan?",
+    isWritten: false,
+    acceptedAnswers: ["776", "mil avv 776", "m a 776", "776 yil"],
+    explanation: "Birinchi qadimgi Olimpiada o'yinlari miloddan avvalgi 776-yilda Peloponnesdagi Olimpiya shahrida boshlangan.",
+    options: [
+      { uz: "776", ru: "776", isCorrect: true },
+      { uz: "490", ru: "490", isCorrect: false },
+      { uz: "509", ru: "509", isCorrect: false },
+      { uz: "334", ru: "334", isCorrect: false }
+    ]
+  },
+  {
+    id: 4,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Rim Respublikasini tugatib, Rimga birinchi imperator bo'lgan shaxs kim?",
+    ru: "Rim Respublikasini tugatib, Rimga birinchi imperator bo'lgan shaxs kim?",
+    isWritten: false,
+    acceptedAnswers: ["oktavian avgust", "avgust", "oktavian"],
+    explanation: "Miloddan avvalgi 27-yilda Oktavian «Avgust» unvonini olib, Rim imperiyasining birinchi imperatoriga aylangan.",
+    options: [
+      { uz: "Oktavian Avgust", ru: "Oktavian Avgust", isCorrect: true },
+      { uz: "Yuliy Sezar", ru: "Yuliy Sezar", isCorrect: false },
+      { uz: "Mark Antoniy", ru: "Mark Antoniy", isCorrect: false },
+      { uz: "Neron", ru: "Neron", isCorrect: false }
+    ]
+  },
+  {
+    id: 5,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Qadimgi Mesopotamiyada loy taxtachalarga yozilgan ilk yozuv turi qanday ataladi?",
+    ru: "Qadimgi Mesopotamiyada loy taxtachalarga yozilgan ilk yozuv turi qanday ataladi?",
+    isWritten: false,
+    acceptedAnswers: ["mixxat", "mixxat yozuvi", "klinopis"],
+    explanation: "Shumerlar ixtiro qilgan va uchi qiya qalam bilan ho'l loyga bosilgan belgilar mixxat yozuvi deb ataladi.",
+    options: [
+      { uz: "Mixxat", ru: "Mixxat", isCorrect: true },
+      { uz: "Iyeroglif", ru: "Iyeroglif", isCorrect: false },
+      { uz: "Runik yozuv", ru: "Runik yozuv", isCorrect: false },
+      { uz: "Finikiya alifbosi", ru: "Finikiya alifbosi", isCorrect: false }
+    ]
+  },
+  {
+    id: 6,
+    cat: "Qadimgi dunyo tarixi",
+    uz: "Makedoniyalik Aleksandr miloddan avvalgi 331-yilda Gavgamela jangida qaysi davlat qo'shinini yenggan?",
+    ru: "Makedoniyalik Aleksandr miloddan avvalgi 331-yilda Gavgamela jangida qaysi davlat qo'shinini yenggan?",
+    isWritten: false,
+    acceptedAnswers: ["axamoniylar davlati", "axamoniylar", "fors davlati", "forslar", "eron"],
+    explanation: "Gavgamela jangida Aleksandr Makedonskiy Axamoniylar podshohi Doro III qo'shinini tor-mor etgan.",
+    options: [
+      { uz: "Axamoniylar davlati", ru: "Axamoniylar davlati", isCorrect: true },
+      { uz: "Karfagen", ru: "Karfagen", isCorrect: false },
+      { uz: "Parfiya", ru: "Parfiya", isCorrect: false },
+      { uz: "Ossuriya", ru: "Ossuriya", isCorrect: false }
+    ]
+  },
+  {
+    id: 7,
+    cat: "O'rta asrlar tarixi",
+    uz: "G'arbiy Rim imperiyasi nechanchi yilda qulagan?",
+    ru: "G'arbiy Rim imperiyasi nechanchi yilda qulagan?",
+    isWritten: false,
+    acceptedAnswers: ["476", "476 yil"],
+    explanation: "476-yilda german sarkardasi Odoakr so'nggi G'arbiy Rim imperatori Romul Avgustulni taxtdan ag'dargan.",
+    options: [
+      { uz: "476", ru: "476", isCorrect: true },
+      { uz: "395", ru: "395", isCorrect: false },
+      { uz: "410", ru: "410", isCorrect: false },
+      { uz: "527", ru: "527", isCorrect: false }
+    ]
+  },
+  {
+    id: 8,
+    cat: "O'rta asrlar tarixi",
+    uz: "800-yilda Rim papasi tomonidan «Imperator» deb toj kiydirilgan Franklar qiroli kim?",
+    ru: "800-yilda Rim papasi tomonidan «Imperator» deb toj kiydirilgan Franklar qiroli kim?",
+    isWritten: false,
+    acceptedAnswers: ["buyuk karl", "karl buyuk", "karl"],
+    explanation: "800-yil 25-dekabrda papa Lev III Franklar hukmdori Buyuk Karlga G'arb imperatori tojini kiydirgan.",
+    options: [
+      { uz: "Buyuk Karl", ru: "Buyuk Karl", isCorrect: true },
+      { uz: "Xlodvig", ru: "Xlodvig", isCorrect: false },
+      { uz: "Karl Martell", ru: "Karl Martell", isCorrect: false },
+      { uz: "Otton I", ru: "Otton I", isCorrect: false }
+    ]
+  },
+  {
+    id: 9,
+    cat: "O'rta asrlar tarixi",
+    uz: "1215-yilda Angliyada qabul qilingan «Buyuk ozodlik xartiyasi» lotincha qanday ataladi?",
+    ru: "1215-yilda Angliyada qabul qilingan «Buyuk ozodlik xartiyasi» lotincha qanday ataladi?",
+    isWritten: false,
+    acceptedAnswers: ["magna carta", "magna karta"],
+    explanation: "Qirol Ioann (Yersiz Jon) 1215-yilda baronlar talabi bilan Magna Carta hujjatini imzolashga majbur bo'lgan.",
+    options: [
+      { uz: "Magna Carta", ru: "Magna Carta", isCorrect: true },
+      { uz: "Habeas Corpus", ru: "Habeas Corpus", isCorrect: false },
+      { uz: "Bill of Rights", ru: "Bill of Rights", isCorrect: false },
+      { uz: "Lex Salica", ru: "Lex Salica", isCorrect: false }
+    ]
+  },
+  {
+    id: 10,
+    cat: "O'rta asrlar tarixi",
+    uz: "1453-yilda Konstantinopol shahrini egallab, Vizantiya imperiyasiga chek qo'ygan Usmonli sultoni kim?",
+    ru: "1453-yilda Konstantinopol shahrini egallab, Vizantiya imperiyasiga chek qo'ygan Usmonli sultoni kim?",
+    isWritten: false,
+    acceptedAnswers: ["mehmed ii", "mehmed 2", "mexmed ii", "mexmed 2", "fotih mehmed", "mehmed fotih", "sulton mehmed ii"],
+    explanation: "Usmonli sultoni Mehmed II Fotih 1453-yil 29-mayda Konstantinopolni zabt etib, shaharni imperiya poytaxtiga aylantirgan.",
+    options: [
+      { uz: "Mehmed II", ru: "Mehmed II", isCorrect: true },
+      { uz: "Sulaymon Qonuniy", ru: "Sulaymon Qonuniy", isCorrect: false },
+      { uz: "Boyazid I", ru: "Boyazid I", isCorrect: false },
+      { uz: "Salim I", ru: "Salim I", isCorrect: false }
+    ]
+  },
+  {
+    id: 11,
+    cat: "O'rta asrlar tarixi",
+    uz: "XV asrda Yevropada harakatchan metal harflar bilan kitob bosish dastgohini ixtiro qilgan olmon ustasi kim?",
+    ru: "XV asrda Yevropada harakatchan metal harflar bilan kitob bosish dastgohini ixtiro qilgan olmon ustasi kim?",
+    isWritten: false,
+    acceptedAnswers: ["iogann gutenberg", "gutenberg", "yogann gutenberg"],
+    explanation: "Iogann Gutenberg 1440-yillarda Germaniyaning Mayns shahrida ilk bosmaxona dastgohini yaratgan.",
+    options: [
+      { uz: "Iogann Gutenberg", ru: "Iogann Gutenberg", isCorrect: true },
+      { uz: "Leonardo da Vinchi", ru: "Leonardo da Vinchi", isCorrect: false },
+      { uz: "Galileo Galiley", ru: "Galileo Galiley", isCorrect: false },
+      { uz: "Nikolay Kopernik", ru: "Nikolay Kopernik", isCorrect: false }
+    ]
+  },
+  {
+    id: 12,
+    cat: "O'rta asrlar tarixi",
+    uz: "1337–1453-yillarda Yevropaning qaysi ikki qirolligi o'rtasida «Yuz yillik urush» bo'lib o'tgan?",
+    ru: "1337–1453-yillarda Yevropaning qaysi ikki qirolligi o'rtasida «Yuz yillik urush» bo'lib o'tgan?",
+    isWritten: false,
+    acceptedAnswers: ["angliya va fransiya", "fransiya va angliya", "angliya fransiya"],
+    explanation: "Yuz yillik urush Fransiya taxti va hududlari uchun Angliya hamda Fransiya qirolliklari o'rtasida kechgan.",
+    options: [
+      { uz: "Angliya va Fransiya", ru: "Angliya va Fransiya", isCorrect: true },
+      { uz: "Ispaniya va Portugaliya", ru: "Ispaniya va Portugaliya", isCorrect: false },
+      { uz: "Germaniya va Italiya", ru: "Germaniya va Italiya", isCorrect: false },
+      { uz: "Polsha va Shvetsiya", ru: "Polsha va Shvetsiya", isCorrect: false }
+    ]
+  },
+  {
+    id: 13,
+    cat: "Yangi davr tarixi",
+    uz: "1492-yilda Ispaniya bayrog'i ostida Amerika qit'asiga yetib borgan dengizchi kim?",
+    ru: "1492-yilda Ispaniya bayrog'i ostida Amerika qit'asiga yetib borgan dengizchi kim?",
+    isWritten: false,
+    acceptedAnswers: ["xristofor kolumb", "kolumb"],
+    explanation: "Xristofor Kolumb 1492-yil 12-oktyabrda Bagama orollariga yetib borib, Yangi Dunyo kashfiyotini boshlab bergan.",
+    options: [
+      { uz: "Xristofor Kolumb", ru: "Xristofor Kolumb", isCorrect: true },
+      { uz: "Vasko da Gama", ru: "Vasko da Gama", isCorrect: false },
+      { uz: "Amerigo Vespuchchi", ru: "Amerigo Vespuchchi", isCorrect: false },
+      { uz: "Bartolomeu Diash", ru: "Bartolomeu Diash", isCorrect: false }
+    ]
+  },
+  {
+    id: 14,
+    cat: "Yangi davr tarixi",
+    uz: "1517-yilda Germaniyada «95 tezis»ni e'lon qilib, Reformatsiya harakatini boshlagan ilohiyotchi kim?",
+    ru: "1517-yilda Germaniyada «95 tezis»ni e'lon qilib, Reformatsiya harakatini boshlagan ilohiyotchi kim?",
+    isWritten: false,
+    acceptedAnswers: ["martin lyuter", "lyuter"],
+    explanation: "Martin Lyuter 1517-yilda Vittenbergda indulgensiyalarga qarshi 95 tezisni e'lon qilgan.",
+    options: [
+      { uz: "Martin Lyuter", ru: "Martin Lyuter", isCorrect: true },
+      { uz: "Jan Kalvin", ru: "Jan Kalvin", isCorrect: false },
+      { uz: "Erazm Rotterdamskiy", ru: "Erazm Rotterdamskiy", isCorrect: false },
+      { uz: "Tomas Myunser", ru: "Tomas Myunser", isCorrect: false }
+    ]
+  },
+  {
+    id: 15,
+    cat: "Yangi davr tarixi",
+    uz: "1776-yil 4-iyulda «Mustaqillik deklaratsiyasi»ni e'lon qilib tashkil topgan davlat qaysi?",
+    ru: "1776-yil 4-iyulda «Mustaqillik deklaratsiyasi»ni e'lon qilib tashkil topgan davlat qaysi?",
+    isWritten: false,
+    acceptedAnswers: ["aqsh", "amerika qo'shma shtatlari", "amerika qoshma shtatlari"],
+    explanation: "Shimoliy Amerikadagi 13 ta ingliz koloniyasi 1776-yil 4-iyulda AQSH mustaqilligini e'lon qilgan.",
+    options: [
+      { uz: "AQSH", ru: "AQSH", isCorrect: true },
+      { uz: "Kanada", ru: "Kanada", isCorrect: false },
+      { uz: "Meksika", ru: "Meksika", isCorrect: false },
+      { uz: "Braziliya", ru: "Braziliya", isCorrect: false }
+    ]
+  },
+  {
+    id: 16,
+    cat: "Yangi davr tarixi",
+    uz: "1789-yil 14-iyulda Parijda qaysi qamoqxona-qal'aning olinishi Buyuk Fransuz inqilobining boshlanishi bo'ldi?",
+    ru: "1789-yil 14-iyulda Parijda qaysi qamoqxona-qal'aning olinishi Buyuk Fransuz inqilobining boshlanishi bo'ldi?",
+    isWritten: false,
+    acceptedAnswers: ["bastiliya", "bastiliya qalasi", "bastiliya qal'asi"],
+    explanation: "1789-yil 14-iyulda qo'zg'olonchilar qirollik hokimiyati ramzi bo'lgan Bastiliya qal'asini egallaganlar.",
+    options: [
+      { uz: "Bastiliya", ru: "Bastiliya", isCorrect: true },
+      { uz: "Versal", ru: "Versal", isCorrect: false },
+      { uz: "Luvr", ru: "Luvr", isCorrect: false },
+      { uz: "Notr-Dam", ru: "Notr-Dam", isCorrect: false }
+    ]
+  },
+  {
+    id: 17,
+    cat: "Yangi davr tarixi",
+    uz: "XVIII asrning ikkinchi yarmida bug' mashinasini takomillashtirib, sanoat to'ntarishiga turtki bergan shotland ixtirochisi kim?",
+    ru: "XVIII asrning ikkinchi yarmida bug' mashinasini takomillashtirib, sanoat to'ntarishiga turtki bergan shotland ixtirochisi kim?",
+    isWritten: false,
+    acceptedAnswers: ["jeyms uatt", "uatt", "james watt"],
+    explanation: "Jeyms Uattning alohida kondensatorli bug' mashinasi fabrikalar va transportda inqilobiy o'zgarish yasagan.",
+    options: [
+      { uz: "Jeyms Uatt", ru: "Jeyms Uatt", isCorrect: true },
+      { uz: "Jorj Stefenson", ru: "Jorj Stefenson", isCorrect: false },
+      { uz: "Maykl Faradey", ru: "Maykl Faradey", isCorrect: false },
+      { uz: "Isaak Nyuton", ru: "Isaak Nyuton", isCorrect: false }
+    ]
+  },
+  {
+    id: 18,
+    cat: "Yangi davr tarixi",
+    uz: "1815-yilda Napoleon Bonapart qaysi jangda yakuniy mag'lubiyatga uchragan?",
+    ru: "1815-yilda Napoleon Bonapart qaysi jangda yakuniy mag'lubiyatga uchragan?",
+    isWritten: false,
+    acceptedAnswers: ["vaterloo", "vaterlo"],
+    explanation: "1815-yil 18-iyunda Belgiyadagi Vaterloo jangida Vellington va Blyuxer qo'shinlari Napoleonni mag'lub etgan.",
+    options: [
+      { uz: "Vaterloo", ru: "Vaterloo", isCorrect: true },
+      { uz: "Austerlits", ru: "Austerlits", isCorrect: false },
+      { uz: "Borodino", ru: "Borodino", isCorrect: false },
+      { uz: "Trafalgar", ru: "Trafalgar", isCorrect: false }
+    ]
+  },
+  {
+    id: 19,
+    cat: "Eng yangi tarix",
+    uz: "Birinchi jahon urushi nechanchi yilda boshlangan?",
+    ru: "Birinchi jahon urushi nechanchi yilda boshlangan?",
+    isWritten: false,
+    acceptedAnswers: ["1914", "1914 yil"],
+    explanation: "Birinchi jahon urushi 1914-yil 28-iyulda Avstriya-Vengriyaning Serbiyaga urush e'lon qilishi bilan boshlangan.",
+    options: [
+      { uz: "1914", ru: "1914", isCorrect: true },
+      { uz: "1917", ru: "1917", isCorrect: false },
+      { uz: "1918", ru: "1918", isCorrect: false },
+      { uz: "1939", ru: "1939", isCorrect: false }
+    ]
+  },
+  {
+    id: 20,
+    cat: "Eng yangi tarix",
+    uz: "1919-yilda imzolangan qaysi shartnoma Germaniya bilan Birinchi jahon urushini rasman yakunladi?",
+    ru: "1919-yilda imzolangan qaysi shartnoma Germaniya bilan Birinchi jahon urushini rasman yakunladi?",
+    isWritten: false,
+    acceptedAnswers: ["versal shartnomasi", "versal", "versal sulhi"],
+    explanation: "1919-yil 28-iyunda Parij tinchlik konferensiyasi yakunida Versal tinchlik shartnomasi imzolangan.",
+    options: [
+      { uz: "Versal shartnomasi", ru: "Versal shartnomasi", isCorrect: true },
+      { uz: "Brest sulhi", ru: "Brest sulhi", isCorrect: false },
+      { uz: "Potsdam bitimi", ru: "Potsdam bitimi", isCorrect: false },
+      { uz: "Vestfaliya sulhi", ru: "Vestfaliya sulhi", isCorrect: false }
+    ]
+  },
+  {
+    id: 21,
+    cat: "Eng yangi tarix",
+    uz: "Ikkinchi jahon urushi Yevropada nechanchi yilda boshlangan?",
+    ru: "Ikkinchi jahon urushi Yevropada nechanchi yilda boshlangan?",
+    isWritten: false,
+    acceptedAnswers: ["1939", "1939 yil"],
+    explanation: "1939-yil 1-sentyabrda Germaniyaning Polshaga hujumi bilan Ikkinchi jahon urushi boshlangan.",
+    options: [
+      { uz: "1939", ru: "1939", isCorrect: true },
+      { uz: "1941", ru: "1941", isCorrect: false },
+      { uz: "1936", ru: "1936", isCorrect: false },
+      { uz: "1945", ru: "1945", isCorrect: false }
+    ]
+  },
+  {
+    id: 22,
+    cat: "Eng yangi tarix",
+    uz: "Ikkinchi jahon urushidan keyin 1945-yil 24-oktyabrda tashkil topgan xalqaro tinchlik tashkiloti qaysi?",
+    ru: "Ikkinchi jahon urushidan keyin 1945-yil 24-oktyabrda tashkil topgan xalqaro tinchlik tashkiloti qaysi?",
+    isWritten: false,
+    acceptedAnswers: ["bmt", "birlashgan millatlar tashkiloti"],
+    explanation: "Birlashgan Millatlar Tashkiloti (BMT) nizomi 1945-yil 24-oktyabrda kuchga kirgan.",
+    options: [
+      { uz: "BMT", ru: "BMT", isCorrect: true },
+      { uz: "Millatlar Ligasi", ru: "Millatlar Ligasi", isCorrect: false },
+      { uz: "YUNESKO", ru: "YUNESKO", isCorrect: false },
+      { uz: "NATO", ru: "NATO", isCorrect: false }
+    ]
+  },
+  {
+    id: 23,
+    cat: "Eng yangi tarix",
+    uz: "1961-yil 12-aprelda insoniyat tarixida ilk bor kosmosga parvoz qilgan fazogir kim?",
+    ru: "1961-yil 12-aprelda insoniyat tarixida ilk bor kosmosga parvoz qilgan fazogir kim?",
+    isWritten: false,
+    acceptedAnswers: ["yuriy gagarin", "gagarin"],
+    explanation: "Yuriy Gagarin «Vostok-1» kosmik kemasida Yer atrofini 108 daqiqada aylanib chiqqan.",
+    options: [
+      { uz: "Yuriy Gagarin", ru: "Yuriy Gagarin", isCorrect: true },
+      { uz: "Nil Armstrong", ru: "Nil Armstrong", isCorrect: false },
+      { uz: "German Titov", ru: "German Titov", isCorrect: false },
+      { uz: "Aleksey Leonov", ru: "Aleksey Leonov", isCorrect: false }
+    ]
+  },
+  {
+    id: 24,
+    cat: "Eng yangi tarix",
+    uz: "1989-yilda Sovuq urush tugashining ramzi sifatida qaysi shahardagi mashhur devor qulatilgan?",
+    ru: "1989-yilda Sovuq urush tugashining ramzi sifatida qaysi shahardagi mashhur devor qulatilgan?",
+    isWritten: false,
+    acceptedAnswers: ["berlin", "berlin devori"],
+    explanation: "1989-yil 9-noyabrda Berlin devorining qulashi Germaniyaning birlashishi va Sovuq urush yakunini boshlab bergan.",
+    options: [
+      { uz: "Berlin", ru: "Berlin", isCorrect: true },
+      { uz: "Vena", ru: "Vena", isCorrect: false },
+      { uz: "Praga", ru: "Praga", isCorrect: false },
+      { uz: "Varshava", ru: "Varshava", isCorrect: false }
+    ]
+  },
+  {
+    id: 25,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "Qadimgi Misr podshohlarining qabri sifatida qurilgan ulkan tosh inshootlar nima deb ataladi?",
+    ru: "Qadimgi Misr podshohlarining qabri sifatida qurilgan ulkan tosh inshootlar nima deb ataladi?",
+    isWritten: true,
+    acceptedAnswers: ["piramida", "piramidalar", "ehrom", "ehromlar"],
+    explanation: "Gizadagi Xeops, Xefren va Mikerin piramidalari Qadimgi Misr me'morchiligining eng yirik yodgorliklaridir.",
+    options: [
+      { uz: "Piramida", ru: "Piramida", isCorrect: true },
+      { uz: "Zikkurat", ru: "Zikkurat", isCorrect: false },
+      { uz: "Sfinks", ru: "Sfinks", isCorrect: false },
+      { uz: "Obelisk", ru: "Obelisk", isCorrect: false }
+    ]
+  },
+  {
+    id: 26,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "Qadimgi Rimda gladiatorlar jangi o'tkazilgan eng mashhur amfiteatr nomini yozing.",
+    ru: "Qadimgi Rimda gladiatorlar jangi o'tkazilgan eng mashhur amfiteatr nomini yozing.",
+    isWritten: true,
+    acceptedAnswers: ["kolizey"],
+    explanation: "Flaviy amfiteatri (Kolizey) milodiy 80-yilda Rimda ochilgan va 50 mingdan ortiq tomoshabinni sig'dirgan.",
+    options: [
+      { uz: "Kolizey", ru: "Kolizey", isCorrect: true },
+      { uz: "Panteon", ru: "Panteon", isCorrect: false },
+      { uz: "Akropol", ru: "Akropol", isCorrect: false },
+      { uz: "Forum", ru: "Forum", isCorrect: false }
+    ]
+  },
+  {
+    id: 27,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "Xitoydan O'rta Osiyo orqali O'rta yer dengizigacha cho'zilgan qadimgi savdo yo'li nima deb atalgan?",
+    ru: "Xitoydan O'rta Osiyo orqali O'rta yer dengizigacha cho'zilgan qadimgi savdo yo'li nima deb atalgan?",
+    isWritten: true,
+    acceptedAnswers: ["buyuk ipak yo'li", "ipak yo'li", "buyuk ipak yoli", "ipak yoli"],
+    explanation: "Miloddan avvalgi II asrda shakllangan Buyuk Ipak yo'li Sharq va G'arb sivilizatsiyalarini bog'lagan.",
+    options: [
+      { uz: "Buyuk Ipak yo'li", ru: "Buyuk Ipak yo'li", isCorrect: true },
+      { uz: "Shoh yo'li", ru: "Shoh yo'li", isCorrect: false },
+      { uz: "Ziravorlar yo'li", ru: "Ziravorlar yo'li", isCorrect: false },
+      { uz: "Kehribar yo'li", ru: "Kehribar yo'li", isCorrect: false }
+    ]
+  },
+  {
+    id: 28,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "XIV–XVI asrlarda Yevropada ilm-fan va san'atning Uyg'onish davri fransuzcha qanday ataladi?",
+    ru: "XIV–XVI asrlarda Yevropada ilm-fan va san'atning Uyg'onish davri fransuzcha qanday ataladi?",
+    isWritten: true,
+    acceptedAnswers: ["renessans", "uyg'onish", "uygonish"],
+    explanation: "Italiyadan boshlangan Renessans («qayta tug'ilish») davri antik madaniyat va gumanizmni qayta tiklagan.",
+    options: [
+      { uz: "Renessans", ru: "Renessans", isCorrect: true },
+      { uz: "Ma'rifatparvarlik", ru: "Ma'rifatparvarlik", isCorrect: false },
+      { uz: "Reformatsiya", ru: "Reformatsiya", isCorrect: false },
+      { uz: "Barokko", ru: "Barokko", isCorrect: false }
+    ]
+  },
+  {
+    id: 29,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "1519-yilda boshlangan dunyo bo'ylab birinchi dengiz sayohatiga rahbarlik qilgan portugal dengizchisi kim?",
+    ru: "1519-yilda boshlangan dunyo bo'ylab birinchi dengiz sayohatiga rahbarlik qilgan portugal dengizchisi kim?",
+    isWritten: true,
+    acceptedAnswers: ["fernan magellan", "magellan"],
+    explanation: "Fernan Magellan boshlagan ekspeditsiya (1519–1522) Yerning shar shaklida ekanini amalda isbotlagan.",
+    options: [
+      { uz: "Fernan Magellan", ru: "Fernan Magellan", isCorrect: true },
+      { uz: "Jeyms Kuk", ru: "Jeyms Kuk", isCorrect: false },
+      { uz: "Frensis Dreyk", ru: "Frensis Dreyk", isCorrect: false },
+      { uz: "Marko Polo", ru: "Marko Polo", isCorrect: false }
+    ]
+  },
+  {
+    id: 30,
+    cat: "✍️ Yopiq savollar (Yozma)",
+    uz: "1991-yilda tarqalib ketgan va 15 ta mustaqil respublika paydo bo'lishiga olib kelgan ittifoq davlati qisqartma nomini yozing.",
+    ru: "1991-yilda tarqalib ketgan va 15 ta mustaqil respublika paydo bo'lishiga olib kelgan ittifoq davlati qisqartma nomini yozing.",
+    isWritten: true,
+    acceptedAnswers: ["sssr", "sovet ittifoqi"],
+    explanation: "1991-yil dekabr oyida SSSR rasman tugatilib, sobiq ittifoq respublikalari mustaqillikka erishgan.",
+    options: [
+      { uz: "SSSR", ru: "SSSR", isCorrect: true },
+      { uz: "MDH", ru: "MDH", isCorrect: false },
+      { uz: "Yugoslaviya", ru: "Yugoslaviya", isCorrect: false },
+      { uz: "Chexoslovakiya", ru: "Chexoslovakiya", isCorrect: false }
+    ]
+  }
+];
+
+function isUzbekOnlySubject(subj) {
+  return subj === 'astronomy' || subj === 'psychology' || subj === 'world_history';
+}
 
 function getActiveQuizData() {
   if (currentSubject === 'astronomy') return astronomyQuizData;
   if (currentSubject === 'psychology') return psychologyQuizData;
+  if (currentSubject === 'world_history') return worldHistoryQuizData;
   return russianQuizData;
 }
 
@@ -198,6 +656,7 @@ function init() {
 
   loadAstronomyQuestions();
   loadPsychologyQuestions();
+  loadWorldHistoryQuestions();
   initTheme();
   loadGlobalPreferences();
   checkDailyReset();
@@ -747,6 +1206,13 @@ function closeAiServicesPage() {
 }
 
 function openHistoryHub() {
+  if (appMode === 'exam') {
+    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
+      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) return;
+    }
+    clearInterval(examTimer);
+  }
+  clearInstantTimer();
   if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
   document.body.classList.remove('in-test-view');
   const app = document.getElementById('appWrapper');
@@ -772,6 +1238,10 @@ function closeHistoryHub() {
 }
 
 function selectHistorySubtopic(topicKey) {
+  if (topicKey === 'jahon_tarixi') {
+    selectSubject('world_history');
+    return;
+  }
   const names = {
     jahon_tarixi: "Jahon tarixi",
     ozbekiston_tarixi: "O'zbekiston tarixi",
@@ -900,6 +1370,10 @@ function updateHubUI() {
   if (psychBadge) {
     psychBadge.textContent = `${psychologyQuizData.length} ta savol`;
   }
+  const worldHistoryBadge = document.getElementById('worldHistoryBadge');
+  if (worldHistoryBadge) {
+    worldHistoryBadge.textContent = `${worldHistoryQuizData.length} ta savol`;
+  }
 
   updateContinuePillUI();
 }
@@ -918,7 +1392,10 @@ function updateContinuePillUI() {
 
 function getLastTestProgress() {
   let subj = localStorage.getItem('quiz_last_subject') || 'russian';
-  let total = (subj === 'astronomy') ? astronomyQuizData.length : (subj === 'psychology' ? psychologyQuizData.length : russianQuizData.length);
+  let total = (subj === 'astronomy') ? astronomyQuizData.length :
+              (subj === 'psychology') ? psychologyQuizData.length :
+              (subj === 'world_history') ? worldHistoryQuizData.length :
+              russianQuizData.length;
   let pos = 0;
 
   if (currentUser) {
@@ -936,10 +1413,12 @@ function getLastTestProgress() {
     }
   }
 
-  let currentNum = Math.min(Math.max(pos + 1, 1), total);
+  let currentNum = Math.min(Math.max(pos + 1, 1), Math.max(total, 1));
   return {
     subject: subj,
-    subjectTitle: subj === 'astronomy' ? 'Astronomiya' : (subj === 'psychology' ? 'Psixologiya' : 'Rus tili'),
+    subjectTitle: subj === 'astronomy' ? 'Astronomiya' :
+                  (subj === 'psychology') ? 'Psixologiya' :
+                  (subj === 'world_history') ? 'Jahon tarixi' : 'Rus tili',
     currentNum: currentNum,
     total: total,
     pos: pos
@@ -970,6 +1449,7 @@ function updateNavTabsForSubject(subj) {
   if (!modesNav) return;
   const isAstro = (subj === 'astronomy' || subj === true);
   const isPsych = (subj === 'psychology');
+  const isWorldHist = (subj === 'world_history');
 
   if (isAstro) {
     modesNav.innerHTML = `
@@ -996,6 +1476,27 @@ function updateNavTabsForSubject(subj) {
 
       <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
         <span class="tab-text">🧠 Barcha testlar</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
+        <span class="tab-text">⏱ Imtihon</span>
+        <span class="tab-badge">30 ta</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
+        <span class="tab-text">🎯 Imtihon Xatolari</span>
+        <span class="tab-badge" id="dtmMistakesBadge">${dtmMistakes.length}</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabPracticeMistakes" onclick="switchMainMode('practice_mistakes')">
+        <span class="tab-text">📝 Mashq xatolari</span>
+        <span class="tab-badge" id="practiceMistakesBadge">${practiceMistakes.length}</span>
+      </button>
+    `;
+  } else if (isWorldHist) {
+    modesNav.innerHTML = `
+      <div class="nav-sheen" id="navSheen"></div>
+      <div class="fluid-pill style-raindrop" id="fluidPill"></div>
+
+      <button type="button" class="mode-tab is-active active" id="tabPractice" onclick="switchMainMode('practice')">
+        <span class="tab-text">🌍 Barcha testlar</span>
       </button>
       <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
         <span class="tab-text">⏱ Imtihon</span>
@@ -1049,6 +1550,12 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   currentSubject = subj;
   const isAstro = (subj === 'astronomy');
   const isPsych = (subj === 'psychology');
+  const isWorldHist = (subj === 'world_history');
+
+  const btnReturnHistoryHub = document.getElementById('btnReturnHistoryHub');
+  if (btnReturnHistoryHub) {
+    btnReturnHistoryHub.classList.toggle('hidden', !isWorldHist);
+  }
 
   // Gorizontal tablar ham Rus tili, ham Astronomiya bo'limi uchun faol
   const modesNav = document.getElementById('modesNav');
@@ -1064,7 +1571,7 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   }
 
   if (transBtn) {
-    transBtn.style.display = (isAstro || isPsych) ? 'none' : 'inline-flex';
+    transBtn.style.display = (isAstro || isPsych || isWorldHist) ? 'none' : 'inline-flex';
   }
   if (modeBtn) {
     modeBtn.style.display = isAstro ? 'none' : 'inline-flex';
@@ -1080,6 +1587,8 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
       titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">🌌</span> Astronomiya & Koinot';
     } else if (isPsych) {
       titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">🧠</span> Umumiy psixologiya';
+    } else if (isWorldHist) {
+      titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">🌍</span> Jahon tarixi';
     } else {
       titleEl.innerHTML = '<span class="emoji-clean" style="margin-right:6px;">📚</span> Rus tili';
     }
@@ -1216,6 +1725,30 @@ function loadPsychologyQuestions() {
 function savePsychologyQuestions() {
   try {
     localStorage.setItem('quiz_psychology_data_v1', JSON.stringify(psychologyQuizData));
+  } catch (e) {}
+}
+
+function loadWorldHistoryQuestions() {
+  try {
+    const saved = localStorage.getItem('quiz_world_history_data_v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        worldHistoryQuizData = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  worldHistoryQuizData = defaultWorldHistoryQuestions.map(q => ({
+    ...q,
+    options: shuffleArray(q.options.map(o => ({ ...o })))
+  }));
+  saveWorldHistoryQuestions();
+}
+
+function saveWorldHistoryQuestions() {
+  try {
+    localStorage.setItem('quiz_world_history_data_v1', JSON.stringify(worldHistoryQuizData));
   } catch (e) {}
 }
 
@@ -1922,6 +2455,71 @@ function clearInstantTimer() {
   }
 }
 
+function setWorldHistoryInputFormat(fmt) {
+  worldHistoryInputFormat = (fmt === 'written_only') ? 'written_only' : 'mixed';
+  const mixedBtn = document.getElementById('qFormatMixedBtn');
+  const writtenBtn = document.getElementById('qFormatWrittenOnlyBtn');
+  if (mixedBtn) mixedBtn.classList.toggle('active', worldHistoryInputFormat === 'mixed');
+  if (writtenBtn) writtenBtn.classList.toggle('active', worldHistoryInputFormat === 'written_only');
+  loadQuestion();
+}
+
+function normalizeWrittenAnswer(str) {
+  return String(str || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[’‘ʻʼ`´']/g, "'")
+    .replace(/[-–—]/g, ' ')
+    .replace(/[.,!?:;"()«»]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b(yil|yilda|yili|asr|asrda)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkWrittenAnswerMatch(userText, q) {
+  const normUser = normalizeWrittenAnswer(userText);
+  if (!normUser) return false;
+  const normUserNoApos = normUser.replace(/'/g, '');
+
+  const candidates = [];
+  if (Array.isArray(q.acceptedAnswers)) {
+    candidates.push(...q.acceptedAnswers);
+  }
+  const correctOpt = Array.isArray(q.options) ? q.options.find(o => o.isCorrect) : null;
+  if (correctOpt) {
+    if (correctOpt.uz) {
+      candidates.push(correctOpt.uz);
+      candidates.push(correctOpt.uz.replace(/\([^)]*\)/g, ''));
+    }
+    if (correctOpt.ru) {
+      candidates.push(correctOpt.ru);
+      candidates.push(correctOpt.ru.replace(/\([^)]*\)/g, ''));
+    }
+  }
+
+  return candidates.some(cand => {
+    const normCand = normalizeWrittenAnswer(cand);
+    if (!normCand) return false;
+    const normCandNoApos = normCand.replace(/'/g, '');
+    return normUser === normCand || normUserNoApos === normCandNoApos;
+  });
+}
+
+function findMatchingOptionIdx(userText, q) {
+  const normUser = normalizeWrittenAnswer(userText);
+  if (!normUser || !Array.isArray(q.options)) return -1;
+  const normUserNoApos = normUser.replace(/'/g, '');
+  return q.options.findIndex(opt => {
+    const cands = [opt.uz, opt.ru].filter(Boolean);
+    return cands.some(c => {
+      const nc = normalizeWrittenAnswer(c);
+      return nc && (nc === normUser || nc.replace(/'/g, '') === normUserNoApos);
+    });
+  });
+}
+
 function loadQuestion() {
   clearInstantTimer();
   feedbackBanner.className = 'feedback-banner';
@@ -1931,6 +2529,10 @@ function loadQuestion() {
     qRu.textContent = 'Tanlangan bo\'limda savollar yo\'q.';
     qUz.textContent = '';
     optCont.innerHTML = '';
+    const formatSwitch = document.getElementById('quizFormatSwitch');
+    const writtenBox = document.getElementById('writtenAnswerBox');
+    if (formatSwitch) formatSwitch.classList.add('hidden');
+    if (writtenBox) writtenBox.classList.add('hidden');
     return;
   }
 
@@ -1960,18 +2562,21 @@ function loadQuestion() {
 
   const isAstro = (currentSubject === 'astronomy');
   const isPsych = (currentSubject === 'psychology');
-  const isUzbekOnly = isAstro || isPsych;
+  const isWorldHist = (currentSubject === 'world_history');
+  const isUzbekOnly = isUzbekOnlySubject(currentSubject);
   const cleanRu = (q.ru || '').replace(/^\d+[\.\)]\s*/, '');
   const cleanUz = (q.uz || '').replace(/^\d+[\.\)]\s*/, '');
 
   if (appMode === 'exam') {
-    catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` : (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` : `Imtihon Savoli #${currentFilteredPos + 1}`);
+    catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` :
+                         (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` :
+                         (isWorldHist ? `Jahon tarixi Imtihon #${currentFilteredPos + 1}` : `Imtihon Savoli #${currentFilteredPos + 1}`));
   } else if (appMode === 'dtm_mistakes') {
     catTag.textContent = `🎯 Imtihon Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
   } else if (appMode === 'practice_mistakes') {
     catTag.textContent = `📝 Mashq Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
   } else {
-    catTag.textContent = q.cat || (isPsych ? 'Umumiy psixologiya' : 'Umumiy');
+    catTag.textContent = q.cat || (isPsych ? 'Umumiy psixologiya' : (isWorldHist ? 'Jahon tarixi' : 'Umumiy'));
   }
 
   if (isUzbekOnly) {
@@ -2009,65 +2614,124 @@ function loadQuestion() {
     }
   }
 
+  // Format switch & written answer box visibility
+  const formatSwitch = document.getElementById('quizFormatSwitch');
+  const mixedBtn = document.getElementById('qFormatMixedBtn');
+  const writtenOnlyBtn = document.getElementById('qFormatWrittenOnlyBtn');
+  const writtenBox = document.getElementById('writtenAnswerBox');
+  const writtenInput = document.getElementById('writtenAnswerInput');
+  const writtenBtn = document.getElementById('writtenSubmitBtn');
+  const writtenHint = document.getElementById('writtenBoxHint');
+
+  if (formatSwitch) formatSwitch.classList.toggle('hidden', !isWorldHist);
+  if (mixedBtn) mixedBtn.classList.toggle('active', worldHistoryInputFormat === 'mixed');
+  if (writtenOnlyBtn) writtenOnlyBtn.classList.toggle('active', worldHistoryInputFormat === 'written_only');
+  if (writtenBox) writtenBox.classList.toggle('hidden', !isWorldHist);
+
   // Render options
   optCont.innerHTML = '';
   const prevAnswer = userAnswers[origIdx];
   const isAlreadyAnswered = !!prevAnswer;
-  const examSelectedOpt = examAnswers[origIdx];
+  const rawExamVal = examAnswers[origIdx];
+  const examSelectedOpt = (typeof rawExamVal === 'number') ? rawExamVal :
+                          (rawExamVal && typeof rawExamVal === 'object' && typeof rawExamVal.selectedIdx === 'number' ? rawExamVal.selectedIdx : undefined);
+  const examWrittenText = (rawExamVal && typeof rawExamVal === 'object' && rawExamVal.writtenText) ? rawExamVal.writtenText : '';
 
-  q.options.forEach((opt, optIdx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'option';
+  const hideOptionsForWritten = isWorldHist && (worldHistoryInputFormat === 'written_only' || !!q.isWritten);
 
-    if (isUzbekOnly) {
-      const optText = opt.uz || opt.ru || '';
-      btn.innerHTML = `
-        <div class="option-inner">
-          <span class="option-letter">${letters[optIdx]}</span>
-          <div class="option-texts">
-            <span class="opt-ru" style="font-size:14.5px; font-weight:500;">${optText}</span>
+  if (hideOptionsForWritten) {
+    optCont.innerHTML = `<div class="written-only-notice">🔒 <b>Yopiq savol:</b> Variantlar yashirilgan. Pastdagi maydonga javobni qo'lda yozib «${appMode === 'exam' ? 'Saqlash' : 'Tekshirish'}» tugmasini bosing.</div>`;
+  } else {
+    q.options.forEach((opt, optIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option';
+
+      if (isUzbekOnly) {
+        const optText = opt.uz || opt.ru || '';
+        btn.innerHTML = `
+          <div class="option-inner">
+            <span class="option-letter">${letters[optIdx]}</span>
+            <div class="option-texts">
+              <span class="opt-ru" style="font-size:14.5px; font-weight:500;">${optText}</span>
+            </div>
           </div>
-        </div>
-        <span class="status-icon"></span>
-      `;
-    } else {
-      btn.innerHTML = `
-        <div class="option-inner">
-          <span class="option-letter">${letters[optIdx]}</span>
-          <div class="option-texts">
-            <span class="opt-ru">${opt.ru}</span>
-            <span class="opt-uz">${opt.uz || ''}</span>
+          <span class="status-icon"></span>
+        `;
+      } else {
+        btn.innerHTML = `
+          <div class="option-inner">
+            <span class="option-letter">${letters[optIdx]}</span>
+            <div class="option-texts">
+              <span class="opt-ru">${opt.ru}</span>
+              <span class="opt-uz">${opt.uz || ''}</span>
+            </div>
           </div>
-        </div>
-        <span class="status-icon"></span>
-      `;
-    }
-
-    if (appMode === 'exam') {
-      if (examSelectedOpt === optIdx) {
-        btn.classList.add('exam-selected');
-        btn.querySelector('.status-icon').textContent = '●';
+          <span class="status-icon"></span>
+        `;
       }
-      btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
-    } else {
-      if (isAlreadyAnswered) {
-        btn.disabled = true;
-        if (opt.isCorrect) {
-          btn.classList.add('correct');
-          btn.querySelector('.status-icon').textContent = '✓';
+
+      if (appMode === 'exam') {
+        if (examSelectedOpt === optIdx) {
+          btn.classList.add('exam-selected');
+          btn.querySelector('.status-icon').textContent = '●';
         }
-        if (prevAnswer.selectedIdx === optIdx && !opt.isCorrect) {
-          btn.classList.add('wrong');
-          btn.querySelector('.status-icon').textContent = '✕';
+        btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
+      } else {
+        if (isAlreadyAnswered) {
+          btn.disabled = true;
+          if (opt.isCorrect) {
+            btn.classList.add('correct');
+            btn.querySelector('.status-icon').textContent = '✓';
+          }
+          if (prevAnswer.selectedIdx === optIdx && !opt.isCorrect) {
+            btn.classList.add('wrong');
+            btn.querySelector('.status-icon').textContent = '✕';
+          }
+        } else {
+          btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
+        }
+      }
+
+      optCont.appendChild(btn);
+    });
+  }
+
+  // Sync written answer box state for Jahon tarixi
+  if (isWorldHist && writtenBox && writtenInput && writtenBtn) {
+    writtenBox.classList.remove('correct', 'wrong');
+    if (appMode === 'exam') {
+      writtenInput.disabled = false;
+      writtenBtn.disabled = false;
+      writtenBtn.textContent = 'Saqlash ✓';
+      if (examWrittenText) {
+        writtenInput.value = examWrittenText;
+        if (writtenHint) writtenHint.textContent = "✓ Yozma javob saqlangan (o'zgartirish mumkin)";
+      } else if (examSelectedOpt !== undefined && examSelectedOpt >= 0 && q.options[examSelectedOpt]) {
+        writtenInput.value = q.options[examSelectedOpt].uz || '';
+        if (writtenHint) writtenHint.textContent = '✓ Variant tanlangan';
+      } else {
+        writtenInput.value = '';
+        if (writtenHint) writtenHint.textContent = "Javobni yozib «Saqlash» yoki Enter'ni bosing";
+      }
+    } else {
+      writtenBtn.textContent = 'Tekshirish ✓';
+      if (isAlreadyAnswered) {
+        writtenInput.disabled = true;
+        writtenBtn.disabled = true;
+        writtenInput.value = prevAnswer.writtenText || (prevAnswer.selectedIdx >= 0 && q.options[prevAnswer.selectedIdx] ? (q.options[prevAnswer.selectedIdx].uz || '') : '');
+        writtenBox.classList.add(prevAnswer.isCorrect ? 'correct' : 'wrong');
+        if (writtenHint) {
+          writtenHint.textContent = prevAnswer.isCorrect ? "✅ To'g'ri javob yozildi" : "❌ Noto'g'ri javob";
         }
       } else {
-        btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
+        writtenInput.disabled = false;
+        writtenBtn.disabled = false;
+        writtenInput.value = '';
+        if (writtenHint) writtenHint.textContent = "Javobni yozib «Tekshirish» tugmasini yoki Enter'ni bosing";
       }
     }
-
-    optCont.appendChild(btn);
-  });
+  }
 
   if (appMode !== 'exam' && isAlreadyAnswered) {
     const correctOpt = q.options.find(o => o.isCorrect);
@@ -2077,8 +2741,148 @@ function loadQuestion() {
   }
 }
 
+function handleWrittenAnswerSubmit() {
+  clearInstantTimer();
+  if (filteredIndices.length === 0) return;
+  const origIdx = filteredIndices[currentFilteredPos];
+  const q = getActiveQuizData()[origIdx];
+  if (!q) return;
+
+  const writtenInput = document.getElementById('writtenAnswerInput');
+  const writtenBtn = document.getElementById('writtenSubmitBtn');
+  const writtenBox = document.getElementById('writtenAnswerBox');
+  const writtenHint = document.getElementById('writtenBoxHint');
+  if (!writtenInput) return;
+
+  const rawText = (writtenInput.value || '').trim();
+  if (!rawText) {
+    writtenInput.focus();
+    if (writtenHint) writtenHint.textContent = "⚠️ Avval javobni yozing!";
+    return;
+  }
+
+  const isCorrect = checkWrittenAnswerMatch(rawText, q);
+  const matchedOptIdx = isCorrect ? q.options.findIndex(o => o.isCorrect) : findMatchingOptionIdx(rawText, q);
+
+  // 1. Imtihon rejimi
+  if (appMode === 'exam') {
+    examAnswers[origIdx] = {
+      writtenText: rawText,
+      isCorrect: isCorrect,
+      selectedIdx: matchedOptIdx
+    };
+    const allBtns = optCont.querySelectorAll('.option');
+    allBtns.forEach((b, i) => {
+      b.classList.toggle('exam-selected', i === matchedOptIdx);
+      const st = b.querySelector('.status-icon');
+      if (st) st.textContent = (i === matchedOptIdx) ? '●' : '';
+    });
+    if (writtenHint) writtenHint.textContent = "✓ Yozma javob saqlangan";
+    updateStatsHeader();
+    return;
+  }
+
+  if (userAnswers[origIdx]) return;
+
+  // 2. Mashq va xatolar rejimi
+  userAnswers[origIdx] = {
+    selectedIdx: matchedOptIdx,
+    isCorrect: isCorrect,
+    writtenText: rawText
+  };
+  saveState();
+
+  if (appMode === 'dtm_mistakes') {
+    if (isCorrect) {
+      removeDtmMistake(origIdx);
+      const p = lastDtmMistakes.indexOf(origIdx);
+      if (p !== -1) lastDtmMistakes.splice(p, 1);
+    }
+  } else if (appMode === 'practice_mistakes') {
+    if (isCorrect) {
+      removePracticeMistake(origIdx);
+    }
+  } else {
+    if (!isCorrect) {
+      addPracticeMistake(origIdx);
+    } else {
+      removePracticeMistake(origIdx);
+    }
+  }
+
+  const allBtns = optCont.querySelectorAll('.option');
+  allBtns.forEach(b => b.disabled = true);
+  writtenInput.disabled = true;
+  if (writtenBtn) writtenBtn.disabled = true;
+  if (writtenBox) {
+    writtenBox.classList.remove('correct', 'wrong');
+    writtenBox.classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+  if (writtenHint) {
+    writtenHint.textContent = isCorrect ? "✅ To'g'ri javob yozildi" : "❌ Noto'g'ri javob";
+  }
+
+  const correctIdx = q.options.findIndex(o => o.isCorrect);
+  if (isCorrect) {
+    if (correctIdx !== -1 && allBtns[correctIdx]) {
+      allBtns[correctIdx].classList.add('correct');
+      allBtns[correctIdx].querySelector('.status-icon').textContent = '✓';
+    }
+    showBanner(true, null, q);
+    recordCorrectAnswer();
+  } else {
+    if (matchedOptIdx !== -1 && allBtns[matchedOptIdx]) {
+      allBtns[matchedOptIdx].classList.add('wrong');
+      allBtns[matchedOptIdx].querySelector('.status-icon').textContent = '✕';
+    }
+    if (correctIdx !== -1 && allBtns[correctIdx]) {
+      allBtns[correctIdx].classList.add('correct');
+      allBtns[correctIdx].querySelector('.status-icon').textContent = '✓';
+    }
+    showBanner(false, q.options[correctIdx], q);
+  }
+
+  updateStatsHeader();
+
+  const unansRemaining = getUnansweredCount();
+  if (unansRemaining === 0) {
+    isCatchingUpUnanswered = false;
+    instantTimer = setTimeout(() => {
+      showResult();
+    }, 900);
+    return;
+  }
+
+  if (isCatchingUpUnanswered && unansRemaining > 0) {
+    const nextUnansPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
+    if (nextUnansPos !== -1) {
+      instantTimer = setTimeout(() => {
+        currentFilteredPos = nextUnansPos;
+        loadQuestion();
+      }, 1000);
+      return;
+    }
+  }
+
+  if (instantMode && currentSubject !== 'astronomy') {
+    instantTimer = setTimeout(() => {
+      if (currentFilteredPos < filteredIndices.length - 1) {
+        currentFilteredPos++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }, 1300);
+  }
+}
+
 function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
   clearInstantTimer();
+  const isWorldHist = (currentSubject === 'world_history');
+  const writtenInput = document.getElementById('writtenAnswerInput');
+  const writtenBtn = document.getElementById('writtenSubmitBtn');
+  const writtenBox = document.getElementById('writtenAnswerBox');
+  const writtenHint = document.getElementById('writtenBoxHint');
 
   // 1. DTM IMTIHON REJIMI (Javob darhol ochilmaydi, faqat belgilanadi)
   if (appMode === 'exam') {
@@ -2088,6 +2892,10 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
       b.classList.toggle('exam-selected', i === optIdx);
       b.querySelector('.status-icon').textContent = (i === optIdx) ? '●' : '';
     });
+    if (isWorldHist && writtenInput) {
+      writtenInput.value = q.options[optIdx].uz || '';
+      if (writtenHint) writtenHint.textContent = '✓ Variant tanlangan';
+    }
     updateStatsHeader();
     return;
   }
@@ -2118,6 +2926,17 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
 
   const allBtns = optCont.querySelectorAll('.option');
   allBtns.forEach(b => b.disabled = true);
+
+  if (isWorldHist && writtenBox && writtenInput && writtenBtn) {
+    writtenInput.value = q.options[optIdx].uz || '';
+    writtenInput.disabled = true;
+    writtenBtn.disabled = true;
+    writtenBox.classList.remove('correct', 'wrong');
+    writtenBox.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (writtenHint) {
+      writtenHint.textContent = isCorrect ? "✅ To'g'ri javob tanlandi" : "❌ Noto'g'ri javob";
+    }
+  }
 
   if (isCorrect) {
     selectedBtn.classList.add('correct');
@@ -2160,7 +2979,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
     }
   }
 
-  // 3. Rus tili yoki Psixologiyada instantMode bo'lsa avtomatik keyingisiga o'tadi
+  // 3. Rus tili, Psixologiya yoki Jahon tarixida instantMode bo'lsa avtomatik keyingisiga o'tadi
   // (Astronomiyada oddiy holatda foydalanuvchi ilmiy isbotni xotirjam o'qishi uchun to'xtab turadi)
   if (instantMode && currentSubject !== 'astronomy') {
     instantTimer = setTimeout(() => {
@@ -2199,7 +3018,7 @@ function showBanner(isOk, correctOpt, q) {
       </div>
     `;
   } else {
-    if (currentSubject === 'astronomy' || currentSubject === 'psychology') {
+    if (isUzbekOnlySubject(currentSubject)) {
       const correctAns = (correctOpt && (correctOpt.uz || correctOpt.ru)) || '';
       feedbackBanner.innerHTML = `
         <div class="fb-icon">❌</div>
@@ -2364,9 +3183,12 @@ function showResult() {
       if (ans.isCorrect) c++;
       else {
         w++;
+        const userOptObj = (typeof ans.selectedIdx === 'number' && ans.selectedIdx >= 0 && q.options[ans.selectedIdx])
+          ? q.options[ans.selectedIdx]
+          : { uz: ans.writtenText || "(Javob yozildi)", ru: ans.writtenText || "(Javob yozildi)" };
         mistakes.push({
           q: q,
-          userOpt: q.options[ans.selectedIdx],
+          userOpt: userOptObj,
           correctOpt: q.options.find(o => o.isCorrect)
         });
       }
@@ -2419,9 +3241,7 @@ function showResult() {
     mistakeList.innerHTML = '<div style="color:var(--correct-text); font-weight:500;">Barcha ishlangan savollarga to\'g\'ri javob berdingiz! 🌟</div>';
   } else {
     mistakes.forEach((m, idx) => {
-      const isAstro = (currentSubject === 'astronomy');
-      const isPsych = (currentSubject === 'psychology');
-      const isUzbekOnly = isAstro || isPsych;
+      const isUzbekOnly = isUzbekOnlySubject(currentSubject);
       const cleanQ = isUzbekOnly ? ((m.q.uz || m.q.ru || '').replace(/^\d+[\.\)]\s*/, '')) : ((m.q.ru || '').replace(/^\d+[\.\)]\s*/, ''));
       const userText = isUzbekOnly ? (m.userOpt.uz || m.userOpt.ru || '') : `${m.userOpt.ru} ${m.userOpt.uz || ''}`;
       const correctText = isUzbekOnly ? (m.correctOpt.uz || m.correctOpt.ru || '') : `${m.correctOpt.ru} ${m.correctOpt.uz || ''}`;
@@ -2595,6 +3415,7 @@ function switchMainMode(mode) {
     // Imtihon kartasini joriy fanga moslash
     const isAstro = (currentSubject === 'astronomy');
     const isPsych = (currentSubject === 'psychology');
+    const isWorldHist = (currentSubject === 'world_history');
     const examTitle = document.querySelector('#examStartCard h2');
     const examSub = document.querySelector('#examStartCard p');
     const examRule1 = document.querySelector('#examStartCard .exam-rule-item:first-child .rule-sub');
@@ -2603,6 +3424,8 @@ function switchMainMode(mode) {
         examTitle.textContent = "Koinot & Astronomiya — Imtihon Simulyatori";
       } else if (isPsych) {
         examTitle.textContent = "Umumiy psixologiya — Imtihon Simulyatori";
+      } else if (isWorldHist) {
+        examTitle.textContent = "Jahon tarixi — Imtihon Simulyatori";
       } else {
         examTitle.textContent = "DTM Rus tili — Imtihon Simulyatori";
       }
@@ -2612,6 +3435,8 @@ function switchMainMode(mode) {
         examSub.textContent = "NASA va IAU ilmiy standartidagi savollar bo'yicha bilimingizni sinang.";
       } else if (isPsych) {
         examSub.textContent = "Umumiy psixologiya bo'yicha saralangan 338 ta rasmiy test bazasi asosida bilimingizni sinang.";
+      } else if (isWorldHist) {
+        examSub.textContent = "Jahon tarixi bo'yicha testlar hamda yopiq yozma savollar asosida bilimingizni sinang.";
       } else {
         examSub.textContent = "Haqiqiy davlat test sinovlari (DTM) standarti asosida bilimingizni tekshiring.";
       }
@@ -2621,6 +3446,8 @@ function switchMainMode(mode) {
         examRule1.textContent = `Barcha ${astronomyQuizData.length} ta savollar bazasidan tanlab olinadi`;
       } else if (isPsych) {
         examRule1.textContent = `Barcha ${psychologyQuizData.length} ta savollar bazasidan tanlab olinadi`;
+      } else if (isWorldHist) {
+        examRule1.textContent = `Barcha ${worldHistoryQuizData.length} ta savollar bazasidan tanlab olinadi`;
       } else {
         examRule1.textContent = `Barcha ${russianQuizData.length} ta savollar bazasidan tanlab olinadi`;
       }
@@ -2740,9 +3567,25 @@ function finishExam() {
 
   examIndices.forEach(idx => {
     const q = getActiveQuizData()[idx];
-    const selected = examAnswers[idx];
-    if (selected !== undefined) {
-      if (q.options[selected].isCorrect) {
+    const rawSel = examAnswers[idx];
+    if (rawSel !== undefined && rawSel !== null) {
+      let isRight = false;
+      let userOptObj = null;
+      if (typeof rawSel === 'number') {
+        userOptObj = q.options[rawSel];
+        isRight = !!(userOptObj && userOptObj.isCorrect);
+      } else if (typeof rawSel === 'object') {
+        if (typeof rawSel.isCorrect === 'boolean') {
+          isRight = rawSel.isCorrect;
+        } else if (typeof rawSel.selectedIdx === 'number' && q.options[rawSel.selectedIdx]) {
+          isRight = !!q.options[rawSel.selectedIdx].isCorrect;
+        }
+        userOptObj = (typeof rawSel.selectedIdx === 'number' && rawSel.selectedIdx >= 0 && q.options[rawSel.selectedIdx])
+          ? q.options[rawSel.selectedIdx]
+          : { uz: rawSel.writtenText || "(Javob yozildi)", ru: rawSel.writtenText || "(Javob yozildi)" };
+      }
+
+      if (isRight) {
         c++;
         // DTM imtihonida to'g'ri topilsa, faqat DTM xatolaridan o'chiriladi
         removeDtmMistake(idx);
@@ -2754,7 +3597,7 @@ function finishExam() {
         lastDtmMistakes.push(idx);
         mistakes.push({
           q: q,
-          userOpt: q.options[selected],
+          userOpt: userOptObj || { ru: "(Xato javob)", uz: "(Xato javob)" },
           correctOpt: q.options.find(o => o.isCorrect)
         });
       }
@@ -3028,6 +3871,18 @@ document.addEventListener('keydown', e => {
   if (!authGate.classList.contains('hidden') || !profileModal.classList.contains('hidden')) return;
   if (document.activeElement === jumpInput) {
     if (e.key === 'Enter') jumpToQuestion(jumpInput.value);
+    return;
+  }
+  if (document.activeElement && document.activeElement.id === 'writtenAnswerInput') {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const orig = filteredIndices[currentFilteredPos];
+      if (appMode !== 'exam' && userAnswers[orig]) {
+        nextQuestion();
+      } else {
+        handleWrittenAnswerSubmit();
+      }
+    }
     return;
   }
 
