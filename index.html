@@ -583,11 +583,13 @@
     <div class="written-answer-box hidden" id="writtenAnswerBox">
       <div class="written-box-header">
         <span class="written-box-title">✍️ Yopiq savol javobini qo'lda yozish</span>
-        <span class="written-box-hint" id="writtenBoxHint">Javobni yozib «Tekshirish» tugmasini yoki Enter'ni bosing</span>
       </div>
       <div class="written-input-row">
-        <input type="text" id="writtenAnswerInput" class="written-answer-input" placeholder="Javobni qo'lda yozing..." autocomplete="off">
-        <button type="button" id="writtenSubmitBtn" class="written-submit-btn" onclick="handleWrittenAnswerSubmit()">Tekshirish ✓</button>
+        <textarea id="writtenAnswerInput" class="written-answer-input" rows="3" placeholder="Javobingizni shu yerga batafsil yoki qisqacha yozing..." autocomplete="off"></textarea>
+        <div class="written-action-bar">
+          <span class="written-box-hint" id="writtenBoxHint">Javobni yozib «Tekshirish» tugmasini yoki Enter'ni bosing</span>
+          <button type="button" id="writtenSubmitBtn" class="written-submit-btn" onclick="handleWrittenAnswerSubmit()">Tekshirish ✓</button>
+        </div>
       </div>
     </div>
     <div class="feedback-banner" id="feedbackBanner"></div>

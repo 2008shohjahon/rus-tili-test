@@ -2529,10 +2529,14 @@ function loadQuestion() {
     qRu.textContent = 'Tanlangan bo\'limda savollar yo\'q.';
     qUz.textContent = '';
     optCont.innerHTML = '';
+    optCont.classList.remove('is-written-only');
     const formatSwitch = document.getElementById('quizFormatSwitch');
     const writtenBox = document.getElementById('writtenAnswerBox');
     if (formatSwitch) formatSwitch.classList.add('hidden');
-    if (writtenBox) writtenBox.classList.add('hidden');
+    if (writtenBox) {
+      writtenBox.classList.add('hidden');
+      writtenBox.classList.remove('is-primary-written');
+    }
     return;
   }
 
@@ -2638,6 +2642,8 @@ function loadQuestion() {
   const examWrittenText = (rawExamVal && typeof rawExamVal === 'object' && rawExamVal.writtenText) ? rawExamVal.writtenText : '';
 
   const hideOptionsForWritten = isWorldHist && (worldHistoryInputFormat === 'written_only' || !!q.isWritten);
+  optCont.classList.toggle('is-written-only', hideOptionsForWritten);
+  if (writtenBox) writtenBox.classList.toggle('is-primary-written', hideOptionsForWritten);
 
   if (hideOptionsForWritten) {
     optCont.innerHTML = `<div class="written-only-notice">🔒 <b>Yopiq savol:</b> Variantlar yashirilgan. Pastdagi maydonga javobni qo'lda yozib «${appMode === 'exam' ? 'Saqlash' : 'Tekshirish'}» tugmasini bosing.</div>`;
@@ -3874,7 +3880,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (document.activeElement && document.activeElement.id === 'writtenAnswerInput') {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       const orig = filteredIndices[currentFilteredPos];
       if (appMode !== 'exam' && userAnswers[orig]) {
