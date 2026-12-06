@@ -877,29 +877,9 @@
     <div class="modal-top">
       <div class="media-modal-title-wrap">
         <span class="modal-top-title" style="margin:0;">📁 Media papkasi</span>
-        <span class="media-storage-badge" id="mediaStorageBadge">💾 Lokal</span>
+        <span class="media-storage-badge is-cloud" id="mediaStorageBadge">☁️ Bulut</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="media-cfg-toggle-btn" onclick="toggleMediaCloudConfig()" title="Supabase bulut sozlamalari">⚙️ Bulut</button>
-        <button type="button" class="modal-close-icon" onclick="closeMediaFolderModal()">✕</button>
-      </div>
-    </div>
-
-    <!-- Supabase bulut sozlamalari (PC va Mobil sinxronizatsiya uchun) -->
-    <div class="media-cloud-panel hidden" id="mediaCloudConfigPanel">
-      <div class="media-cloud-title">☁️ Supabase Storage (PC ↔ Mobil sinxronizatsiya)</div>
-      <p class="media-cloud-desc">
-        PC dan yuklangan videolar telefonda ham ko'rinishi va yuklab olinishi uchun Supabase <b>Project URL</b> va <b>Anon Key</b> ni kiriting (bucket: <code>profile-media</code>).
-      </p>
-      <div class="media-cloud-fields">
-        <input type="url" id="sbUrlInput" class="form-input" placeholder="https://xxxxxxxxxxxx.supabase.co">
-        <input type="text" id="sbKeyInput" class="form-input" placeholder="Supabase Anon (publishable) Key">
-        <input type="text" id="sbBucketInput" class="form-input" placeholder="Bucket nomi (masalan: profile-media)" value="profile-media">
-      </div>
-      <div class="media-cloud-actions">
-        <button type="button" class="btn" style="background:#2563eb; padding:9px 14px; font-size:13px;" onclick="saveMediaSupabaseConfig()">💾 Bulutni ulash</button>
-        <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="clearMediaSupabaseConfig()">Uzish</button>
-      </div>
+      <button type="button" class="modal-close-icon" onclick="closeMediaFolderModal()">✕</button>
     </div>
 
     <!-- Video yuklash zonasi -->

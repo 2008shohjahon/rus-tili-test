@@ -6131,54 +6131,12 @@ function updateMediaStorageBadge() {
   const cfg = getMediaSupabaseConfig();
   if (!badge) return;
   if (cfg) {
-    badge.textContent = '☁️ Supabase bulut';
+    badge.textContent = '☁️ Bulut ulangan';
     badge.classList.add('is-cloud');
   } else {
     badge.textContent = '💾 Lokal xotira';
     badge.classList.remove('is-cloud');
   }
-}
-
-function toggleMediaCloudConfig() {
-  const panel = document.getElementById('mediaCloudConfigPanel');
-  if (!panel) return;
-  panel.classList.toggle('hidden');
-  if (!panel.classList.contains('hidden')) {
-    const cfg = getMediaSupabaseConfig();
-    const urlEl = document.getElementById('sbUrlInput');
-    const keyEl = document.getElementById('sbKeyInput');
-    const bucketEl = document.getElementById('sbBucketInput');
-    if (urlEl) urlEl.value = cfg ? cfg.url : '';
-    if (keyEl) keyEl.value = cfg ? cfg.anonKey : '';
-    if (bucketEl) bucketEl.value = cfg ? cfg.bucket : DEFAULT_SUPABASE_BUCKET;
-  }
-}
-
-function saveMediaSupabaseConfig() {
-  const url = (document.getElementById('sbUrlInput')?.value || '').trim().replace(/\/+$/, '');
-  const anonKey = (document.getElementById('sbKeyInput')?.value || '').trim();
-  const bucket = (document.getElementById('sbBucketInput')?.value || DEFAULT_SUPABASE_BUCKET).trim();
-  if (!url || !anonKey) {
-    alert("Iltimos, Supabase Project URL va Anon Key ni kiriting!");
-    return;
-  }
-  try {
-    localStorage.setItem(MEDIA_SB_CFG_KEY, JSON.stringify({ url, anonKey, bucket }));
-  } catch (e) {}
-  const panel = document.getElementById('mediaCloudConfigPanel');
-  if (panel) panel.classList.add('hidden');
-  updateMediaStorageBadge();
-  showToastNotification("Supabase bulut ulandi! Endi videolar PC va mobilda sinxron ishlaydi.");
-  renderMediaVideoList();
-}
-
-function clearMediaSupabaseConfig() {
-  try {
-    localStorage.removeItem(MEDIA_SB_CFG_KEY);
-  } catch (e) {}
-  updateMediaStorageBadge();
-  showToastNotification("Bulut uzildi. Lokal xotira rejimiga o'tildi.");
-  renderMediaVideoList();
 }
 
 function openMediaFolderModal() {
