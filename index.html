@@ -812,8 +812,16 @@
       </div>
     </div>
 
-    <!-- Tungi / Kunduzgi mavzu -->
+    <!-- Media papkasi va Tungi / Kunduzgi mavzu -->
     <div class="profile-action-group">
+      <div class="action-row media-folder-row" onclick="openMediaFolderModal()" title="Media papkasini ochish">
+        <div class="action-label">
+          <span>📁</span>
+          <span>Media</span>
+          <span class="media-count-pill" id="profileMediaCount">0 ta</span>
+        </div>
+        <button type="button" class="theme-toggle-btn">Ochish →</button>
+      </div>
       <div class="action-row">
         <div class="action-label">
           <span id="themeIcon">☀️</span>
@@ -860,6 +868,65 @@
         <button type="submit" class="btn" style="flex:1.4; padding:11px 14px; background:#2563eb;">💾 Saqlash</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- 4B. PROFIL MEDIA PAPKASI MODALI (50 MB gacha video yuklash, ko'rish va yuklab olish) -->
+<div class="modal-backdrop hidden" id="mediaFolderModal">
+  <div class="modal-card media-modal-card">
+    <div class="modal-top">
+      <div class="media-modal-title-wrap">
+        <span class="modal-top-title" style="margin:0;">📁 Media papkasi</span>
+        <span class="media-storage-badge" id="mediaStorageBadge">💾 Lokal</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="media-cfg-toggle-btn" onclick="toggleMediaCloudConfig()" title="Supabase bulut sozlamalari">⚙️ Bulut</button>
+        <button type="button" class="modal-close-icon" onclick="closeMediaFolderModal()">✕</button>
+      </div>
+    </div>
+
+    <!-- Supabase bulut sozlamalari (PC va Mobil sinxronizatsiya uchun) -->
+    <div class="media-cloud-panel hidden" id="mediaCloudConfigPanel">
+      <div class="media-cloud-title">☁️ Supabase Storage (PC ↔ Mobil sinxronizatsiya)</div>
+      <p class="media-cloud-desc">
+        PC dan yuklangan videolar telefonda ham ko'rinishi va yuklab olinishi uchun Supabase <b>Project URL</b> va <b>Anon Key</b> ni kiriting (bucket: <code>profile-media</code>).
+      </p>
+      <div class="media-cloud-fields">
+        <input type="url" id="sbUrlInput" class="form-input" placeholder="https://xxxxxxxxxxxx.supabase.co">
+        <input type="text" id="sbKeyInput" class="form-input" placeholder="Supabase Anon (publishable) Key">
+        <input type="text" id="sbBucketInput" class="form-input" placeholder="Bucket nomi (masalan: profile-media)" value="profile-media">
+      </div>
+      <div class="media-cloud-actions">
+        <button type="button" class="btn" style="background:#2563eb; padding:9px 14px; font-size:13px;" onclick="saveMediaSupabaseConfig()">💾 Bulutni ulash</button>
+        <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="clearMediaSupabaseConfig()">Uzish</button>
+      </div>
+    </div>
+
+    <!-- Video yuklash zonasi -->
+    <div class="media-upload-zone" id="mediaUploadZone" onclick="document.getElementById('mediaVideoInput').click()">
+      <input type="file" id="mediaVideoInput" accept="video/*" class="hidden" onchange="handleMediaVideoSelected(event)">
+      <div class="media-upload-icon">🎬</div>
+      <div class="media-upload-title">PC yoki qurilmadan video yuklash</div>
+      <div class="media-upload-sub">Videoni tanlash uchun bosing yoki shu yerga tashlang • Maksimal hajm: <b>50 MB</b></div>
+    </div>
+
+    <!-- Yuklash jarayoni (Progress bar) -->
+    <div class="media-progress-wrap hidden" id="mediaUploadProgressWrap">
+      <div class="media-progress-meta">
+        <span id="mediaUploadStatusText">Yuklanmoqda...</span>
+        <span id="mediaUploadPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="mediaUploadProgressBar"></div>
+      </div>
+    </div>
+
+    <!-- Yuklangan videolar ro'yxati -->
+    <div class="media-list-header">
+      <span>Yuklangan videolar</span>
+      <span id="mediaTotalSizeLabel">0 ta video</span>
+    </div>
+    <div class="media-video-list" id="mediaVideoList"></div>
   </div>
 </div>
 

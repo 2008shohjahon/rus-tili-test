@@ -4292,3 +4292,318 @@ body.dark .written-submit-btn:hover:not(:disabled) {
   }
 }
 
+/* ============================================================
+   PROFIL MEDIA PAPKASI (50 MB GACHA VIDEO YUKLASH VA YUKLAB OLISH)
+   ============================================================ */
+.media-folder-row {
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.media-folder-row:hover {
+  background: #f1f5f9;
+}
+body.dark .media-folder-row:hover {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.media-count-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  margin-left: 4px;
+}
+body.dark .media-count-pill {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+.media-modal-card {
+  max-width: 640px !important;
+  width: 94%;
+  max-height: 88vh;
+  overflow-y: auto;
+  text-align: left !important;
+  padding: 22px 22px 20px !important;
+}
+
+.media-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.media-storage-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid var(--border);
+}
+.media-storage-badge.is-cloud {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+body.dark .media-storage-badge {
+  background: rgba(30, 41, 59, 0.9);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body.dark .media-storage-badge.is-cloud {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.media-cfg-toggle-btn {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+body.dark .media-cfg-toggle-btn {
+  background: rgba(24, 31, 54, 0.92);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+
+.media-cloud-panel {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body.dark .media-cloud-panel {
+  background: rgba(18, 24, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.media-cloud-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.media-cloud-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.media-cloud-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.media-cloud-fields .form-input {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.media-cloud-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.media-upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  background: #f8fafc;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+  margin-bottom: 14px;
+}
+.media-upload-zone:hover,
+.media-upload-zone.drag-over {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+body.dark .media-upload-zone {
+  background: rgba(18, 24, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.dark .media-upload-zone:hover,
+body.dark .media-upload-zone.drag-over {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.14);
+}
+.media-upload-icon {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+.media-upload-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.media-upload-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.media-progress-wrap {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+body.dark .media-progress-wrap {
+  background: rgba(18, 24, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.media-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.media-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.media-video-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.media-empty-state {
+  text-align: center;
+  padding: 24px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.media-video-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+}
+body.dark .media-video-card {
+  background: rgba(18, 24, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.media-video-player {
+  width: 100%;
+  max-height: 300px;
+  display: block;
+  background: #000000;
+}
+
+.media-video-footer {
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.media-video-info {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.media-video-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-video-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.media-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.media-btn-download,
+.media-btn-delete {
+  border: none;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.18s ease;
+}
+.media-btn-download {
+  background: #2563eb;
+  color: #ffffff;
+}
+.media-btn-download:hover {
+  background: #1d4ed8;
+}
+.media-btn-delete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.media-btn-delete:hover {
+  background: #fecaca;
+}
+body.dark .media-btn-delete {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+body.dark .media-btn-delete:hover {
+  background: rgba(239, 68, 68, 0.30);
+}
+
+@media (max-width: 600px) {
+  .media-modal-card {
+    padding: 16px 12px !important;
+    width: 96%;
+  }
+  .media-video-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .media-card-actions {
+    width: 100%;
+  }
+  .media-btn-download,
+  .media-btn-delete {
+    flex: 1;
+    justify-content: center;
+  }
+}
+

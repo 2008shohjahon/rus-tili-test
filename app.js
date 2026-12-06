@@ -2361,6 +2361,7 @@ function openProfileModal() {
   }
 
   updateProfileStatsDisplay();
+  if (typeof refreshProfileMediaCount === 'function') refreshProfileMediaCount();
 
   profileModal.classList.remove('hidden');
 }
@@ -3873,8 +3874,9 @@ function startPracticeMistakesMode() {
 
 // Keyboard controls
 document.addEventListener('keydown', e => {
-  // Agar profil modali yoki login gate ochiq bo'lsa klaviatura buyruqlari ishlamasin
-  if (!authGate.classList.contains('hidden') || !profileModal.classList.contains('hidden')) return;
+  // Agar profil modali, media modali yoki login gate ochiq bo'lsa klaviatura buyruqlari ishlamasin
+  const mediaModal = document.getElementById('mediaFolderModal');
+  if (!authGate.classList.contains('hidden') || !profileModal.classList.contains('hidden') || (mediaModal && !mediaModal.classList.contains('hidden'))) return;
   if (document.activeElement === jumpInput) {
     if (e.key === 'Enter') jumpToQuestion(jumpInput.value);
     return;
@@ -5901,6 +5903,499 @@ async function fetchLiveIssPosition() {
       badge.style.background = '#fef3c7';
       badge.style.color = '#b45309';
     }
+  }
+}
+
+// ============================================================
+// PROFIL MEDIA PAPKASI (50 MB GACHA VIDEO: SUPABASE BULUT + LOKAL INDEXEDDB)
+// ============================================================
+const MEDIA_MAX_BYTES = 50 * 1024 * 1024; // 50 MB qat'iy cheklov
+const MEDIA_SB_CFG_KEY = 'quiz_media_supabase_cfg_v1';
+const MEDIA_IDB_NAME = 'quiz_profile_media_db_v1';
+const MEDIA_IDB_STORE = 'videos';
+
+// Agar barcha qurilmalarda avtomatik ishlashi uchun Supabase kalitlari berilsa shu yerga qo'yiladi:
+const DEFAULT_SUPABASE_URL = '';
+const DEFAULT_SUPABASE_ANON_KEY = '';
+const DEFAULT_SUPABASE_BUCKET = 'profile-media';
+
+let mediaActiveObjectUrls = [];
+
+function getMediaSupabaseConfig() {
+  try {
+    const raw = localStorage.getItem(MEDIA_SB_CFG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.url && parsed.anonKey) {
+        return {
+          url: parsed.url.replace(/\/+$/, ''),
+          anonKey: parsed.anonKey.trim(),
+          bucket: (parsed.bucket || DEFAULT_SUPABASE_BUCKET).trim()
+        };
+      }
+    }
+  } catch (e) {}
+  if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
+    return {
+      url: DEFAULT_SUPABASE_URL.replace(/\/+$/, ''),
+      anonKey: DEFAULT_SUPABASE_ANON_KEY.trim(),
+      bucket: DEFAULT_SUPABASE_BUCKET
+    };
+  }
+  return null;
+}
+
+function getMediaUserFolder() {
+  const idRaw = (currentUser && (currentUser.email || currentUser.name)) ? (currentUser.email || currentUser.name) : 'guest';
+  return idRaw.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '_') || 'guest';
+}
+
+function formatMediaBytes(bytes) {
+  if (!bytes || bytes <= 0) return '0 B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function sanitizeMediaFileName(name) {
+  const clean = (name || 'video.mp4').replace(/[^a-zA-Z0-9._-]+/g, '_');
+  return clean.slice(-80);
+}
+
+function extractDisplayFileName(storedName) {
+  return String(storedName || 'video.mp4').replace(/^\d{10,}_/, '');
+}
+
+function escapeMediaHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+// --- IndexedDB (Lokal zaxira xotira) ---
+function openMediaIdb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(MEDIA_IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(MEDIA_IDB_STORE)) {
+        const store = db.createObjectStore(MEDIA_IDB_STORE, { keyPath: 'id' });
+        store.createIndex('userFolder', 'userFolder', { unique: false });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSaveVideo(record) {
+  const db = await openMediaIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_IDB_STORE, 'readwrite');
+    tx.objectStore(MEDIA_IDB_STORE).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbListVideos(userFolder) {
+  const db = await openMediaIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_IDB_STORE, 'readonly');
+    const idx = tx.objectStore(MEDIA_IDB_STORE).index('userFolder');
+    const req = idx.getAll(userFolder);
+    req.onsuccess = () => {
+      const rows = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDeleteVideo(id) {
+  const db = await openMediaIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_IDB_STORE, 'readwrite');
+    tx.objectStore(MEDIA_IDB_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// --- Supabase Storage REST API ---
+function uploadVideoToSupabase(cfg, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const folder = getMediaUserFolder();
+    const objectName = `${Date.now()}_${sanitizeMediaFileName(file.name)}`;
+    const fullPath = `${folder}/${objectName}`;
+    const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
+    const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', endpoint, true);
+    xhr.setRequestHeader('apikey', cfg.anonKey);
+    xhr.setRequestHeader('Authorization', `Bearer ${cfg.anonKey}`);
+    xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    xhr.setRequestHeader('x-upsert', 'true');
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && typeof onProgress === 'function') {
+        onProgress(Math.round((ev.loaded / ev.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ fullPath, objectName });
+      } else {
+        let msg = `HTTP ${xhr.status}`;
+        try {
+          const errJson = JSON.parse(xhr.responseText);
+          msg = errJson.message || errJson.error || msg;
+        } catch (e) {}
+        reject(new Error(msg));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Tarmoq xatosi (Supabase bilan bog'lanib bo'lmadi)"));
+    xhr.send(file);
+  });
+}
+
+async function listVideosFromSupabase(cfg) {
+  const folder = getMediaUserFolder();
+  const endpoint = `${cfg.url}/storage/v1/object/list/${encodeURIComponent(cfg.bucket)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'apikey': cfg.anonKey,
+      'Authorization': `Bearer ${cfg.anonKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      prefix: folder,
+      limit: 100,
+      offset: 0,
+      sortBy: { column: 'created_at', order: 'desc' }
+    })
+  });
+  if (!res.ok) {
+    throw new Error(`Supabase ro'yxat xatosi (HTTP ${res.status})`);
+  }
+  const items = await res.json();
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter(item => item && item.name && !item.name.startsWith('.'))
+    .map(item => {
+      const fullPath = `${folder}/${item.name}`;
+      const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
+      const publicUrl = `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+      const displayName = extractDisplayFileName(item.name);
+      return {
+        id: fullPath,
+        isCloud: true,
+        name: displayName,
+        size: (item.metadata && item.metadata.size) ? item.metadata.size : 0,
+        createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(),
+        streamUrl: publicUrl,
+        downloadUrl: `${publicUrl}?download=${encodeURIComponent(displayName)}`
+      };
+    });
+}
+
+async function deleteVideoFromSupabase(cfg, fullPath) {
+  const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
+  const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+  const res = await fetch(endpoint, {
+    method: 'DELETE',
+    headers: {
+      'apikey': cfg.anonKey,
+      'Authorization': `Bearer ${cfg.anonKey}`
+    }
+  });
+  if (!res.ok) {
+    throw new Error(`O'chirish xatosi (HTTP ${res.status})`);
+  }
+}
+
+// --- UI boshqaruvi ---
+function revokeMediaObjectUrls() {
+  mediaActiveObjectUrls.forEach(u => {
+    try { URL.revokeObjectURL(u); } catch (e) {}
+  });
+  mediaActiveObjectUrls = [];
+}
+
+function updateMediaStorageBadge() {
+  const badge = document.getElementById('mediaStorageBadge');
+  const cfg = getMediaSupabaseConfig();
+  if (!badge) return;
+  if (cfg) {
+    badge.textContent = '☁️ Supabase bulut';
+    badge.classList.add('is-cloud');
+  } else {
+    badge.textContent = '💾 Lokal xotira';
+    badge.classList.remove('is-cloud');
+  }
+}
+
+function toggleMediaCloudConfig() {
+  const panel = document.getElementById('mediaCloudConfigPanel');
+  if (!panel) return;
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    const cfg = getMediaSupabaseConfig();
+    const urlEl = document.getElementById('sbUrlInput');
+    const keyEl = document.getElementById('sbKeyInput');
+    const bucketEl = document.getElementById('sbBucketInput');
+    if (urlEl) urlEl.value = cfg ? cfg.url : '';
+    if (keyEl) keyEl.value = cfg ? cfg.anonKey : '';
+    if (bucketEl) bucketEl.value = cfg ? cfg.bucket : DEFAULT_SUPABASE_BUCKET;
+  }
+}
+
+function saveMediaSupabaseConfig() {
+  const url = (document.getElementById('sbUrlInput')?.value || '').trim().replace(/\/+$/, '');
+  const anonKey = (document.getElementById('sbKeyInput')?.value || '').trim();
+  const bucket = (document.getElementById('sbBucketInput')?.value || DEFAULT_SUPABASE_BUCKET).trim();
+  if (!url || !anonKey) {
+    alert("Iltimos, Supabase Project URL va Anon Key ni kiriting!");
+    return;
+  }
+  try {
+    localStorage.setItem(MEDIA_SB_CFG_KEY, JSON.stringify({ url, anonKey, bucket }));
+  } catch (e) {}
+  const panel = document.getElementById('mediaCloudConfigPanel');
+  if (panel) panel.classList.add('hidden');
+  updateMediaStorageBadge();
+  showToastNotification("Supabase bulut ulandi! Endi videolar PC va mobilda sinxron ishlaydi.");
+  renderMediaVideoList();
+}
+
+function clearMediaSupabaseConfig() {
+  try {
+    localStorage.removeItem(MEDIA_SB_CFG_KEY);
+  } catch (e) {}
+  updateMediaStorageBadge();
+  showToastNotification("Bulut uzildi. Lokal xotira rejimiga o'tildi.");
+  renderMediaVideoList();
+}
+
+function openMediaFolderModal() {
+  if (!currentUser) return;
+  closeProfileModal();
+  const modal = document.getElementById('mediaFolderModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  updateMediaStorageBadge();
+  initMediaDragAndDrop();
+  renderMediaVideoList();
+}
+
+function closeMediaFolderModal() {
+  const modal = document.getElementById('mediaFolderModal');
+  if (modal) modal.classList.add('hidden');
+  revokeMediaObjectUrls();
+  refreshProfileMediaCount();
+}
+
+function initMediaDragAndDrop() {
+  const zone = document.getElementById('mediaUploadZone');
+  if (!zone || zone._dndReady) return;
+  zone._dndReady = true;
+  ['dragenter', 'dragover'].forEach(evName => {
+    zone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(evName => {
+    zone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('drag-over');
+    });
+  });
+  zone.addEventListener('drop', (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) processMediaVideoUpload(file);
+  });
+}
+
+function handleMediaVideoSelected(event) {
+  const input = event.target;
+  const file = input && input.files && input.files[0];
+  if (file) {
+    processMediaVideoUpload(file);
+  }
+  if (input) input.value = '';
+}
+
+async function processMediaVideoUpload(file) {
+  if (!file.type || !file.type.startsWith('video/')) {
+    alert("⚠️ Faqat video fayl yuklash mumkin (MP4, WebM, MOV va boshqalar)!");
+    return;
+  }
+  if (file.size > MEDIA_MAX_BYTES) {
+    alert(`⚠️ Video hajmi ${formatMediaBytes(file.size)} — ruxsat etilgan maksimal chegaradan (50 MB) katta!`);
+    return;
+  }
+
+  const progWrap = document.getElementById('mediaUploadProgressWrap');
+  const progBarEl = document.getElementById('mediaUploadProgressBar');
+  const progPctEl = document.getElementById('mediaUploadPercent');
+  const progTxtEl = document.getElementById('mediaUploadStatusText');
+
+  const setProgress = (pct, label) => {
+    if (progWrap) progWrap.classList.remove('hidden');
+    if (progBarEl) progBarEl.style.width = `${pct}%`;
+    if (progPctEl) progPctEl.textContent = `${pct}%`;
+    if (progTxtEl && label) progTxtEl.textContent = label;
+  };
+
+  const cfg = getMediaSupabaseConfig();
+  try {
+    if (cfg) {
+      setProgress(5, `☁️ Bulutga yuklanmoqda: ${file.name}`);
+      await uploadVideoToSupabase(cfg, file, (pct) => {
+        setProgress(pct, `☁️ Bulutga yuklanmoqda: ${file.name}`);
+      });
+      setProgress(100, "✅ Bulutga muvaffaqiyatli yuklandi!");
+      showToastNotification("Video bulutga yuklandi! Mobil qurilmada ham ko'rinadi.");
+    } else {
+      setProgress(35, `💾 Profilga saqlanmoqda: ${file.name}`);
+      await idbSaveVideo({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        userFolder: getMediaUserFolder(),
+        name: file.name,
+        type: file.type || 'video/mp4',
+        size: file.size,
+        createdAt: Date.now(),
+        blob: file
+      });
+      setProgress(100, "✅ Profil Media papkasiga saqlab qo'yildi!");
+      showToastNotification("Video Media papkasiga saqlandi!");
+    }
+    setTimeout(() => {
+      if (progWrap) progWrap.classList.add('hidden');
+    }, 1400);
+    await renderMediaVideoList();
+  } catch (err) {
+    console.error("Media upload error:", err);
+    if (progWrap) progWrap.classList.add('hidden');
+    alert(`❌ Video yuklashda xatolik: ${err.message || err}`);
+  }
+}
+
+async function fetchUserMediaVideos() {
+  const cfg = getMediaSupabaseConfig();
+  if (cfg) {
+    return await listVideosFromSupabase(cfg);
+  }
+  const rows = await idbListVideos(getMediaUserFolder());
+  return rows.map(row => {
+    const objUrl = URL.createObjectURL(row.blob);
+    mediaActiveObjectUrls.push(objUrl);
+    return {
+      id: row.id,
+      isCloud: false,
+      name: row.name,
+      size: row.size,
+      createdAt: row.createdAt,
+      streamUrl: objUrl,
+      downloadUrl: objUrl
+    };
+  });
+}
+
+async function refreshProfileMediaCount() {
+  const pill = document.getElementById('profileMediaCount');
+  if (!pill) return;
+  try {
+    const cfg = getMediaSupabaseConfig();
+    let count = 0;
+    if (cfg) {
+      const list = await listVideosFromSupabase(cfg);
+      count = list.length;
+    } else {
+      const rows = await idbListVideos(getMediaUserFolder());
+      count = rows.length;
+    }
+    pill.textContent = `${count} ta`;
+  } catch (e) {
+    pill.textContent = '0 ta';
+  }
+}
+
+async function renderMediaVideoList() {
+  const listEl = document.getElementById('mediaVideoList');
+  const totalEl = document.getElementById('mediaTotalSizeLabel');
+  if (!listEl) return;
+
+  revokeMediaObjectUrls();
+  listEl.innerHTML = '<div class="media-empty-state">⏳ Videolar yuklanmoqda...</div>';
+
+  try {
+    const videos = await fetchUserMediaVideos();
+    const totalBytes = videos.reduce((acc, v) => acc + (v.size || 0), 0);
+    if (totalEl) {
+      totalEl.textContent = videos.length > 0
+        ? `${videos.length} ta video (${formatMediaBytes(totalBytes)})`
+        : '0 ta video';
+    }
+    const pill = document.getElementById('profileMediaCount');
+    if (pill) pill.textContent = `${videos.length} ta`;
+
+    if (videos.length === 0) {
+      listEl.innerHTML = '<div class="media-empty-state">📁 Media papkasi hozircha bo\'sh. Yuqoridan 50 MB gacha video yuklang!</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    videos.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'media-video-card';
+      const dateStr = new Date(v.createdAt).toLocaleDateString('uz-UZ', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      const safeName = escapeMediaHtml(v.name);
+      const sizeStr = v.size ? formatMediaBytes(v.size) : '';
+      card.innerHTML = `
+        <video class="media-video-player" controls playsinline preload="metadata" src="${v.streamUrl}"></video>
+        <div class="media-video-footer">
+          <div class="media-video-info">
+            <div class="media-video-name" title="${safeName}">${safeName}</div>
+            <div class="media-video-meta">${sizeStr ? sizeStr + ' • ' : ''}${dateStr}${v.isCloud ? ' • ☁️ Bulut' : ' • 💾 Lokal'}</div>
+          </div>
+          <div class="media-card-actions">
+            <a class="media-btn-download" href="${v.downloadUrl}" download="${safeName}">⬇️ Yuklab olish</a>
+            <button type="button" class="media-btn-delete">🗑 O'chirish</button>
+          </div>
+        </div>
+      `;
+      const delBtn = card.querySelector('.media-btn-delete');
+      if (delBtn) {
+        delBtn.onclick = () => deleteMediaVideoItem(v);
+      }
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    console.error("Media list error:", err);
+    listEl.innerHTML = `<div class="media-empty-state">⚠️ Videolarni yuklashda xatolik: ${escapeMediaHtml(err.message || err)}</div>`;
+  }
+}
+
+async function deleteMediaVideoItem(video) {
+  if (!confirm(`"${video.name}" videosini o'chirmoqchimisiz?`)) return;
+  try {
+    const cfg = getMediaSupabaseConfig();
+    if (video.isCloud && cfg) {
+      await deleteVideoFromSupabase(cfg, video.id);
+    } else {
+      await idbDeleteVideo(video.id);
+    }
+    showToastNotification("Video o'chirildi.");
+    await renderMediaVideoList();
+  } catch (err) {
+    alert(`❌ O'chirishda xatolik: ${err.message || err}`);
   }
 }
 
