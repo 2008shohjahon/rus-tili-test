@@ -721,10 +721,12 @@ function openAiServicesPage() {
   document.body.classList.remove('in-test-view');
   const app = document.getElementById('appWrapper');
   const hub = document.getElementById('subjectHub');
+  const histHub = document.getElementById('historyHub');
   const gate = document.getElementById('authGate');
   const aiPage = document.getElementById('aiServicesPage');
   if (app) app.classList.add('hidden');
   if (hub) hub.classList.add('hidden');
+  if (histHub) histHub.classList.add('hidden');
   if (gate) gate.classList.add('hidden');
   if (aiPage) {
     aiPage.classList.remove('hidden');
@@ -744,11 +746,49 @@ function closeAiServicesPage() {
   }
 }
 
+function openHistoryHub() {
+  if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
+  document.body.classList.remove('in-test-view');
+  const app = document.getElementById('appWrapper');
+  const hub = document.getElementById('subjectHub');
+  const gate = document.getElementById('authGate');
+  const aiPage = document.getElementById('aiServicesPage');
+  const histHub = document.getElementById('historyHub');
+  if (app) app.classList.add('hidden');
+  if (hub) hub.classList.add('hidden');
+  if (gate) gate.classList.add('hidden');
+  if (aiPage) aiPage.classList.add('hidden');
+  if (histHub) {
+    histHub.classList.remove('hidden');
+    updateHubUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function closeHistoryHub() {
+  const histHub = document.getElementById('historyHub');
+  if (histHub) histHub.classList.add('hidden');
+  showHub();
+}
+
+function selectHistorySubtopic(topicKey) {
+  const names = {
+    jahon_tarixi: "Jahon tarixi",
+    ozbekiston_tarixi: "O'zbekiston tarixi",
+    tarixiy_geografiya: "Tarixiy Geografiya",
+    arxeologiya: "Arxeologiya"
+  };
+  const title = names[topicKey] || "Tarix";
+  showToastNotification(`${title} bo'limi tez orada testlar bilan to'ldiriladi!`);
+}
+
 
 
 function handlePortalSearch(query) {
   const q = (query || '').toLowerCase().trim();
-  const cards = document.querySelectorAll('.subject-card');
+  const histHub = document.getElementById('historyHub');
+  const activeContainer = (histHub && !histHub.classList.contains('hidden')) ? histHub : document.getElementById('subjectHub');
+  const cards = activeContainer ? activeContainer.querySelectorAll('.subject-card') : document.querySelectorAll('.subject-card');
   if (!cards.length) return;
   cards.forEach(card => {
     const text = card.textContent.toLowerCase();
@@ -789,6 +829,8 @@ function lockTestApp() {
   authGate.classList.remove('hidden');
   subjectHub.classList.add('hidden');
   appWrapper.classList.add('hidden');
+  const histHub = document.getElementById('historyHub');
+  if (histHub) histHub.classList.add('hidden');
   const aiPage = document.getElementById('aiServicesPage');
   if (aiPage) aiPage.classList.add('hidden');
   profileModal.classList.add('hidden');
@@ -818,6 +860,8 @@ function activateTestApp() {
 function showHub() {
   document.body.classList.remove('in-test-view');
   appWrapper.classList.add('hidden');
+  const histHub = document.getElementById('historyHub');
+  if (histHub) histHub.classList.add('hidden');
   const aiPage = document.getElementById('aiServicesPage');
   if (aiPage) aiPage.classList.add('hidden');
   subjectHub.classList.remove('hidden');
@@ -827,6 +871,10 @@ function showHub() {
 function updateHubUI() {
   if (currentUser) {
     hubUserName.textContent = currentUser.name;
+    const historyUserName = document.getElementById('historyUserName');
+    const historyAvatarBox = document.getElementById('historyAvatarBox');
+    if (historyUserName) historyUserName.textContent = currentUser.name;
+
     const welcomeEl = document.getElementById('hubWelcomeTitle');
     if (welcomeEl) {
       welcomeEl.innerHTML = `Xush kelibsiz, <span id="welcomeUserNameText"></span>! <span class="emoji-clean">👋</span>`;
@@ -834,10 +882,14 @@ function updateHubUI() {
       if (nameSpan) nameSpan.textContent = currentUser.name;
     }
     if (currentUser.avatar) {
-      hubAvatarBox.innerHTML = `<img src="${currentUser.avatar}" class="user-avatar-img" alt="Avatar">`;
+      const avatarHtml = `<img src="${currentUser.avatar}" class="user-avatar-img" alt="Avatar">`;
+      hubAvatarBox.innerHTML = avatarHtml;
+      if (historyAvatarBox) historyAvatarBox.innerHTML = avatarHtml;
     } else {
       const initials = currentUser.name.slice(0, 1).toUpperCase();
-      hubAvatarBox.innerHTML = `<span class="user-avatar-initials">${initials}</span>`;
+      const initialsHtml = `<span class="user-avatar-initials">${initials}</span>`;
+      hubAvatarBox.innerHTML = initialsHtml;
+      if (historyAvatarBox) historyAvatarBox.innerHTML = initialsHtml;
     }
   }
 
@@ -991,6 +1043,8 @@ function updateNavTabsForSubject(subj) {
 
 function selectSubject(subj, targetPos = null, withAeTransition = false) {
   if (isEnteringSubject) return;
+  const histHub = document.getElementById('historyHub');
+  if (histHub) histHub.classList.add('hidden');
   document.body.classList.add('in-test-view');
   currentSubject = subj;
   const isAstro = (subj === 'astronomy');

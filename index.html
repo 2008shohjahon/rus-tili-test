@@ -317,17 +317,17 @@
       <button type="button" class="subj-btn">Koinot Testini Boshlash 🪐</button>
     </div>
 
-    <!-- Fan 3: IT & Informatika -->
-    <div class="subject-card card-ai" onclick="openAiServicesPage()">
+    <!-- Fan 3: Tarix -->
+    <div class="subject-card history-card" onclick="openHistoryHub()">
       <div class="subj-top">
-        <div class="subj-icon">IT</div>
-        <span class="subj-badge blue">Yangi</span>
+        <div class="subj-icon history">🏛️</div>
+        <span class="subj-badge amber">4 ta bo'lim</span>
       </div>
       <div class="subj-content">
-        <h3 class="subj-title">Informatika</h3>
-        <p class="subj-desc">Dasturlash, axborot texnologiyalari va AI Yordam xizmatlari bo'limi.</p>
+        <h3 class="subj-title">Tarix</h3>
+        <p class="subj-desc">Jahon tarixi, O'zbekiston tarixi, Tarixiy geografiya va Arxeologiya bo'limlari jamlanmasi.</p>
       </div>
-      <button type="button" class="subj-btn">AI Yordam xizmatlari</button>
+      <button type="button" class="subj-btn">Bo'limlarni ko'rish 🏛️</button>
     </div>
 
     <!-- Fan 4: Umumiy psixologiya -->
@@ -343,6 +343,82 @@
       <button type="button" class="subj-btn">Testni Boshlash 🧠</button>
     </div>
 
+  </div>
+</div>
+
+<!-- 2B. TARIX BO'LIMLARI HUBI (Tarix paneli bosilganda ochiladi) -->
+<div class="hub-container hidden" id="historyHub">
+  <div class="hub-header">
+    <div class="hub-title-box">
+      <button type="button" class="btn-hub-return" onclick="closeHistoryHub()" title="Bosh sahifaga qaytish">← Orqaga</button>
+      <span class="hub-brand-logo">🏛️</span>
+      <span class="hub-brand-name">Tarix bo'limlari</span>
+    </div>
+    <div class="hub-actions">
+      <div class="user-profile-chip" onclick="openProfileModal()" title="Profil oynasini ochish">
+        <span class="user-avatar-initials" id="historyAvatarBox">👤</span>
+        <span id="historyUserName">Foydalanuvchi</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-hub-intro">
+    <h2>🏛️ Tarix fanlari majmuasi</h2>
+    <p>Quyidagi 4 ta yo'nalishdan birini tanlang.</p>
+  </div>
+
+  <div class="hub-grid history-hub-grid">
+    <!-- 1. Jahon tarixi -->
+    <div class="subject-card history-card" onclick="selectHistorySubtopic('jahon_tarixi')">
+      <div class="subj-top">
+        <div class="subj-icon history">🌍</div>
+        <span class="subj-badge amber">1-bo'lim</span>
+      </div>
+      <div class="subj-content">
+        <h3 class="subj-title">Jahon tarixi</h3>
+        <p class="subj-desc">Qadimgi dunyo, o'rta asrlar, yangi va eng yangi jahon tarixi mavzulari hamda testlari.</p>
+      </div>
+      <button type="button" class="subj-btn">Jahon tarixi →</button>
+    </div>
+
+    <!-- 2. O'zbekiston tarixi -->
+    <div class="subject-card history-card" onclick="selectHistorySubtopic('ozbekiston_tarixi')">
+      <div class="subj-top">
+        <div class="subj-icon history">🏛️</div>
+        <span class="subj-badge amber">2-bo'lim</span>
+      </div>
+      <div class="subj-content">
+        <h3 class="subj-title">O'zbekiston tarixi</h3>
+        <p class="subj-desc">Qadimgi davrdan hozirgi kungacha O'zbekiston davlatchiligi, madaniyati va tarixiy jarayonlar.</p>
+      </div>
+      <button type="button" class="subj-btn">O'zbekiston tarixi →</button>
+    </div>
+
+    <!-- 3. Tarixiy Geografiya -->
+    <div class="subject-card history-card" onclick="selectHistorySubtopic('tarixiy_geografiya')">
+      <div class="subj-top">
+        <div class="subj-icon history">🗺️</div>
+        <span class="subj-badge amber">3-bo'lim</span>
+      </div>
+      <div class="subj-content">
+        <h3 class="subj-title">Tarixiy Geografiya</h3>
+        <p class="subj-desc">Qadimgi davlatlar chegaralari, Buyuk Ipak yo'li, tarixiy shaharlar va geografik xaritalar.</p>
+      </div>
+      <button type="button" class="subj-btn">Tarixiy Geografiya →</button>
+    </div>
+
+    <!-- 4. Arxeologiya -->
+    <div class="subject-card history-card" onclick="selectHistorySubtopic('arxeologiya')">
+      <div class="subj-top">
+        <div class="subj-icon history">🏺</div>
+        <span class="subj-badge amber">4-bo'lim</span>
+      </div>
+      <div class="subj-content">
+        <h3 class="subj-title">Arxeologiya</h3>
+        <p class="subj-desc">Qadimgi manzilgohlar, moddiy madaniyat yodgorliklari, qazishmalar va arxeologik kashfiyotlar.</p>
+      </div>
+      <button type="button" class="subj-btn">Arxeologiya →</button>
+    </div>
   </div>
 </div>
 

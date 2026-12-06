@@ -1748,6 +1748,70 @@
       box-shadow: none;
     }
 
+    /* Tarix bo'limi kartalari va sub-hub stillari */
+    .subj-badge.amber { background: #fef3c7; color: #92400e; }
+    body.dark .subj-badge.amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.40);
+      color: #fcd34d;
+    }
+    .subj-icon.history { background: #fffbeb; color: #b45309; }
+    body.dark .subj-icon.history {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: initial !important;
+    }
+    .subject-card.history-card {
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .subject-card.history-card:hover {
+      border-color: #d97706;
+      box-shadow: none;
+    }
+    body.dark .subject-card.history-card {
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    body.dark .subject-card.history-card:hover {
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: none;
+    }
+
+    .history-hub-intro {
+      margin-bottom: 20px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+    }
+    .history-hub-intro h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .history-hub-intro p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    body.dark .history-hub-intro {
+      background: rgba(14, 18, 34, 0.92);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    body.dark .history-hub-intro h2 {
+      color: #ffffff;
+    }
+    body.dark .history-hub-intro p {
+      color: #94a3b8;
+    }
+    .history-hub-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) {
+      .history-hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .subj-content { margin-top: 4px; }
     .subj-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
     body.dark .subj-title { color: #ffffff; }
@@ -3751,23 +3815,33 @@
 
   body:has(#subjectHub:not(.hidden)),
   body.dark:has(#subjectHub:not(.hidden)),
+  body:has(#historyHub:not(.hidden)),
+  body.dark:has(#historyHub:not(.hidden)),
   #subjectHub,
-  body.dark #subjectHub {
+  body.dark #subjectHub,
+  #historyHub,
+  body.dark #historyHub {
     background: #ffffff !important;
   }
 
-  #subjectHub {
+  #subjectHub,
+  #historyHub {
     padding: 14px 14px 28px;
   }
 
-  #subjectHub .hub-grid {
+  #subjectHub .hub-grid,
+  #historyHub .hub-grid {
     display: flex !important;
     flex-direction: column;
     gap: 12px;
   }
 
   #subjectHub .subject-card,
-  body.dark #subjectHub .subject-card {
+  body.dark #subjectHub .subject-card,
+  #historyHub .subject-card,
+  body.dark #historyHub .subject-card,
+  #historyHub .history-hub-intro,
+  body.dark #historyHub .history-hub-intro {
     background: #ffffff !important;
     border: 1px solid #e5e7eb !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
@@ -3777,10 +3851,15 @@
   }
 
   body.dark #subjectHub .subj-title,
-  body.dark #subjectHub .hub-brand-name {
+  body.dark #subjectHub .hub-brand-name,
+  body.dark #historyHub .subj-title,
+  body.dark #historyHub .hub-brand-name,
+  body.dark #historyHub .history-hub-intro h2 {
     color: #0f172a !important;
   }
-  body.dark #subjectHub .subj-desc {
+  body.dark #subjectHub .subj-desc,
+  body.dark #historyHub .subj-desc,
+  body.dark #historyHub .history-hub-intro p {
     color: #64748b !important;
   }
 }
