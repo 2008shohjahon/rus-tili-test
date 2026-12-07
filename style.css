@@ -3802,29 +3802,29 @@
    Mobil/Planshet (< 980px): Silliq 1-ustunli tartibli oqim
    ============================================================ */
 #appWrapper .header-box {
-  padding: 10px 12px;
-  margin-bottom: 14px;
+  padding: 10px 24px;
+  margin-bottom: 16px;
 }
 #appWrapper .header-box-inner {
-  max-width: 100%;
+  max-width: 1200px;
 }
 #appWrapper.astro-wide .header-box-inner {
-  max-width: 100%;
+  max-width: 1360px;
 }
 
 .test-workspace-layout {
   width: 100%;
-  max-width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 12px 40px;
+  padding: 0 24px 44px;
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 316px minmax(0, 1fr);
+  gap: 22px;
   align-items: start;
   box-sizing: border-box;
 }
 #appWrapper.astro-wide .test-workspace-layout {
-  max-width: 100%;
+  max-width: 1360px;
 }
 
 /* Chap ustun: Sticky boshqaruv paneli */
@@ -3833,7 +3833,7 @@
   top: 70px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -3845,7 +3845,7 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 14px 15px;
+  padding: 18px 20px;
   box-sizing: border-box;
 }
 body.dark .sidebar-panel,
@@ -3855,12 +3855,12 @@ body.dark .test-sidebar .progress-wrap {
 }
 
 .sidebar-panel-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
-  margin-bottom: 10px;
+  margin-bottom: 13px;
   padding-left: 2px;
 }
 
@@ -3874,7 +3874,7 @@ body.dark .test-sidebar .progress-wrap {
     max-width: 100%;
     margin: 0;
     padding: 0;
-    gap: 5px;
+    gap: 7px;
     border-radius: 0;
     background: transparent !important;
     border: none !important;
@@ -3891,9 +3891,9 @@ body.dark .test-sidebar .progress-wrap {
     flex: none;
     width: 100%;
     justify-content: space-between;
-    padding: 10px 12px;
+    padding: 12px 14px;
     border-radius: 12px;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--muted);
     background: transparent !important;
@@ -3929,23 +3929,23 @@ body.dark .test-sidebar .progress-wrap {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 12.5px;
-  margin-bottom: 9px;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-bottom: 12px;
 }
 .test-sidebar #counterText {
   font-weight: 700;
   color: var(--text);
 }
 .test-sidebar .progress-track {
-  height: 8px;
+  height: 10px;
 }
 
 /* Boshqaruv paneli (Filtr + Tezkor tugmalar) */
 .sidebar-controls-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 13px;
 }
 .sidebar-controls-panel .sidebar-panel-label {
   margin-bottom: 0;
@@ -3954,32 +3954,32 @@ body.dark .test-sidebar .progress-wrap {
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding: 9px 12px;
-  border-radius: 11px;
-  font-size: 13px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14px;
 }
 .sidebar-controls-panel .btn-group {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 .sidebar-controls-panel .mode-btn,
 .sidebar-controls-panel .trans-btn {
   flex: 1 1 0;
   justify-content: center;
-  padding: 8px 10px;
-  border-radius: 11px;
-  font-size: 12.5px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .sidebar-controls-panel .icon-btn {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   justify-content: center;
 }
 
@@ -3993,7 +3993,12 @@ body.dark .test-sidebar .progress-wrap {
 }
 #appWrapper .test-main-stage .card,
 #appWrapper .test-main-stage .exam-header-bar,
-#appWrapper .test-main-stage .result-card,
+#appWrapper .test-main-stage .result-card {
+  width: 100%;
+  max-width: 820px;
+  margin: 0;
+  box-sizing: border-box;
+}
 #appWrapper .test-main-stage .astro-section {
   width: 100%;
   max-width: 100%;
@@ -4001,7 +4006,7 @@ body.dark .test-sidebar .progress-wrap {
   box-sizing: border-box;
 }
 .test-main-stage #quizCard {
-  padding: 30px 32px 34px;
+  padding: 28px 30px 32px;
   min-height: 500px;
 }
 body.dark .test-main-stage .actions {
