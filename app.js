@@ -1914,10 +1914,12 @@ function getGoogleClientId() {
 
 function parseJwt(token) {
   try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const parts = String(token || '').split('.');
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
     const jsonPayload = decodeURIComponent(
-      atob(base64)
+      atob(padded)
         .split('')
         .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
         .join('')
@@ -1957,6 +1959,9 @@ function handleGoogleCredentialResponse(response) {
   };
 
   saveUserProfile();
+  if (typeof saveAccountCredentials === 'function') {
+    saveAccountCredentials(gName, gAge, gAvatar);
+  }
   closeGoogleSetupModal();
   activateTestApp();
 
@@ -1964,27 +1969,39 @@ function handleGoogleCredentialResponse(response) {
 }
 
 let googleTokenClient = null;
+let googleGisInitializedFor = null;
+let googleInitRetryCount = 0;
 
-function initGoogleIdentityServices() {
-  if (typeof google === 'undefined') {
+function initGoogleIdentityServices(forceReinit = false) {
+  if (typeof google === 'undefined' || !google.accounts) {
+    if (googleInitRetryCount < 15) {
+      googleInitRetryCount++;
+      setTimeout(() => initGoogleIdentityServices(forceReinit), 400);
+    }
     return;
   }
 
   const clientId = getGoogleClientId();
 
   // 1. Standart GIS One-Tap & renderButton sozlash
-  if (google.accounts && google.accounts.id) {
+  if (google.accounts.id) {
     try {
-      google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredentialResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true
-      });
+      if (forceReinit || googleGisInitializedFor !== clientId) {
+        google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          ux_mode: 'popup'
+        });
+        googleGisInitializedFor = clientId;
+      }
 
       const gWrapper = document.getElementById('googleSignInBtnWrapper');
       const customBtn = document.getElementById('customGoogleSignInBtn');
-      if (gWrapper) {
+      if (gWrapper && authGate && !authGate.classList.contains('hidden')) {
+        const containerW = gWrapper.clientWidth || 300;
+        const btnW = Math.min(320, Math.max(220, Math.floor(containerW)));
         gWrapper.innerHTML = '';
         google.accounts.id.renderButton(gWrapper, {
           theme: document.body.classList.contains('dark') ? 'filled_black' : 'outline',
@@ -1993,43 +2010,63 @@ function initGoogleIdentityServices() {
           shape: 'rectangular',
           text: 'continue_with',
           logo_alignment: 'left',
-          width: 320
+          width: btnW
         });
         if (customBtn) customBtn.style.display = 'none';
       }
     } catch (err) {
       console.warn("Google Identity Services sozlashda ogohlantirish:", err);
+      const customBtn = document.getElementById('customGoogleSignInBtn');
+      if (customBtn) customBtn.style.display = 'flex';
     }
   }
 
   // 2. OAuth2 Token Client sozlash (qayta kirish va popup orqali tezkor kirish uchun)
-  if (google.accounts && google.accounts.oauth2) {
+  if (google.accounts.oauth2 && (forceReinit || !googleTokenClient)) {
     try {
       googleTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: 'email profile openid',
+        error_callback: (err) => {
+          console.warn("Google OAuth2 popup xatosi:", err);
+          if (err && err.type === 'popup_failed_to_open') {
+            alert("Brauzer Google oynasini blokladi. Iltimos, popup oynalarga ruxsat bering va qayta urinib ko'ring.");
+          }
+        },
         callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.error) {
+            console.warn("Google OAuth2 xatosi:", tokenResponse.error);
+            alert("Google orqali kirishda xatolik: " + (tokenResponse.error_description || tokenResponse.error));
+            return;
+          }
           if (tokenResponse && tokenResponse.access_token) {
             try {
               const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
                 headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
               });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
               const info = await res.json();
               if (info && (info.name || info.email)) {
+                const gName = (info.name || info.given_name || (info.email ? info.email.split('@')[0] : 'Foydalanuvchi')).trim();
+                const gAvatar = info.picture || "https://lh3.googleusercontent.com/a/default-user=s96-c";
                 currentUser = {
-                  name: (info.name || info.given_name || (info.email ? info.email.split('@')[0] : 'Foydalanuvchi')).trim(),
+                  name: gName,
                   age: 20,
                   email: (info.email || '').trim(),
-                  avatar: info.picture || "https://lh3.googleusercontent.com/a/default-user=s96-c",
+                  avatar: gAvatar,
                   provider: 'google',
                   googleSub: info.sub || null
                 };
                 saveUserProfile();
+                if (typeof saveAccountCredentials === 'function') {
+                  saveAccountCredentials(gName, 20, gAvatar);
+                }
                 activateTestApp();
                 showToastNotification("Muvaffaqiyatli kirish");
               }
             } catch (fetchErr) {
               console.warn("Google userinfo olishda xatolik:", fetchErr);
+              alert("Google profil ma'lumotlarini yuklashda xatolik yuz berdi. Qaytadan urinib ko'ring.");
             }
           }
         }
@@ -2042,12 +2079,16 @@ function initGoogleIdentityServices() {
 
 function triggerGoogleSignIn() {
   if (googleTokenClient) {
-    googleTokenClient.requestAccessToken({ prompt: 'select_account' });
-    return;
+    try {
+      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+      return;
+    } catch (e) {
+      console.warn("requestAccessToken xatosi:", e);
+    }
   }
 
   if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
-    initGoogleIdentityServices();
+    initGoogleIdentityServices(true);
     if (googleTokenClient) {
       googleTokenClient.requestAccessToken({ prompt: 'select_account' });
       return;
@@ -2056,7 +2097,7 @@ function triggerGoogleSignIn() {
 
   if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
     try {
-      initGoogleIdentityServices();
+      initGoogleIdentityServices(true);
       google.accounts.id.prompt();
       return;
     } catch (e) {
@@ -2064,7 +2105,7 @@ function triggerGoogleSignIn() {
     }
   }
 
-  alert("Google xizmati yuklanmoqda. Iltimos, 1-2 soniya kuting yoki sahifani yangilang.");
+  alert("Google xizmati yuklanmadi (internet yoki reklama bloklovchi to'sayotgan bo'lishi mumkin). Sahifani yangilab ko'ring yoki Ism + Yosh orqali kiring.");
 }
 
 function openGoogleSetupModal() {

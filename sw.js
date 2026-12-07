@@ -2,7 +2,7 @@
 // KOINOT MEDIA SERVICE WORKER (PWA OFLAYN DASTURI)
 // ============================================================
 
-const CACHE_NAME = 'koinot-media-v10';
+const CACHE_NAME = 'koinot-media-v11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -45,6 +45,13 @@ self.addEventListener('activate', (event) => {
 // So'rovlarni tutish: Keshdan birinchi olish (Cache-First & Network Fallback)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  try {
+    const reqUrl = new URL(event.request.url);
+    // Google OAuth, Supabase va boshqa tashqi API so'rovlariga SW aralashmasin
+    if (reqUrl.origin !== self.location.origin) return;
+  } catch (e) {
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
