@@ -1,16 +1,18 @@
 // ============================================================
 // YANGI YIL BAYRAMI: INTERAKTIV ARCHA O'YINCHOQLARI FIZIKASI
-// Sichqoncha / barmoq bilan bosib cho'zish va qo'yib yuborganda
-// prujinali tebranish (damped spring-pendulum) effekti
+// - Qisman elastik cho'zilish (chegaralangan realistik masofa)
+// - Qo'shni sharlar/qo'ng'iroqlar bir-biriga urilib itarilishi (collision)
+// - Shoxchasi qimirlamasdan eski avtomatik tebranish animatsiyasi
 // ============================================================
 
 (function () {
   'use strict';
 
-  const MAX_PULL_CARD = 74;
-  const MAX_PULL_HEADER = 36;
+  const MAX_PULL_CARD = 28;
+  const MAX_PULL_HEADER = 16;
 
   const activeItems = [];
+  const siblingGroups = [];
   let rafId = null;
   let lastTime = 0;
 
@@ -79,11 +81,12 @@
     return `
       <g class="ny-hanging-unit"
          data-ax="${ax}" data-ay="${ay}" data-rest="${restLen}"
+         data-cy="${cy.toFixed(2)}" data-colr="${r.toFixed(2)}"
          data-kind="bauble" data-maxpull="${MAX_PULL_CARD}">
         <line class="ny-cord" x1="${ax}" y1="${ay}" x2="${ax}" y2="${ay + restLen}"
               stroke="${g.cord}" stroke-width="1.7" stroke-linecap="round"/>
         <g class="ny-body" transform="translate(${ax}, ${ay + restLen})">
-          <circle cx="0" cy="${cy}" r="${r + 6}" fill="transparent" class="ny-hit"/>
+          <circle cx="0" cy="${cy}" r="${r + 4}" fill="transparent" class="ny-hit"/>
           <rect x="${-capW / 2}" y="0" width="${capW}" height="${capH}" rx="2"
                 fill="${g.cap}" stroke="#475569" stroke-width="0.65"/>
           <circle cx="0" cy="${cy}" r="${r}" fill="${g.fill}"/>
@@ -100,11 +103,12 @@
     return `
       <g class="ny-hanging-unit"
          data-ax="${ax}" data-ay="${ay}" data-rest="${restLen}"
+         data-cy="12" data-colr="10.5"
          data-tilt="${baseTilt}" data-kind="bell" data-maxpull="${MAX_PULL_CARD}">
         <line class="ny-cord" x1="${ax}" y1="${ay}" x2="${ax}" y2="${ay + restLen}"
               stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
         <g class="ny-body" transform="translate(${ax}, ${ay + restLen}) rotate(${baseTilt})">
-          <circle cx="0" cy="13" r="16" fill="transparent" class="ny-hit"/>
+          <circle cx="0" cy="12" r="14" fill="transparent" class="ny-hit"/>
           <path d="M0 0 C-5 0 -7 6 -7 12 L-10 19 L10 19 L7 12 C7 6 5 0 0 0 Z"
                 fill="url(#nyBellGrad)" stroke="#854d0e" stroke-width="0.8"/>
           <circle cx="0" cy="20.5" r="2.7" fill="#b45309"/>
@@ -155,8 +159,8 @@
             <path d="M20 7 L28 14 M32 5 L36 14 M44 4 L44 15 M58 6 L52 14 M22 17 L32 14 M60 16 L50 14"
                   stroke="#16a34a" stroke-width="2.2"/>
           </g>
-          ${createBellMarkup(26, 14, 9, 11)}
-          ${createBellMarkup(54, 13, 8, -11)}
+          ${createBellMarkup(28, 14, 9, 10)}
+          ${createBellMarkup(52, 13, 8, -10)}
           <g class="ny-pine-branch">
             <path d="M40 14 C32 8 26 15 33 19 L40 16 L47 19 C54 15 48 8 40 14 Z" fill="#dc2626"/>
             <circle cx="40" cy="15" r="3" fill="#ef4444"/>
@@ -196,23 +200,34 @@
     return '';
   }
 
-  // Rubber-band cho'zilish formulasi: ma'lum qiymatdan oshmaydigan elastik qarshilik
+  // Qisman cho'zilish (chegaralangan elastik qarshilik)
   function applyRubberBand(dx, dy, maxPull) {
     const dist = Math.hypot(dx, dy);
     if (dist < 0.001) return { x: 0, y: 0 };
-    const eff = maxPull * (1 - Math.exp(-dist / (maxPull * 0.9)));
+    const eff = maxPull * (1 - Math.exp(-dist / (maxPull * 0.95)));
     const scale = eff / dist;
     return { x: dx * scale, y: dy * scale };
   }
 
-  function registerSvgUnit(unitEl, siblings) {
+  function clampDisplacement(item) {
+    const d = Math.hypot(item.x, item.y);
+    if (d > item.maxPull) {
+      const k = item.maxPull / d;
+      item.x *= k;
+      item.y *= k;
+    }
+  }
+
+  function registerSvgUnit(unitEl, siblings, idx) {
     const cordEl = unitEl.querySelector('.ny-cord');
     const bodyEl = unitEl.querySelector('.ny-body');
-    if (!cordEl || !bodyEl) return;
+    if (!cordEl || !bodyEl) return null;
 
     const ax = parseFloat(unitEl.dataset.ax) || 32;
     const ay = parseFloat(unitEl.dataset.ay) || 12;
     const restLen = parseFloat(unitEl.dataset.rest) || 10;
+    const centerOffsetY = parseFloat(unitEl.dataset.cy) || 20;
+    const colR = parseFloat(unitEl.dataset.colr) || 16;
     const baseTilt = parseFloat(unitEl.dataset.tilt) || 0;
     const maxPull = parseFloat(unitEl.dataset.maxpull) || MAX_PULL_CARD;
     const isBell = unitEl.dataset.kind === 'bell';
@@ -225,6 +240,8 @@
       ax,
       ay,
       restLen,
+      centerOffsetY,
+      colR,
       baseTilt,
       maxPull,
       isBell,
@@ -234,16 +251,18 @@
       vx: 0,
       vy: 0,
       dragging: false,
-      idlePhase: Math.random() * Math.PI * 2,
-      idleSpeed: isBell ? 1.55 : 1.35,
-      idleAmp: isBell ? 3.2 : 2.6
+      idlePhase: idx * 1.45 + Math.random() * 0.6,
+      idleSpeed: isBell ? 2.4 : 1.55,
+      idleAmp: isBell ? 6.5 : 4.2,
+      idleShiftX: isBell ? 1.8 : 1.5
     };
 
     bindDragEvents(state, unitEl);
     activeItems.push(state);
+    return state;
   }
 
-  function registerHeaderBauble(el) {
+  function registerHeaderBauble(el, idx) {
     if (el.dataset.nyBound === '1') return;
     el.dataset.nyBound = '1';
 
@@ -256,9 +275,9 @@
       vx: 0,
       vy: 0,
       dragging: false,
-      idlePhase: Math.random() * Math.PI * 2,
-      idleSpeed: 1.4,
-      idleAmp: 0
+      idlePhase: idx * 1.8,
+      idleSpeed: 1.6,
+      idleAmp: 3.5
     };
 
     bindDragEvents(state, el);
@@ -315,7 +334,6 @@
       hitTarget.classList.add('is-dragging');
       document.body.classList.add('ny-dragging-active');
 
-      // Card click'ni bloklab qo'yamiz (sudraganda test ochilib ketmasin)
       const clickableParent = hitTarget.closest('.subject-card, .portal-brand-wrap');
       if (clickableParent) {
         clickableParent.addEventListener('click', stopCardClick, { capture: true, once: true });
@@ -333,6 +351,10 @@
         const targetDx = startX + rawClientDx * scalePxToSvg;
         const targetDy = startY + rawClientDy * scalePxToSvg;
         const clamped = applyRubberBand(targetDx, targetDy, state.maxPull);
+
+        // Sudragan paytdagi tezlikni saqlab borish (urilganda turtki berishi uchun)
+        state.vx = (clamped.x - state.x) * 35;
+        state.vy = (clamped.y - state.y) * 35;
         state.x = clamped.x;
         state.y = clamped.y;
         startLoop();
@@ -347,19 +369,11 @@
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
 
-        // Agar sudramasdan shunchaki bosilgan bo'lsa, quvnoq turtki beramiz!
+        // Qisqa bosilganda quvnoq turtki
         if (movedMax < 5) {
           const dir = Math.random() > 0.5 ? 1 : -1;
-          state.vx += dir * (state.type === 'dom' ? 140 : 210);
-          state.vy += state.type === 'dom' ? 110 : 185;
-        } else if (state.siblings && state.siblings.length > 1) {
-          // Yonidagi o'yinchoqlarga ham yengil turtki uzatish
-          state.siblings.forEach(sib => {
-            if (sib !== state && !sib.dragging) {
-              sib.vx += state.x * 2.2;
-              sib.vy += Math.abs(state.y) * 1.4;
-            }
-          });
+          state.vx = dir * (state.type === 'dom' ? 95 : 150);
+          state.vy = state.type === 'dom' ? 70 : 120;
         }
         startLoop();
       }
@@ -369,6 +383,84 @@
       window.addEventListener('pointercancel', onUp);
       startLoop();
     });
+  }
+
+  // Qo'shni sharlar va qo'ng'iroqlarning haqiqiy to'qnashuvi (bir-birining ustidan o'tib ketmaydi)
+  function resolveGroupCollisions(group) {
+    if (!group || group.length < 2) return;
+    const restitution = 0.84;
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < group.length; i++) {
+        const a = group[i];
+        if (!a.el || !a.el.isConnected) continue;
+
+        for (let j = i + 1; j < group.length; j++) {
+          const b = group[j];
+          if (!b.el || !b.el.isConnected) continue;
+
+          const acx = a.ax + a.x;
+          const acy = a.ay + a.restLen + a.y + a.centerOffsetY;
+          const bcx = b.ax + b.x;
+          const bcy = b.ay + b.restLen + b.y + b.centerOffsetY;
+
+          let dx = bcx - acx;
+          let dy = bcy - acy;
+          let dist = Math.hypot(dx, dy);
+          const minDist = a.colR + b.colR;
+
+          if (dist < minDist) {
+            if (dist < 0.01) {
+              dx = (b.ax >= a.ax) ? 1 : -1;
+              dy = 0;
+              dist = 1;
+            }
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDist - dist;
+
+            // Joylashuvni ajratish (bir-birining ichiga kirib ketmasligi uchun)
+            if (a.dragging && !b.dragging) {
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+              clampDisplacement(b);
+            } else if (b.dragging && !a.dragging) {
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              clampDisplacement(a);
+            } else {
+              a.x -= nx * overlap * 0.5;
+              a.y -= ny * overlap * 0.5;
+              b.x += nx * overlap * 0.5;
+              b.y += ny * overlap * 0.5;
+              clampDisplacement(a);
+              clampDisplacement(b);
+            }
+
+            // Tezlik almashinuvi (sakrab urilish impulsi)
+            const relVx = b.vx - a.vx;
+            const relVy = b.vy - a.vy;
+            const velAlongNormal = relVx * nx + relVy * ny;
+
+            if (velAlongNormal < 0) {
+              const impulse = -(1 + restitution) * velAlongNormal;
+              if (a.dragging && !b.dragging) {
+                b.vx += nx * impulse;
+                b.vy += ny * impulse;
+              } else if (b.dragging && !a.dragging) {
+                a.vx -= nx * impulse;
+                a.vy -= ny * impulse;
+              } else {
+                a.vx -= nx * impulse * 0.5;
+                a.vy -= ny * impulse * 0.5;
+                b.vx += nx * impulse * 0.5;
+                b.vy += ny * impulse * 0.5;
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   function stepPhysics(now) {
@@ -384,9 +476,8 @@
       if (!s.el || !s.el.isConnected) continue;
 
       if (!s.dragging) {
-        // 2D Prujina + Sönuvchi mayatnik fizikasi
-        const stiffness = s.type === 'dom' ? 230 : 185;
-        const damping = s.type === 'dom' ? 5.8 : 4.1;
+        const stiffness = s.type === 'dom' ? 240 : 195;
+        const damping = s.type === 'dom' ? 6.2 : 4.3;
         const axForce = -stiffness * s.x - damping * s.vx;
         const ayForce = -stiffness * s.y - damping * s.vy;
 
@@ -395,34 +486,52 @@
         s.x += s.vx * dt;
         s.y += s.vy * dt;
 
-        if (Math.abs(s.x) < 0.05 && Math.abs(s.vx) < 0.25) {
+        if (Math.abs(s.x) < 0.04 && Math.abs(s.vx) < 0.2) {
           s.x = 0;
           s.vx = 0;
         }
-        if (Math.abs(s.y) < 0.05 && Math.abs(s.vy) < 0.25) {
+        if (Math.abs(s.y) < 0.04 && Math.abs(s.vy) < 0.2) {
           s.y = 0;
           s.vy = 0;
         }
       }
+    }
+
+    // Qo'shni o'yinchoqlar orasida to'qnashuvni hisoblash
+    for (let g = 0; g < siblingGroups.length; g++) {
+      resolveGroupCollisions(siblingGroups[g]);
+    }
+
+    for (let i = 0; i < activeItems.length; i++) {
+      const s = activeItems[i];
+      if (!s.el || !s.el.isConnected) continue;
 
       if (s.type === 'svg') {
-        const endX = s.ax + s.x;
+        const isAtRest = !s.dragging && Math.abs(s.x) < 0.1 && Math.abs(s.y) < 0.1;
+        const t = now * 0.001 * s.idleSpeed + s.idlePhase;
+        const idleAngle = (!prefersReducedMotion && !s.dragging)
+          ? (s.isBell
+              ? Math.sin(t) * s.idleAmp + Math.sin(t * 2.1) * 1.6
+              : Math.sin(t) * s.idleAmp)
+          : 0;
+        const idleX = (!prefersReducedMotion && isAtRest)
+          ? Math.sin(t) * s.idleShiftX
+          : 0;
+
+        const endX = s.ax + s.x + idleX;
         const endY = s.ay + s.restLen + s.y;
         s.cordEl.setAttribute('x2', endX.toFixed(2));
         s.cordEl.setAttribute('y2', endY.toFixed(2));
 
-        // Cho'zilishga qarab burchak va elastik cho'zilish (squash & stretch)
         const cordDx = endX - s.ax;
         const cordDy = Math.max(4, endY - s.ay);
         const pullAngle = -Math.atan2(cordDx, cordDy) * (180 / Math.PI);
-        const idleAngle = (!prefersReducedMotion && !s.dragging)
-          ? Math.sin(now * 0.001 * s.idleSpeed + s.idlePhase) * s.idleAmp
-          : 0;
         const totalAngle = s.baseTilt + pullAngle + idleAngle;
 
+        // Sharcha shakli juda oz (realistik 6% gacha) cho'ziladi — deformatsiya bo'lib ketmaydi
         const pullMag = Math.hypot(s.x, s.y);
-        const stretchRatio = Math.min(0.24, (pullMag / s.maxPull) * 0.24);
-        const sx = 1 - stretchRatio * 0.48;
+        const stretchRatio = Math.min(0.06, (pullMag / s.maxPull) * 0.06);
+        const sx = 1 - stretchRatio * 0.45;
         const sy = 1 + stretchRatio;
 
         s.bodyEl.setAttribute(
@@ -430,12 +539,15 @@
           `translate(${endX.toFixed(2)}, ${endY.toFixed(2)}) rotate(${totalAngle.toFixed(2)}) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`
         );
       } else {
-        // KOINOT "O" harflari uchun elastik cho'zilish
+        const t = now * 0.001 * s.idleSpeed + s.idlePhase;
+        const idleAngle = (!prefersReducedMotion && !s.dragging)
+          ? Math.sin(t) * s.idleAmp
+          : 0;
         const pullMag = Math.hypot(s.x, s.y);
-        const stretchRatio = Math.min(0.28, (pullMag / s.maxPull) * 0.28);
-        const sx = 1 - stretchRatio * 0.42;
+        const stretchRatio = Math.min(0.08, (pullMag / s.maxPull) * 0.08);
+        const sx = 1 - stretchRatio * 0.4;
         const sy = 1 + stretchRatio;
-        const angle = (s.x / s.maxPull) * 14;
+        const angle = (s.x / s.maxPull) * 10 + idleAngle;
         s.el.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
       }
     }
@@ -460,17 +572,20 @@
 
     const units = Array.from(mount.querySelectorAll('.ny-hanging-unit'));
     const sibStates = [];
-    units.forEach(u => {
-      registerSvgUnit(u, sibStates);
-      sibStates.push(activeItems[activeItems.length - 1]);
+    units.forEach((u, idx) => {
+      const st = registerSvgUnit(u, sibStates, idx);
+      if (st) sibStates.push(st);
     });
+    if (sibStates.length > 1) {
+      siblingGroups.push(sibStates);
+    }
   }
 
   function initNewYearOrnaments() {
     ensureSharedSvgDefs();
 
     // 1. KOINOT MEDIA "O" sharchalari
-    document.querySelectorAll('.koinot-o-bauble').forEach(registerHeaderBauble);
+    document.querySelectorAll('.koinot-o-bauble').forEach((el, idx) => registerHeaderBauble(el, idx));
 
     // 2. Kirish oynasi (.auth-card)
     document.querySelectorAll('.auth-card').forEach(card => {
@@ -482,10 +597,8 @@
     const mainCards = document.querySelectorAll('#subjectHub .hub-grid .subject-card');
     mainCards.forEach((card, idx) => {
       if (idx === 0) {
-        // Rus tili: 3 ta qo'ng'iroqcha
         mountOrnament(card, 'ny-pos-tr', 'bells-3');
       } else if (card.classList.contains('psych-card')) {
-        // Psixologiya: 2 ta qo'ng'iroqcha
         mountOrnament(card, 'ny-pos-tr', 'bells-2');
       } else if (card.classList.contains('history-card')) {
         mountOrnament(card, 'ny-pos-tr', 'red');
