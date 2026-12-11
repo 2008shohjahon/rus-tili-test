@@ -4947,7 +4947,8 @@ html, body {
   #tabDtmMistakes,
   #appWrapper .header-controls-right,
   .test-sidebar .progress-wrap,
-  .portal-nav-right {
+  .portal-nav-right,
+  .ny-ornament-mount.ny-pos-tr-wide {
     display: none !important;
   }
 
