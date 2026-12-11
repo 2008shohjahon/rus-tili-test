@@ -3114,7 +3114,7 @@ function handleWrittenAnswerSubmit() {
     isCatchingUpUnanswered = false;
     instantTimer = setTimeout(() => {
       showResult();
-    }, isCorrect ? 900 : 1350);
+    }, isCorrect ? 900 : 1550);
     return;
   }
 
@@ -3124,7 +3124,7 @@ function handleWrittenAnswerSubmit() {
       instantTimer = setTimeout(() => {
         currentFilteredPos = nextUnansPos;
         loadQuestion();
-      }, isCorrect ? 1000 : 1450);
+      }, isCorrect ? 1000 : 1650);
       return;
     }
   }
@@ -3137,55 +3137,53 @@ function handleWrittenAnswerSubmit() {
       } else {
         showResult();
       }
-    }, isCorrect ? 1300 : 1650);
+    }, isCorrect ? 1300 : 1850);
   }
 }
 
 function triggerWrongKnockout(btn, animate = true) {
   if (!btn) return;
-  const cardEl = btn.closest('.card') || document.getElementById('quizCard');
   const textBody = btn.querySelector('.ko-text-body');
-  if (!cardEl || !textBody) return;
+  if (!textBody) return;
 
   btn.querySelectorAll('.ko-slash-side').forEach(el => el.remove());
   textBody.querySelectorAll('.ko-slash-mid').forEach(el => el.remove());
   textBody.classList.remove('ko-knockout', 'ko-settled');
 
-  const cardRect = cardEl.getBoundingClientRect();
   const optRect = btn.getBoundingClientRect();
   const textRect = textBody.getBoundingClientRect();
-  if (cardRect.width <= 0 || textRect.width <= 0) return;
+  if (optRect.width <= 0 || textRect.width <= 0) return;
 
   const primaryText = textBody.querySelector('.opt-ru') || textBody;
   const primaryRect = primaryText.getBoundingClientRect();
   const lineY = primaryRect.top + primaryRect.height / 2;
 
-  const leftStart = cardRect.left - optRect.left;
-  const leftW = Math.max(0, textRect.left - cardRect.left);
+  const leftStart = 0;
+  const leftW = Math.max(0, textRect.left - optRect.left);
   const midW = Math.max(1, textRect.width);
-  const rightStart = textRect.right - optRect.left;
-  const rightW = Math.max(0, cardRect.right - textRect.right);
+  const rightStart = Math.max(0, textRect.right - optRect.left);
+  const rightW = Math.max(0, optRect.right - textRect.right);
   const totalW = Math.max(1, leftW + midW + rightW);
 
-  const totalSlashMs = 260;
-  const d1 = Math.max(12, Math.round(totalSlashMs * (leftW / totalW)));
-  const d2 = Math.max(20, Math.round(totalSlashMs * (midW / totalW)));
-  const d3 = Math.max(12, Math.round(totalSlashMs * (rightW / totalW)));
+  const totalSlashMs = 280;
+  const d1 = Math.max(14, Math.round(totalSlashMs * (leftW / totalW)));
+  const d2 = Math.max(22, Math.round(totalSlashMs * (midW / totalW)));
+  const d3 = Math.max(14, Math.round(totalSlashMs * (rightW / totalW)));
   const koDelay = d1 + d2 + d3;
 
   const leftLine = document.createElement('span');
   leftLine.className = 'ko-slash-side ko-left';
-  leftLine.style.top = (lineY - optRect.top - 1.25) + 'px';
+  leftLine.style.top = (lineY - optRect.top - 0.75) + 'px';
   leftLine.style.left = leftStart + 'px';
   leftLine.style.width = leftW + 'px';
 
   const midLine = document.createElement('span');
   midLine.className = 'ko-slash-mid';
-  midLine.style.top = (lineY - textRect.top - 1.25) + 'px';
+  midLine.style.top = (lineY - textRect.top - 0.75) + 'px';
 
   const rightLine = document.createElement('span');
   rightLine.className = 'ko-slash-side ko-right';
-  rightLine.style.top = (lineY - optRect.top - 1.25) + 'px';
+  rightLine.style.top = (lineY - optRect.top - 0.75) + 'px';
   rightLine.style.left = rightStart + 'px';
   rightLine.style.width = rightW + 'px';
 
@@ -3308,7 +3306,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
     isCatchingUpUnanswered = false;
     instantTimer = setTimeout(() => {
       showResult();
-    }, isCorrect ? 900 : 1350);
+    }, isCorrect ? 900 : 1550);
     return;
   }
 
@@ -3319,7 +3317,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
       instantTimer = setTimeout(() => {
         currentFilteredPos = nextUnansPos;
         loadQuestion();
-      }, isCorrect ? 1000 : 1450);
+      }, isCorrect ? 1000 : 1650);
       return;
     }
   }
@@ -3339,7 +3337,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
       } else {
         showResult();
       }
-    }, isCorrect ? 1300 : 1650);
+    }, isCorrect ? 1300 : 1850);
   }
 }
 
