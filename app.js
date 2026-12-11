@@ -1527,8 +1527,8 @@ function continueLastTest() {
 function returnToHub() {
   if (appMode === 'exam' && !isExamReviewMode) {
     saveExamSession();
-  } else if (appMode === 'practice') {
-    saveState();
+  } else {
+    clearPracticeSession();
   }
   clearInterval(examTimer);
   clearInterval(examCooldownTimer);
@@ -3738,9 +3738,10 @@ function switchMainMode(mode) {
     quizCard.classList.remove('hidden');
     if (catFilter) catFilter.style.display = '';
     if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
-    loadUserState(currentUser);
-    applyFilter(activeFilter);
-    if (catFilter) catFilter.value = activeFilter;
+    clearPracticeSession();
+    loadAllMistakes();
+    applyFilter('all');
+    if (catFilter) catFilter.value = 'all';
     if (typeof renderMobileCatDropdown === 'function') renderMobileCatDropdown();
     loadQuestion();
   } else if (mode === 'exam') {
@@ -4200,7 +4201,7 @@ window.addEventListener('beforeunload', () => {
   if (appMode === 'exam' && !isExamReviewMode && examEndTimeMs > Date.now()) {
     saveExamSession();
   } else if (appMode === 'practice') {
-    saveState();
+    clearPracticeSession();
   }
 });
 
@@ -4459,65 +4460,35 @@ function getUserCatKey(user) {
   return 'quiz_cat_' + currentSubject + '_' + safeId;
 }
 
-function saveState() {
+function clearPracticeSession() {
+  userAnswers = {};
+  currentFilteredPos = 0;
+  activeFilter = 'all';
+  practiceMistakes = [];
   try {
     const ansKey = getUserAnswersKey(currentUser);
     const posKey = getUserPosKey(currentUser);
     const catKey = getUserCatKey(currentUser);
-    if (ansKey) {
-      localStorage.setItem(ansKey, JSON.stringify(userAnswers));
+    const pracMisKey = getPracticeMistakesKey(currentUser);
+    if (ansKey) localStorage.removeItem(ansKey);
+    if (posKey) localStorage.removeItem(posKey);
+    if (catKey) localStorage.removeItem(catKey);
+    if (pracMisKey) localStorage.removeItem(pracMisKey);
+    if (currentUser && currentUser.name) {
+      const oldKey = 'quiz_mistakes_' + encodeURIComponent((currentUser.email || currentUser.name).trim().toLowerCase());
+      localStorage.removeItem(oldKey);
     }
-    if (posKey) {
-      localStorage.setItem(posKey, currentFilteredPos.toString());
-    }
-    if (catKey) {
-      localStorage.setItem(catKey, activeFilter || 'all');
-    }
-    localStorage.setItem('quiz_last_pos_v2', currentFilteredPos.toString());
-    if (currentSubject) {
-      localStorage.setItem('quiz_last_subject', currentSubject);
-    }
+    localStorage.removeItem('quiz_last_pos_v2');
   } catch (err) {}
+  if (typeof updateMistakesBadges === 'function') updateMistakesBadges();
+}
+
+function saveState() {
+  // Barcha testlar (practice) rejimi ataylab saqlanmaydi: chiqib ketilganda tozalanadi
 }
 
 function loadUserState(user) {
-  userAnswers = {};
-  currentFilteredPos = 0;
-  activeFilter = 'all';
-  try {
-    const ansKey = getUserAnswersKey(user);
-    const posKey = getUserPosKey(user);
-    const catKey = getUserCatKey(user);
-    if (ansKey) {
-      const savedAns = localStorage.getItem(ansKey);
-      if (savedAns) {
-        userAnswers = JSON.parse(savedAns) || {};
-      }
-    }
-    if (catKey) {
-      const savedCat = localStorage.getItem(catKey);
-      if (savedCat && savedCat !== 'all') {
-        const data = getActiveQuizData();
-        const exists = data.some(q => (q.cat || 'Boshqa') === savedCat);
-        activeFilter = exists ? savedCat : 'all';
-      } else {
-        activeFilter = 'all';
-      }
-    }
-    if (posKey) {
-      const savedPos = localStorage.getItem(posKey);
-      if (savedPos !== null) {
-        const parsed = parseInt(savedPos, 10);
-        if (!isNaN(parsed) && parsed >= 0) {
-          currentFilteredPos = parsed;
-        }
-      }
-    }
-  } catch (err) {
-    userAnswers = {};
-    currentFilteredPos = 0;
-    activeFilter = 'all';
-  }
+  clearPracticeSession();
   loadAllMistakes();
 }
 
