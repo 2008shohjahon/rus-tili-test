@@ -1109,6 +1109,42 @@
       background: #232327; transform: translateY(-1px);
       box-shadow: none;
     }
+    .exam-cooldown-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    body.dark .exam-cooldown-box {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.22);
+    }
+    .exam-cooldown-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .exam-cooldown-sub {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .exam-cooldown-sub b {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .exam-cooldown-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+      width: 100%;
+    }
 
     /* ===== FAQAT TEST ISHLASH KARTASI (Pastga va Yonga Kengaytirilgan, Markazda saqlanadi) ===== */
     .card {

@@ -555,7 +555,18 @@
         </div>
       </div>
 
-      <button type="button" class="btn-exam-start" onclick="beginExamSession()">
+      <div class="exam-cooldown-box hidden" id="examCooldownBox">
+        <div class="exam-cooldown-title">⏳ Joriy imtihon yakunlangan</div>
+        <div class="exam-cooldown-sub">
+          Yangi imtihon vaqt tugagandan so'ng ochiladi: <b id="examCooldownDigits">00:00</b>
+        </div>
+        <div class="exam-cooldown-actions">
+          <button type="button" class="btn" onclick="openSavedExamResult()" style="background:#161618; color:#fff;">📊 Natijani ko'rish</button>
+          <button type="button" class="btn btn-secondary" onclick="startExamReviewMode()">🔍 Tahlil qiling</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-exam-start" id="beginExamBtn" onclick="beginExamSession()">
         🚀 Imtihonni Boshlash
       </button>
     </div>
@@ -601,7 +612,7 @@
       <div class="nav-btns">
         <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">← Oldingi</button>
         <button class="btn" id="nextBtn" onclick="nextQuestion()">Keyingi →</button>
-        <button class="btn hidden" id="backToResultBtn" onclick="showResult()" style="background:#0284c7; color:#fff;" title="Umumiy natijaga qaytish">📊 Natija</button>
+        <button class="btn hidden" id="backToResultBtn" onclick="openBackToResult()" style="background:#0284c7; color:#fff;" title="Umumiy natijaga qaytish">📊 Natija</button>
       </div>
     </div>
     <div class="keyboard-hint">Qisqa tugmalar: A, B, C, D (javob berish) | ← (oldingi) | → (keyingi)</div>
@@ -621,8 +632,10 @@
     </div>
     <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
       <button class="btn btn-secondary" id="restartQuizBtn" onclick="restartQuiz()">🔄 Qayta ishlash</button>
+      <button class="btn hidden" id="examReviewBtn" onclick="startExamReviewMode()" style="background:#161618; color:#fff;">🔍 Tahlil qiling</button>
       <button class="btn btn-warning" id="practiceMistakesBtn" onclick="startMistakesModeFromResults()">📝 Xatolar ustida ishlash</button>
       <button class="btn" id="showMistakesBtn" onclick="toggleMistakesView()" style="background:#0284c7; color:#fff;">👁 Xatolar tahlili</button>
+      <button class="btn btn-secondary hidden" id="closeExamResultBtn" onclick="closeExamResultPanel()">✖ Yopish</button>
     </div>
 
     <div class="mistakes-section hidden" id="mistakesSection">

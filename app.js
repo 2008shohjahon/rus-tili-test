@@ -496,7 +496,88 @@ let lastDtmMistakes = [];
 let examIndices = [];
 let examAnswers = {};
 let examTimer = null;
-let examSecondsLeft = 30 * 60;
+const EXAM_DURATION_SEC = 30 * 60;
+let examSecondsLeft = EXAM_DURATION_SEC;
+let examStartTimeMs = 0;
+let examEndTimeMs = 0;
+let isExamReviewMode = false;
+let examCooldownTimer = null;
+
+function getSafeUserStorageId(user) {
+  if (!user || !user.name) return 'guest';
+  return encodeURIComponent((user.email || user.name).trim().toLowerCase());
+}
+
+function getExamSessionKey(user, subj) {
+  return `quiz_exam_session_v1_${subj || currentSubject || 'russian'}_${getSafeUserStorageId(user)}`;
+}
+
+function getActiveRouteKey(user) {
+  return `quiz_active_route_v1_${getSafeUserStorageId(user)}`;
+}
+
+function saveActiveRoute(mode) {
+  try {
+    if (!currentUser) return;
+    localStorage.setItem(getActiveRouteKey(currentUser), JSON.stringify({
+      subject: currentSubject || 'russian',
+      mode: mode || appMode || 'practice'
+    }));
+  } catch (e) {}
+}
+
+function clearActiveRoute() {
+  try {
+    if (!currentUser) return;
+    localStorage.removeItem(getActiveRouteKey(currentUser));
+  } catch (e) {}
+}
+
+function loadActiveRoute(user) {
+  try {
+    const raw = localStorage.getItem(getActiveRouteKey(user));
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveExamSession(extra = {}) {
+  try {
+    if (!examIndices || examIndices.length === 0) return;
+    const key = getExamSessionKey(currentUser, currentSubject);
+    const existing = loadExamSession(currentSubject);
+    const payload = {
+      subject: currentSubject,
+      examIndices: examIndices,
+      examAnswers: examAnswers || {},
+      currentPos: currentFilteredPos || 0,
+      startTimeMs: examStartTimeMs || Date.now(),
+      endTimeMs: examEndTimeMs || (Date.now() + EXAM_DURATION_SEC * 1000),
+      finished: (typeof extra.finished === 'boolean') ? extra.finished : !!(existing && existing.finished),
+      result: (extra.result !== undefined) ? extra.result : (existing ? existing.result : null)
+    };
+    localStorage.setItem(key, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadExamSession(subj) {
+  try {
+    const raw = localStorage.getItem(getExamSessionKey(currentUser, subj || currentSubject));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.examIndices) || parsed.examIndices.length === 0) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearExamSession(subj) {
+  try {
+    localStorage.removeItem(getExamSessionKey(currentUser, subj || currentSubject));
+  } catch (e) {}
+}
 
 // User Profile State
 let currentUser = null; // { name, age, avatar, email, provider }
@@ -1206,13 +1287,14 @@ function closeAiServicesPage() {
 }
 
 function openHistoryHub() {
-  if (appMode === 'exam') {
-    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
-      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) return;
-    }
-    clearInterval(examTimer);
+  if (appMode === 'exam' && !isExamReviewMode) {
+    saveExamSession();
   }
+  clearInterval(examTimer);
+  clearInterval(examCooldownTimer);
   clearInstantTimer();
+  isExamReviewMode = false;
+  clearActiveRoute();
   if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
   document.body.classList.remove('in-test-view');
   const app = document.getElementById('appWrapper');
@@ -1324,6 +1406,15 @@ function activateTestApp() {
   authGate.classList.add('hidden');
   renderUserProfileChip();
   updateHubUI();
+  const route = loadActiveRoute(currentUser);
+  if (route && route.mode === 'exam' && route.subject) {
+    const sess = loadExamSession(route.subject);
+    if (sess) {
+      selectSubject(route.subject);
+      switchMainMode('exam');
+      return;
+    }
+  }
   showHub();
 }
 
@@ -1434,13 +1525,14 @@ function continueLastTest() {
 }
 
 function returnToHub() {
-  if (appMode === 'exam') {
-    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
-      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) return;
-    }
-    clearInterval(examTimer);
+  if (appMode === 'exam' && !isExamReviewMode) {
+    saveExamSession();
   }
+  clearInterval(examTimer);
+  clearInterval(examCooldownTimer);
   clearInstantTimer();
+  isExamReviewMode = false;
+  clearActiveRoute();
   showHub();
 }
 
@@ -2664,6 +2756,8 @@ function loadQuestion() {
 
   if (appMode === 'practice') {
     saveState();
+  } else if (appMode === 'exam' && !isExamReviewMode) {
+    saveExamSession({ finished: false });
   }
 
   const isAstro = (currentSubject === 'astronomy');
@@ -2678,9 +2772,13 @@ function loadQuestion() {
     catTag.classList.toggle('is-picker-enabled', appMode === 'practice');
   }
   if (appMode === 'exam') {
-    catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` :
-                         (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` :
-                         (isWorldHist ? `Jahon tarixi Imtihon #${currentFilteredPos + 1}` : `Imtihon Savoli #${currentFilteredPos + 1}`));
+    if (isExamReviewMode) {
+      catTag.textContent = `🔍 Tahlil #${currentFilteredPos + 1} / ${filteredIndices.length}`;
+    } else {
+      catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` :
+                           (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` :
+                           (isWorldHist ? `Jahon tarixi Imtihon #${currentFilteredPos + 1}` : `Imtihon Savoli #${currentFilteredPos + 1}`));
+    }
   } else if (appMode === 'dtm_mistakes') {
     catTag.textContent = `🎯 Imtihon Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
   } else if (appMode === 'practice_mistakes') {
@@ -2704,8 +2802,17 @@ function loadQuestion() {
   prevBtn.disabled = (currentFilteredPos === 0);
   const backToResultBtn = document.getElementById('backToResultBtn');
   if (appMode === 'exam') {
-    nextBtn.textContent = (currentFilteredPos === filteredIndices.length - 1) ? 'Imtihonni topshirish 🏁' : 'Keyingi →';
-    if (backToResultBtn) backToResultBtn.classList.add('hidden');
+    const isLast = (currentFilteredPos === filteredIndices.length - 1);
+    if (isExamReviewMode) {
+      nextBtn.textContent = isLast ? 'Natijaga qaytish 📊' : 'Keyingi →';
+      if (backToResultBtn) {
+        if (!isLast) backToResultBtn.classList.remove('hidden');
+        else backToResultBtn.classList.add('hidden');
+      }
+    } else {
+      nextBtn.textContent = isLast ? 'Imtihonni topshirish 🏁' : 'Keyingi →';
+      if (backToResultBtn) backToResultBtn.classList.add('hidden');
+    }
   } else {
     const isLast = (currentFilteredPos === filteredIndices.length - 1);
     const unans = getUnansweredCount();
@@ -2784,11 +2891,23 @@ function loadQuestion() {
       }
 
       if (appMode === 'exam') {
-        if (examSelectedOpt === optIdx) {
-          btn.classList.add('exam-selected');
-          btn.querySelector('.status-icon').textContent = '●';
+        if (isExamReviewMode) {
+          btn.disabled = true;
+          if (opt.isCorrect) {
+            btn.classList.add('correct');
+            btn.querySelector('.status-icon').textContent = '✓';
+          }
+          if (examSelectedOpt === optIdx && !opt.isCorrect) {
+            btn.classList.add('wrong');
+            btn.querySelector('.status-icon').textContent = '✕';
+          }
+        } else {
+          if (examSelectedOpt === optIdx) {
+            btn.classList.add('exam-selected');
+            btn.querySelector('.status-icon').textContent = '●';
+          }
+          btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
         }
-        btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
       } else {
         if (isAlreadyAnswered) {
           btn.disabled = true;
@@ -2812,7 +2931,7 @@ function loadQuestion() {
   // Sync written answer box state for Jahon tarixi
   if (isWorldHist && writtenBox && writtenInput && writtenBtn) {
     writtenBox.classList.remove('correct', 'wrong');
-    if (appMode === 'exam') {
+    if (appMode === 'exam' && !isExamReviewMode) {
       writtenInput.disabled = false;
       writtenBtn.disabled = false;
       writtenBtn.textContent = 'Saqlash ✓';
@@ -2825,6 +2944,27 @@ function loadQuestion() {
       } else {
         writtenInput.value = '';
         if (writtenHint) writtenHint.textContent = "Javobni yozib «Saqlash» yoki Enter'ni bosing";
+      }
+    } else if (appMode === 'exam' && isExamReviewMode) {
+      writtenInput.disabled = true;
+      writtenBtn.disabled = true;
+      writtenBtn.textContent = 'Tekshirish ✓';
+      const examIsCorrect = (rawExamVal && typeof rawExamVal === 'object' && typeof rawExamVal.isCorrect === 'boolean')
+        ? rawExamVal.isCorrect
+        : (examSelectedOpt !== undefined && q.options[examSelectedOpt] ? !!q.options[examSelectedOpt].isCorrect : false);
+      const hasExamAns = rawExamVal !== undefined && rawExamVal !== null;
+      writtenInput.value = examWrittenText || (examSelectedOpt !== undefined && q.options[examSelectedOpt] ? (q.options[examSelectedOpt].uz || '') : '');
+      if (hasExamAns) {
+        writtenBox.classList.add(examIsCorrect ? 'correct' : 'wrong');
+        if (writtenHint) {
+          const correctOptObj = q.options.find(o => o.isCorrect);
+          writtenHint.textContent = examIsCorrect
+            ? "✅ To'g'ri javob"
+            : `❌ Noto'g'ri • To'g'ri javob: ${(correctOptObj && (correctOptObj.uz || correctOptObj.ru)) || ''}`;
+        }
+      } else if (writtenHint) {
+        const correctOptObj = q.options.find(o => o.isCorrect);
+        writtenHint.textContent = `Belgilanmadi • To'g'ri javob: ${(correctOptObj && (correctOptObj.uz || correctOptObj.ru)) || ''}`;
       }
     } else {
       writtenBtn.textContent = 'Tekshirish ✓';
@@ -2878,11 +3018,13 @@ function handleWrittenAnswerSubmit() {
 
   // 1. Imtihon rejimi
   if (appMode === 'exam') {
+    if (isExamReviewMode) return;
     examAnswers[origIdx] = {
       writtenText: rawText,
       isCorrect: isCorrect,
       selectedIdx: matchedOptIdx
     };
+    saveExamSession({ finished: false });
     const allBtns = optCont.querySelectorAll('.option');
     allBtns.forEach((b, i) => {
       b.classList.toggle('exam-selected', i === matchedOptIdx);
@@ -2996,9 +3138,11 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
   const writtenBox = document.getElementById('writtenAnswerBox');
   const writtenHint = document.getElementById('writtenBoxHint');
 
-  // 1. DTM IMTIHON REJIMI (Javob darhol ochilmaydi, faqat belgilanadi)
+  // 1. IMTIHON REJIMI (Javob darhol ochilmaydi, faqat belgilanadi)
   if (appMode === 'exam') {
+    if (isExamReviewMode) return;
     examAnswers[origIdx] = optIdx;
+    saveExamSession({ finished: false });
     const allBtns = optCont.querySelectorAll('.option');
     allBtns.forEach((b, i) => {
       b.classList.toggle('exam-selected', i === optIdx);
@@ -3169,8 +3313,17 @@ function getUnansweredCount() {
 function nextQuestion() {
   clearInstantTimer();
 
-  // DTM Imtihon rejimi
+  // Imtihon va Imtihon tahlili rejimi
   if (appMode === 'exam') {
+    if (isExamReviewMode) {
+      if (currentFilteredPos === filteredIndices.length - 1) {
+        openSavedExamResult();
+        return;
+      }
+      currentFilteredPos++;
+      loadQuestion();
+      return;
+    }
     if (currentFilteredPos === filteredIndices.length - 1) {
       finishExamPrompt();
       return;
@@ -3219,9 +3372,18 @@ function jumpToQuestion(val) {
   }
 }
 
+function openBackToResult() {
+  if (appMode === 'exam') {
+    openSavedExamResult();
+  } else {
+    showResult();
+  }
+}
+
 function showResult() {
   clearInstantTimer();
   isCatchingUpUnanswered = false;
+  isExamReviewMode = false;
 
   quizCard.classList.add('hidden');
   resultCard.classList.remove('hidden');
@@ -3274,9 +3436,13 @@ function showResult() {
   document.getElementById('resTotal').textContent = total;
 
   const restartQuizBtn = document.getElementById('restartQuizBtn');
-  if (restartQuizBtn) {
-    restartQuizBtn.classList.remove('hidden');
-  }
+  if (restartQuizBtn) restartQuizBtn.classList.remove('hidden');
+
+  const examReviewBtn = document.getElementById('examReviewBtn');
+  if (examReviewBtn) examReviewBtn.classList.add('hidden');
+
+  const closeExamResultBtn = document.getElementById('closeExamResultBtn');
+  if (closeExamResultBtn) closeExamResultBtn.classList.add('hidden');
 
   const practiceMistakesBtn = document.getElementById('practiceMistakesBtn');
   if (practiceMistakesBtn) {
@@ -3350,7 +3516,14 @@ function returnToReviewQuestions() {
 }
 
 function restartQuiz() {
+  isExamReviewMode = false;
   if (appMode === 'exam') {
+    const sess = loadExamSession(currentSubject);
+    if (sess && sess.endTimeMs > Date.now()) {
+      switchMainMode('exam');
+      return;
+    }
+    clearExamSession(currentSubject);
     switchMainMode('exam');
     return;
   }
@@ -3404,18 +3577,24 @@ function toggleMode() {
   localStorage.setItem('quiz_instant_mode_v2', instantMode);
 }
 
-// ===== ASOSIY REJIMLAR VA DTM IMTIHON / XATOLAR MENEJERI =====
+// ===== ASOSIY REJIMLAR VA IMTIHON / XATOLAR MENEJERI =====
 function switchMainMode(mode) {
   if (appMode === 'exam' && mode !== 'exam') {
-    if (Object.keys(examAnswers).length > 0 && examSecondsLeft > 0) {
-      if (!confirm("Imtihondan chiqmoqchimisiz? Joriy imtihon natijalari saqlanmaydi.")) {
-        return;
-      }
+    if (!isExamReviewMode) {
+      saveExamSession();
     }
     clearInterval(examTimer);
+    clearInterval(examCooldownTimer);
+    isExamReviewMode = false;
   }
 
   appMode = mode;
+  if (mode === 'exam') {
+    saveActiveRoute('exam');
+  } else {
+    clearActiveRoute();
+  }
+
   const targetTab = (mode === 'practice') ? document.getElementById('tabPractice') :
                     (mode === 'exam') ? document.getElementById('tabExam') :
                     (mode === 'dtm_mistakes') ? document.getElementById('tabDtmMistakes') :
@@ -3437,6 +3616,7 @@ function switchMainMode(mode) {
   const eventsSec = document.getElementById('astroEventsSection');
 
   resultCard.classList.add('hidden');
+  clearInterval(examCooldownTimer);
 
   // Yangi astronomiya bo'limlari boshqaruvi
   if (photoSec) photoSec.classList.toggle('hidden', mode !== 'astrophoto');
@@ -3465,6 +3645,7 @@ function switchMainMode(mode) {
   }
 
   if (mode === 'practice') {
+    isExamReviewMode = false;
     if (examHeaderBar) examHeaderBar.classList.add('hidden');
     if (examStartCard) examStartCard.classList.add('hidden');
     if (progWrap) progWrap.classList.remove('hidden');
@@ -3475,12 +3656,15 @@ function switchMainMode(mode) {
     loadUserState(currentUser);
     loadQuestion();
   } else if (mode === 'exam') {
-    // Imtihon kartasini joriy fanga moslash
+    isExamReviewMode = false;
     const isAstro = (currentSubject === 'astronomy');
     const isPsych = (currentSubject === 'psychology');
     const isWorldHist = (currentSubject === 'world_history');
     const examTitle = document.querySelector('#examStartCard h2');
     const examRule1 = document.querySelector('#examStartCard .exam-rule-item:first-child .rule-sub');
+    const cooldownBox = document.getElementById('examCooldownBox');
+    const beginBtn = document.getElementById('beginExamBtn');
+
     if (examTitle) {
       examTitle.textContent = "Imtihon Simulyatori";
     }
@@ -3496,21 +3680,82 @@ function switchMainMode(mode) {
       }
     }
 
-    // Imtihon avtomatik boshlanmaydi! Avval qoidalar va "Boshlash" tugmasi chiqadi
+    if (catFilter) catFilter.style.display = 'none';
+    if (modeBtn) modeBtn.style.display = 'none';
+
+    const sess = loadExamSession(currentSubject);
+    const now = Date.now();
+
+    // 1. Davom etayotgan tugallanmagan imtihon bo'lsa va vaqt hali tugamagan bo'lsa — darhol davom ettirish
+    if (sess && !sess.finished && sess.endTimeMs > now) {
+      examIndices = sess.examIndices;
+      examAnswers = sess.examAnswers || {};
+      examStartTimeMs = sess.startTimeMs || (sess.endTimeMs - EXAM_DURATION_SEC * 1000);
+      examEndTimeMs = sess.endTimeMs;
+      filteredIndices = examIndices;
+      currentFilteredPos = Math.min(Math.max(sess.currentPos || 0, 0), examIndices.length - 1);
+
+      if (examStartCard) examStartCard.classList.add('hidden');
+      if (examHeaderBar) examHeaderBar.classList.remove('hidden');
+      if (progWrap) progWrap.classList.remove('hidden');
+      quizCard.classList.remove('hidden');
+
+      startExamTimer();
+      loadQuestion();
+      return;
+    }
+
+    // 2. Sayt yopiq paytida davom etayotgan imtihon vaqti tugagan bo'lsa — avtomatik yakunlash
+    if (sess && !sess.finished && sess.endTimeMs <= now) {
+      examIndices = sess.examIndices;
+      examAnswers = sess.examAnswers || {};
+      examStartTimeMs = sess.startTimeMs || (sess.endTimeMs - EXAM_DURATION_SEC * 1000);
+      examEndTimeMs = sess.endTimeMs;
+      filteredIndices = examIndices;
+      finishExam(true);
+      return;
+    }
+
+    // 3. Vaqt tugamasidan oldin yakunlangan imtihon — vaqt tugaguncha yangi imtihon ochilmaydi
+    if (sess && sess.finished && sess.endTimeMs > now) {
+      examIndices = sess.examIndices;
+      examAnswers = sess.examAnswers || {};
+      examStartTimeMs = sess.startTimeMs;
+      examEndTimeMs = sess.endTimeMs;
+
+      clearInterval(examTimer);
+      if (examHeaderBar) examHeaderBar.classList.add('hidden');
+      if (progWrap) progWrap.classList.add('hidden');
+      quizCard.classList.add('hidden');
+      if (examStartCard) examStartCard.classList.remove('hidden');
+      if (beginBtn) beginBtn.classList.add('hidden');
+      if (cooldownBox) cooldownBox.classList.remove('hidden');
+
+      startExamCooldownTick(sess.endTimeMs);
+      return;
+    }
+
+    // 4. Vaqt allaqachon tugagan — yangi imtihon ochiladi
+    if (sess && sess.finished && sess.endTimeMs <= now) {
+      clearExamSession(currentSubject);
+    }
+
     clearInterval(examTimer);
     if (examHeaderBar) examHeaderBar.classList.add('hidden');
     if (progWrap) progWrap.classList.add('hidden');
     quizCard.classList.add('hidden');
     if (examStartCard) examStartCard.classList.remove('hidden');
-    if (catFilter) catFilter.style.display = 'none';
-    if (modeBtn) modeBtn.style.display = 'none';
+    if (cooldownBox) cooldownBox.classList.add('hidden');
+    if (beginBtn) beginBtn.classList.remove('hidden');
   } else if (mode === 'dtm_mistakes') {
+    isExamReviewMode = false;
     if (examHeaderBar) examHeaderBar.classList.add('hidden');
     if (examStartCard) examStartCard.classList.add('hidden');
     if (catFilter) catFilter.style.display = 'none';
     if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
     startDtmMistakesMode();
   } else if (mode === 'practice_mistakes') {
+    isExamReviewMode = false;
     if (examHeaderBar) examHeaderBar.classList.add('hidden');
     if (examStartCard) examStartCard.classList.add('hidden');
     if (catFilter) catFilter.style.display = 'none';
@@ -3519,7 +3764,34 @@ function switchMainMode(mode) {
   }
 }
 
+function startExamCooldownTick(endTimeMs) {
+  clearInterval(examCooldownTimer);
+  const digits = document.getElementById('examCooldownDigits');
+  const cooldownBox = document.getElementById('examCooldownBox');
+  const beginBtn = document.getElementById('beginExamBtn');
+
+  function updateTick() {
+    const left = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+    const m = Math.floor(left / 60);
+    const s = left % 60;
+    if (digits) digits.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    if (left <= 0) {
+      clearInterval(examCooldownTimer);
+      clearExamSession(currentSubject);
+      if (cooldownBox) cooldownBox.classList.add('hidden');
+      if (beginBtn) beginBtn.classList.remove('hidden');
+    }
+  }
+  updateTick();
+  examCooldownTimer = setInterval(updateTick, 1000);
+}
+
 function beginExamSession() {
+  const existing = loadExamSession(currentSubject);
+  if (existing && existing.endTimeMs > Date.now()) {
+    switchMainMode('exam');
+    return;
+  }
   const examStartCard = document.getElementById('examStartCard');
   const examHeaderBar = document.getElementById('examHeaderBar');
   const progWrap = document.querySelector('.progress-wrap');
@@ -3535,8 +3807,9 @@ function beginExamSession() {
 // ===== IMTIHON LOGIKASI =====
 function startNewExam() {
   clearInstantTimer();
+  isExamReviewMode = false;
   examAnswers = {};
-  
+
   // Tasodifiy 50 ta savol tanlash (Fisher-Yates)
   const data = getActiveQuizData();
   const allIndices = data.map((_, i) => i);
@@ -3547,24 +3820,34 @@ function startNewExam() {
   examIndices = allIndices.slice(0, Math.min(50, allIndices.length));
   filteredIndices = examIndices;
   currentFilteredPos = 0;
+
+  examStartTimeMs = Date.now();
+  examEndTimeMs = examStartTimeMs + EXAM_DURATION_SEC * 1000;
+  saveExamSession({ finished: false, result: null });
+  saveActiveRoute('exam');
+
   startExamTimer();
   loadQuestion();
 }
 
 function startExamTimer() {
   clearInterval(examTimer);
-  examSecondsLeft = 30 * 60; // 30 daqiqa = 1800 soniya
-  updateExamTimerDisplay();
-  
-  examTimer = setInterval(() => {
-    examSecondsLeft--;
+  if (!examEndTimeMs) {
+    examEndTimeMs = Date.now() + EXAM_DURATION_SEC * 1000;
+  }
+
+  function tick() {
+    examSecondsLeft = Math.max(0, Math.ceil((examEndTimeMs - Date.now()) / 1000));
     updateExamTimerDisplay();
     if (examSecondsLeft <= 0) {
       clearInterval(examTimer);
       alert("⏱ Vaqt tugadi! Imtihon natijalari hisoblanmoqda...");
-      finishExam();
+      finishExam(true);
     }
-  }, 1000);
+  }
+
+  tick();
+  examTimer = setInterval(tick, 1000);
 }
 
 function updateExamTimerDisplay() {
@@ -3593,24 +3876,20 @@ function finishExamPrompt() {
     msg = `Diqqat: Siz ${unanswered} ta savolga hali javob bermadingiz!\nImtihonni baribir yakunlaysizmi?`;
   }
   if (confirm(msg)) {
-    finishExam();
+    finishExam(false);
   }
 }
 
-function finishExam() {
-  clearInterval(examTimer);
-  const timeSpentSec = (30 * 60) - examSecondsLeft;
-  const m = Math.floor(timeSpentSec / 60);
-  const s = timeSpentSec % 60;
-  const timeSpentText = `${m} daqiqa ${s} soniya`;
-
+function computeExamEvaluation(indices, answers, recordMistakes = false) {
   let c = 0, w = 0, unanswered = 0;
   const mistakes = [];
-  lastDtmMistakes = [];
+  if (recordMistakes) lastDtmMistakes = [];
+  const data = getActiveQuizData();
 
-  examIndices.forEach(idx => {
-    const q = getActiveQuizData()[idx];
-    const rawSel = examAnswers[idx];
+  indices.forEach(idx => {
+    const q = data[idx];
+    if (!q) return;
+    const rawSel = answers[idx];
     if (rawSel !== undefined && rawSel !== null) {
       let isRight = false;
       let userOptObj = null;
@@ -3630,14 +3909,16 @@ function finishExam() {
 
       if (isRight) {
         c++;
-        // DTM imtihonida to'g'ri topilsa, faqat DTM xatolaridan o'chiriladi
-        removeDtmMistake(idx);
-        recordCorrectAnswer();
+        if (recordMistakes) {
+          removeDtmMistake(idx);
+          recordCorrectAnswer();
+        }
       } else {
         w++;
-        // Faqat haqiqatdan xato belgilangan savollar DTM xatolari ro'yxatiga olinadi
-        addDtmMistake(idx);
-        lastDtmMistakes.push(idx);
+        if (recordMistakes) {
+          addDtmMistake(idx);
+          lastDtmMistakes.push(idx);
+        }
         mistakes.push({
           q: q,
           userOpt: userOptObj || { ru: "(Xato javob)", uz: "(Xato javob)" },
@@ -3646,7 +3927,6 @@ function finishExam() {
       }
     } else {
       unanswered++;
-      // Belgilanmagan savollar xatolar hisobiga qo'shilmaydi (foydalanuvchi ularga yetib bormagan)
       mistakes.push({
         q: q,
         userOpt: { ru: "(Belgilanmadi)", uz: "" },
@@ -3655,16 +3935,96 @@ function finishExam() {
     }
   });
 
-  showExamResults(c, w, examIndices.length, timeSpentText, mistakes, unanswered);
+  return { c, w, total: indices.length, mistakes, unanswered };
+}
+
+function finishExam(isAutoExpired = false) {
+  clearInterval(examTimer);
+  isExamReviewMode = false;
+
+  const actualEnd = isAutoExpired ? examEndTimeMs : Math.min(Date.now(), examEndTimeMs || Date.now());
+  const timeSpentSec = Math.min(EXAM_DURATION_SEC, Math.max(1, Math.round((actualEnd - (examStartTimeMs || actualEnd)) / 1000)));
+  const m = Math.floor(timeSpentSec / 60);
+  const s = timeSpentSec % 60;
+  const timeSpentText = `${m} daqiqa ${s} soniya`;
+
+  const evalRes = computeExamEvaluation(examIndices, examAnswers, true);
+  saveExamSession({
+    finished: true,
+    result: { timeSpentText }
+  });
+
+  showExamResults(evalRes.c, evalRes.w, evalRes.total, timeSpentText, evalRes.mistakes, evalRes.unanswered);
+}
+
+function openSavedExamResult() {
+  const sess = loadExamSession(currentSubject);
+  if (!sess) return;
+  examIndices = sess.examIndices;
+  examAnswers = sess.examAnswers || {};
+  examStartTimeMs = sess.startTimeMs;
+  examEndTimeMs = sess.endTimeMs;
+  isExamReviewMode = false;
+  const evalRes = computeExamEvaluation(examIndices, examAnswers, false);
+  const timeSpentText = (sess.result && sess.result.timeSpentText) ? sess.result.timeSpentText : '—';
+  const examStartCard = document.getElementById('examStartCard');
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const progWrap = document.querySelector('.progress-wrap');
+  if (examStartCard) examStartCard.classList.add('hidden');
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (progWrap) progWrap.classList.add('hidden');
+  showExamResults(evalRes.c, evalRes.w, evalRes.total, timeSpentText, evalRes.mistakes, evalRes.unanswered);
+}
+
+function closeExamResultPanel() {
+  isExamReviewMode = false;
+  resultCard.classList.add('hidden');
+  if (appMode === 'exam') {
+    switchMainMode('exam');
+  } else {
+    quizCard.classList.remove('hidden');
+  }
+}
+
+function startExamReviewMode() {
+  const sess = loadExamSession(currentSubject);
+  if (sess && Array.isArray(sess.examIndices) && sess.examIndices.length > 0) {
+    examIndices = sess.examIndices;
+    examAnswers = sess.examAnswers || {};
+    examStartTimeMs = sess.startTimeMs;
+    examEndTimeMs = sess.endTimeMs;
+  }
+  if (!examIndices || examIndices.length === 0) return;
+
+  isExamReviewMode = true;
+  appMode = 'exam';
+  filteredIndices = [...examIndices];
+  currentFilteredPos = 0;
+
+  const examStartCard = document.getElementById('examStartCard');
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const progWrap = document.querySelector('.progress-wrap');
+  if (examStartCard) examStartCard.classList.add('hidden');
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (progWrap) progWrap.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  quizCard.classList.remove('hidden');
+
+  loadQuestion();
 }
 
 function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
   clearInstantTimer();
+  isExamReviewMode = false;
+  const examHeaderBar = document.getElementById('examHeaderBar');
+  const progWrap = document.querySelector('.progress-wrap');
+  if (examHeaderBar) examHeaderBar.classList.add('hidden');
+  if (progWrap) progWrap.classList.add('hidden');
+
   quizCard.classList.add('hidden');
   resultCard.classList.remove('hidden');
 
   const pct = total > 0 ? Math.round((c / total) * 100) : 0;
-  const dtmScore = (c * 3.1).toFixed(1);
 
   if (currentUser) {
     document.getElementById('resUserName').textContent = `${currentUser.name} (Imtihon)`;
@@ -3681,6 +4041,22 @@ function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
   document.getElementById('resCorrect').textContent = c;
   document.getElementById('resWrong').textContent = w;
   document.getElementById('resTotal').textContent = total;
+
+  const isCooldownActive = examEndTimeMs > Date.now();
+  const restartQuizBtn = document.getElementById('restartQuizBtn');
+  if (restartQuizBtn) {
+    restartQuizBtn.classList.toggle('hidden', isCooldownActive);
+  }
+
+  const examReviewBtn = document.getElementById('examReviewBtn');
+  if (examReviewBtn) {
+    examReviewBtn.classList.remove('hidden');
+  }
+
+  const closeExamResultBtn = document.getElementById('closeExamResultBtn');
+  if (closeExamResultBtn) {
+    closeExamResultBtn.classList.remove('hidden');
+  }
 
   // Imtihon xatolarini alohida ishlash tugmasi
   const practiceMistakesBtn = document.getElementById('practiceMistakesBtn');
@@ -3723,6 +4099,12 @@ function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
     });
   }
 }
+
+window.addEventListener('beforeunload', () => {
+  if (appMode === 'exam' && !isExamReviewMode && examEndTimeMs > Date.now()) {
+    saveExamSession();
+  }
+});
 
 // ===== XATOLAR USTIDA ISHLASH MENEJERI (DTM VA MASHQ BUTUNLAY ALOHIDA) =====
 function getDtmMistakesKey(user) {
