@@ -2711,7 +2711,7 @@ function loadQuestion() {
     const unans = getUnansweredCount();
     const hasQuestions = filteredIndices.length > 0;
     if (isLast) {
-      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : "Yakunlash 🏁";
     } else {
       nextBtn.textContent = 'Keyingi →';
     }
@@ -3139,13 +3139,13 @@ function updateStatsHeader() {
   });
   scoreText.textContent = `To'g'ri: ${c} | Xato: ${w}`;
 
-  // Agar oxirgi savolda bo'lsa, yakunlash tugmasidagi qolgan savollar sonini darhol yangilash (faqat 1 ta Natija tugmasi)
+  // Agar oxirgi savolda bo'lsa, yakunlash tugmasini darhol yangilash (faqat 1 ta Natija tugmasi)
   if (appMode !== 'exam') {
     const isLast = (currentFilteredPos === filteredIndices.length - 1);
     const unans = getUnansweredCount();
     const hasQuestions = filteredIndices.length > 0;
     if (isLast) {
-      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : "Yakunlash 🏁";
     }
     const backToResultBtn = document.getElementById('backToResultBtn');
     if (backToResultBtn) {
@@ -3186,28 +3186,14 @@ function nextQuestion() {
     return;
   }
 
-  // 2. Agar hali oxirgi savolga yetmagan bo'lsa, javob berilgan yoki berilmaganidan qat'i nazar erkin keyingi savolga o'tadi
+  // 2. Agar hali oxirgi savolga yetmagan bo'lsa, erkin keyingi savolga o'tadi
   if (currentFilteredPos < filteredIndices.length - 1) {
     currentFilteredPos++;
     loadQuestion();
     return;
   }
 
-  // 3. Oxirgi savolda umumiy natijani ko'rsatishdan oldin QAT'IY QONUN:
-  // Test faqat barcha savollar 100% to'liq ishlanganidan so'nggina yakunlanadi!
-  const unansweredCount = getUnansweredCount();
-  if (unansweredCount > 0) {
-    isCatchingUpUnanswered = true;
-    const firstUnansweredPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
-    alert(`⚠️ Test yakunlanishi va umumiy natijani ko'rish uchun barcha savollarga to'liq javob berishingiz shart!\n\nHali javob berilmagan ${unansweredCount} ta savol bor. Hozir siz o'sha savolga yo'naltirilasiz.`);
-    if (firstUnansweredPos !== -1) {
-      currentFilteredPos = firstUnansweredPos;
-      loadQuestion();
-    }
-    return;
-  }
-
-  // Barcha savollar 100% to'liq ishlangan bo'lsagina natija chiqadi
+  // 3. Oxirgi savolda nechta ishlanganidan qat'i nazar o'yinni yakunlab natijani ko'rsatish mumkin
   showResult();
 }
 
@@ -3237,18 +3223,6 @@ function showResult() {
   clearInstantTimer();
   isCatchingUpUnanswered = false;
 
-  // Natija oynasi chiqishidan oldin ikkinchi himoya to'sig'i
-  const unansweredCount = getUnansweredCount();
-  if (unansweredCount > 0) {
-    const firstUnansweredPos = filteredIndices.findIndex(idx => !userAnswers[idx]);
-    alert(`⚠️ Test natijasini ko'rish uchun barcha savollarni to'liq ishlashingiz shart! Hali ${unansweredCount} ta savol javobsiz qolgan.`);
-    if (firstUnansweredPos !== -1) {
-      currentFilteredPos = firstUnansweredPos;
-      loadQuestion();
-    }
-    return;
-  }
-
   quizCard.classList.add('hidden');
   resultCard.classList.remove('hidden');
 
@@ -3275,7 +3249,8 @@ function showResult() {
   });
 
   const total = filteredIndices.length;
-  const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+  const answeredCount = c + w;
+  const pct = answeredCount > 0 ? Math.round((c / answeredCount) * 100) : 0;
 
   if (currentUser) {
     document.getElementById('resUserName').textContent = currentUser.name;
@@ -3283,16 +3258,25 @@ function showResult() {
     document.getElementById('resUserName').textContent = "Foydalanuvchi";
   }
 
-  document.getElementById('resultEmoji').textContent = pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '📚';
-  document.getElementById('resultScore').textContent = pct + '%';
-  document.getElementById('resultLabel').textContent =
+  document.getElementById('resultEmoji').textContent = answeredCount === 0 ? '📝' : (pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '📚');
+  document.getElementById('resultScore').textContent = answeredCount > 0 ? `${pct}%` : `0%`;
+  const baseLabel =
     pct >= 90 ? "A'lo natija! Zo'r bilim!" :
     pct >= 75 ? "Yaxshi natija! Mashqni davom eting." :
     pct >= 60 ? "Qoniqarli. Xatolar ustida ishlang." : "Ko'proq takrorlash kerak. Qayta urinib ko'ring!";
+  document.getElementById('resultLabel').textContent =
+    answeredCount === 0
+      ? "Hali birorta savolga javob berilmadi."
+      : (answeredCount < total ? `${baseLabel} (Ishlandi: ${answeredCount} / ${total})` : baseLabel);
 
   document.getElementById('resCorrect').textContent = c;
   document.getElementById('resWrong').textContent = w;
   document.getElementById('resTotal').textContent = total;
+
+  const restartQuizBtn = document.getElementById('restartQuizBtn');
+  if (restartQuizBtn) {
+    restartQuizBtn.classList.remove('hidden');
+  }
 
   const practiceMistakesBtn = document.getElementById('practiceMistakesBtn');
   if (practiceMistakesBtn) {
@@ -3317,7 +3301,9 @@ function showResult() {
   document.getElementById('mistakesCount').textContent = `(${mistakes.length} ta)`;
 
   if (mistakes.length === 0) {
-    mistakeList.innerHTML = '<div style="color:var(--correct-text); font-weight:500;">Barcha ishlangan savollarga to\'g\'ri javob berdingiz! 🌟</div>';
+    mistakeList.innerHTML = answeredCount === 0
+      ? '<div style="color:var(--muted); font-weight:500;">Hali xato javoblar yo\'q.</div>'
+      : '<div style="color:var(--correct-text); font-weight:500;">Barcha ishlangan savollarga to\'g\'ri javob berdingiz! 🌟</div>';
   } else {
     mistakes.forEach((m, idx) => {
       const isUzbekOnly = isUzbekOnlySubject(currentSubject);
@@ -3376,15 +3362,13 @@ function restartQuiz() {
     startPracticeMistakesMode();
     return;
   }
-  if (confirm("Testni qaytadan boshlamoqchimisiz? Tanlangan bo'lim natijalari tozalanadi.")) {
-    filteredIndices.forEach(idx => delete userAnswers[idx]);
-    saveState();
-    currentFilteredPos = 0;
-    quizCard.classList.remove('hidden');
-    resultCard.classList.add('hidden');
-    document.getElementById('mistakesSection').classList.add('hidden');
-    loadQuestion();
-  }
+  filteredIndices.forEach(idx => delete userAnswers[idx]);
+  saveState();
+  currentFilteredPos = 0;
+  quizCard.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  document.getElementById('mistakesSection').classList.add('hidden');
+  loadQuestion();
 }
 
 function confirmReset() {
