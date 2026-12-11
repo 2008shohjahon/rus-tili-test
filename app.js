@@ -1479,7 +1479,7 @@ function updateNavTabsForSubject(subj) {
       </button>
       <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
         <span class="tab-text">⏱ Imtihon</span>
-        <span class="tab-badge">30 ta</span>
+        <span class="tab-badge">50 ta</span>
       </button>
       <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
         <span class="tab-text">🎯 Imtihon Xatolari</span>
@@ -1500,7 +1500,7 @@ function updateNavTabsForSubject(subj) {
       </button>
       <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
         <span class="tab-text">⏱ Imtihon</span>
-        <span class="tab-badge">30 ta</span>
+        <span class="tab-badge">50 ta</span>
       </button>
       <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
         <span class="tab-text">🎯 Imtihon Xatolari</span>
@@ -1521,7 +1521,7 @@ function updateNavTabsForSubject(subj) {
       </button>
       <button type="button" class="mode-tab" id="tabExam" onclick="switchMainMode('exam')">
         <span class="tab-text">⏱ Imtihon</span>
-        <span class="tab-badge">30 ta</span>
+        <span class="tab-badge">50 ta</span>
       </button>
       <button type="button" class="mode-tab" id="tabDtmMistakes" onclick="switchMainMode('dtm_mistakes')">
         <span class="tab-text">🎯 Imtihon Xatolari</span>
@@ -3480,29 +3480,9 @@ function switchMainMode(mode) {
     const isPsych = (currentSubject === 'psychology');
     const isWorldHist = (currentSubject === 'world_history');
     const examTitle = document.querySelector('#examStartCard h2');
-    const examSub = document.querySelector('#examStartCard p');
     const examRule1 = document.querySelector('#examStartCard .exam-rule-item:first-child .rule-sub');
     if (examTitle) {
-      if (isAstro) {
-        examTitle.textContent = "Koinot & Astronomiya — Imtihon Simulyatori";
-      } else if (isPsych) {
-        examTitle.textContent = "Umumiy psixologiya — Imtihon Simulyatori";
-      } else if (isWorldHist) {
-        examTitle.textContent = "Jahon tarixi — Imtihon Simulyatori";
-      } else {
-        examTitle.textContent = "DTM Rus tili — Imtihon Simulyatori";
-      }
-    }
-    if (examSub) {
-      if (isAstro) {
-        examSub.textContent = "NASA va IAU ilmiy standartidagi savollar bo'yicha bilimingizni sinang.";
-      } else if (isPsych) {
-        examSub.textContent = "Umumiy psixologiya bo'yicha saralangan 338 ta rasmiy test bazasi asosida bilimingizni sinang.";
-      } else if (isWorldHist) {
-        examSub.textContent = "Jahon tarixi bo'yicha testlar hamda yopiq yozma savollar asosida bilimingizni sinang.";
-      } else {
-        examSub.textContent = "Haqiqiy davlat test sinovlari (DTM) standarti asosida bilimingizni tekshiring.";
-      }
+      examTitle.textContent = "Imtihon Simulyatori";
     }
     if (examRule1) {
       if (isAstro) {
@@ -3552,19 +3532,19 @@ function beginExamSession() {
   startNewExam();
 }
 
-// ===== DTM IMTIHON LOGIKASI =====
+// ===== IMTIHON LOGIKASI =====
 function startNewExam() {
   clearInstantTimer();
   examAnswers = {};
   
-  // Tasodifiy 30 ta savol tanlash (Fisher-Yates)
+  // Tasodifiy 50 ta savol tanlash (Fisher-Yates)
   const data = getActiveQuizData();
   const allIndices = data.map((_, i) => i);
   for (let i = allIndices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
   }
-  examIndices = allIndices.slice(0, Math.min(30, allIndices.length));
+  examIndices = allIndices.slice(0, Math.min(50, allIndices.length));
   filteredIndices = examIndices;
   currentFilteredPos = 0;
   startExamTimer();
@@ -3727,7 +3707,7 @@ function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
   document.getElementById('mistakesCount').textContent = `(${mistakes.length} ta)`;
 
   if (mistakes.length === 0) {
-    mistakeList.innerHTML = '<div style="color:var(--correct-text); font-weight:500;">Barcha 30 ta savolga a\'lo darajada to\'g\'ri javob berdingiz! 🌟</div>';
+    mistakeList.innerHTML = `<div style="color:var(--correct-text); font-weight:500;">Barcha ${total} ta savolga a'lo darajada to'g'ri javob berdingiz! 🌟</div>`;
   } else {
     mistakes.forEach((m, idx) => {
       const cleanQ = (m.q.uz || m.q.ru || '').replace(/^\d+[\.\)]\s*/, '');
