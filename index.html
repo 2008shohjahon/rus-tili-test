@@ -568,7 +568,10 @@
 
   <div class="card" id="quizCard">
     <div class="quiz-card-top-row">
-      <span class="cat-tag" id="catTag"></span>
+      <div class="cat-tag-picker" id="catTagPicker">
+        <button type="button" class="cat-tag" id="catTag" onclick="toggleMobileCategoryPicker(event)"></button>
+        <div class="mobile-cat-dropdown hidden" id="mobileCatDropdown" role="listbox" aria-label="Mavzular ro'yxati"></div>
+      </div>
       <span class="mobile-q-counter" id="mobileQCounter">Savol 1/1</span>
       <div class="quiz-format-switch hidden" id="quizFormatSwitch">
         <button type="button" class="q-format-btn active" id="qFormatMixedBtn" onclick="setWorldHistoryInputFormat('mixed')">📋 Test + ✍️ Yozma</button>

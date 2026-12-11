@@ -4938,6 +4938,20 @@ html, body {
   }
 }
 
+.cat-tag-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+button.cat-tag {
+  font-family: inherit;
+  cursor: default;
+}
+.mobile-cat-dropdown {
+  display: none;
+}
+
 .mobile-q-counter {
   display: none;
 }
@@ -4947,9 +4961,107 @@ html, body {
   #tabDtmMistakes,
   #appWrapper .header-controls-right,
   .test-sidebar .progress-wrap,
+  .sidebar-controls-panel,
   .portal-nav-right,
   .ny-ornament-mount.ny-pos-tr-wide {
     display: none !important;
+  }
+
+  .cat-tag-picker {
+    max-width: calc(100% - 92px);
+  }
+  button.cat-tag.is-picker-enabled {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button.cat-tag.is-picker-enabled::after {
+    content: "▾";
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.75;
+    flex-shrink: 0;
+    transition: transform 0.16s ease;
+  }
+  button.cat-tag.is-picker-enabled.is-open::after {
+    transform: rotate(180deg);
+  }
+
+  .mobile-cat-dropdown:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 235px;
+    max-width: calc(100vw - 44px);
+    max-height: 52vh;
+    overflow-y: auto;
+    padding: 6px;
+    gap: 2px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.18);
+    z-index: 40;
+  }
+  body.dark .mobile-cat-dropdown:not(.hidden) {
+    background: #1b140e;
+    border-color: rgba(251, 191, 36, 0.22);
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65);
+  }
+
+  .mobile-cat-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+  }
+  .mobile-cat-option:hover,
+  .mobile-cat-option:active {
+    background: #f1f5f9;
+  }
+  .mobile-cat-option.active {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .mobile-cat-check {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    flex-shrink: 0;
+  }
+  body.dark .mobile-cat-option {
+    color: #f1f5f9;
+  }
+  body.dark .mobile-cat-option:hover,
+  body.dark .mobile-cat-option:active {
+    background: rgba(251, 191, 36, 0.12);
+  }
+  body.dark .mobile-cat-option.active {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+  }
+  body.dark .mobile-cat-check {
+    color: #fbbf24;
   }
 
   /* Mobilda tepa barda faqat KOINOT MEDIA qolsin */

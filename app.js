@@ -2466,7 +2466,59 @@ function populateCategories() {
     opt.textContent = `${cat} (${cats[cat]})`;
     catFilter.appendChild(opt);
   });
+  renderMobileCatDropdown();
 }
+
+function renderMobileCatDropdown() {
+  const dd = document.getElementById('mobileCatDropdown');
+  if (!dd || !catFilter) return;
+  dd.innerHTML = '';
+  Array.from(catFilter.options).forEach(opt => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    const isActive = (opt.value === activeFilter);
+    item.className = 'mobile-cat-option' + (isActive ? ' active' : '');
+    item.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isActive ? '✓' : ''}</span>`;
+    item.querySelector('.mobile-cat-name').textContent = opt.textContent;
+    item.onclick = (e) => {
+      e.stopPropagation();
+      closeMobileCategoryPicker();
+      if (catFilter) catFilter.value = opt.value;
+      changeCategory(opt.value);
+    };
+    dd.appendChild(item);
+  });
+}
+
+function toggleMobileCategoryPicker(e) {
+  if (e) e.stopPropagation();
+  if (window.innerWidth > 767 || appMode !== 'practice') return;
+  const dd = document.getElementById('mobileCatDropdown');
+  const tag = document.getElementById('catTag');
+  if (!dd) return;
+  const willOpen = dd.classList.contains('hidden');
+  if (willOpen) {
+    renderMobileCatDropdown();
+    dd.classList.remove('hidden');
+    if (tag) tag.classList.add('is-open');
+  } else {
+    closeMobileCategoryPicker();
+  }
+}
+
+function closeMobileCategoryPicker() {
+  const dd = document.getElementById('mobileCatDropdown');
+  const tag = document.getElementById('catTag');
+  if (dd) dd.classList.add('hidden');
+  if (tag) tag.classList.remove('is-open');
+}
+
+document.addEventListener('click', (e) => {
+  const picker = document.getElementById('catTagPicker');
+  if (picker && !picker.contains(e.target)) {
+    closeMobileCategoryPicker();
+  }
+});
 
 function applyFilter(cat, shouldShuffle = false) {
   const data = getActiveQuizData();
@@ -2487,6 +2539,8 @@ function applyFilter(cat, shouldShuffle = false) {
 
 function changeCategory(cat) {
   applyFilter(cat);
+  if (catFilter) catFilter.value = cat;
+  renderMobileCatDropdown();
   loadQuestion();
 }
 
@@ -2619,6 +2673,10 @@ function loadQuestion() {
   const cleanRu = (q.ru || '').replace(/^\d+[\.\)]\s*/, '');
   const cleanUz = (q.uz || '').replace(/^\d+[\.\)]\s*/, '');
 
+  closeMobileCategoryPicker();
+  if (catTag) {
+    catTag.classList.toggle('is-picker-enabled', appMode === 'practice');
+  }
   if (appMode === 'exam') {
     catTag.textContent = isAstro ? `Koinot Imtihon #${currentFilteredPos + 1}` :
                          (isPsych ? `Psixologiya Imtihon #${currentFilteredPos + 1}` :
