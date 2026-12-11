@@ -3047,54 +3047,9 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
 }
 
 function showBanner(isOk, correctOpt, q) {
-  feedbackBanner.className = 'feedback-banner show ' + (isOk ? 'ok' : 'err');
-
-  const explanationHtml = (q && q.explanation) ? `
-    <div class="fb-explanation">
-      <span class="fb-exp-title">💡 Ilmiy isboti:</span>
-      <span class="fb-exp-text">${q.explanation}</span>
-    </div>
-  ` : '';
-
-  if (isOk) {
-    feedbackBanner.innerHTML = `
-      <div class="fb-icon">✅</div>
-      <div class="fb-body">
-        <div class="fb-title">To'g'ri javob!</div>
-        <div class="fb-detail">Barakalla, to'g'ri topdingiz!</div>
-        ${explanationHtml}
-      </div>
-    `;
-  } else {
-    if (isUzbekOnlySubject(currentSubject)) {
-      const correctAns = (correctOpt && (correctOpt.uz || correctOpt.ru)) || '';
-      feedbackBanner.innerHTML = `
-        <div class="fb-icon">❌</div>
-        <div class="fb-body">
-          <div class="fb-title">Noto'g'ri javob</div>
-          <div class="fb-detail">
-            <span class="fb-label">To'g'ri javob:</span>
-            <span class="fb-ans-ru" style="font-weight:600;">${correctAns}</span>
-          </div>
-          ${explanationHtml}
-        </div>
-      `;
-    } else {
-      const uzPart = (correctOpt && correctOpt.uz) ? `<span class="fb-ans-uz">(${correctOpt.uz})</span>` : '';
-      const ruPart = (correctOpt && correctOpt.ru) ? `<span class="fb-ans-ru">${correctOpt.ru}</span>` : '';
-      feedbackBanner.innerHTML = `
-        <div class="fb-icon">❌</div>
-        <div class="fb-body">
-          <div class="fb-title">Noto'g'ri javob</div>
-          <div class="fb-detail">
-            <span class="fb-label">To'g'ri javob:</span>
-            ${ruPart} ${uzPart}
-          </div>
-          ${explanationHtml}
-        </div>
-      `;
-    }
-  }
+  if (!feedbackBanner) return;
+  feedbackBanner.className = 'feedback-banner';
+  feedbackBanner.innerHTML = '';
 }
 
 function updateStatsHeader() {
