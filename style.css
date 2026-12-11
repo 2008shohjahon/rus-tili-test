@@ -535,11 +535,11 @@
     .form-input:focus { border-color: #2563eb; }
 
     .btn-submit {
-      width: 100%; background: #0f172a; color: #fff; border: none; padding: 12px 18px;
-      font-size: 14.5px; font-weight: 600; border-radius: 11px; cursor: pointer; transition: all 0.2s;
-      margin-top: 6px;
+      width: 100%; background: #161618; color: #fff; border: none; padding: 12px 18px;
+      font-size: 14.5px; font-weight: 600; border-radius: 11px; cursor: pointer; transition: background-color 0.2s, transform 0.2s;
+      margin-top: 6px; box-shadow: none;
     }
-    .btn-submit:hover { background: #1e293b; transform: translateY(-1px); }
+    .btn-submit:hover { background: #232327; transform: translateY(-1px); box-shadow: none; }
 
     /* ===== MAIN APP INTERFACE & STICKY FULL-WIDTH HEADER ===== */
     body.in-test-view,
@@ -1036,14 +1036,14 @@
     .rule-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
     .rule-sub { font-size: 12.5px; color: var(--muted); }
     .btn-exam-start {
-      width: 100%; max-width: 320px; background: #2563eb; color: #ffffff;
+      width: 100%; max-width: 320px; background: #161618; color: #ffffff;
       padding: 14px 28px; font-size: 16px; font-weight: 700; border-radius: 14px;
-      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35); transition: all 0.2s;
-      cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: none; transition: background-color 0.2s, transform 0.2s;
+      cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.12); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-exam-start:hover {
-      background: #1d4ed8; transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      background: #232327; transform: translateY(-1px);
+      box-shadow: none;
     }
 
     /* ===== FAQAT TEST ISHLASH KARTASI (Pastga va Yonga Kengaytirilgan, Markazda saqlanadi) ===== */
@@ -1762,21 +1762,22 @@
 
     .subj-btn {
       width: 100%; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
-      border: none; background: #0f172a; color: #ffffff; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;
+      border: none; background: #161618; color: #ffffff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.2s;
+      box-shadow: none !important;
     }
-    .subject-card:hover .subj-btn { background: #2563eb; }
+    .subject-card:hover .subj-btn { background: #232327; box-shadow: none !important; }
     body.dark .subj-btn {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(124, 58, 237, 0.85));
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
+      background: #161618;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: none !important;
     }
     body.dark .subject-card:hover .subj-btn {
-      background: linear-gradient(135deg, #2563eb, #8b5cf6);
-      box-shadow: 0 6px 24px rgba(124, 58, 237, 0.50);
-      transform: translateY(-1px);
+      background: #232327;
+      box-shadow: none !important;
+      transform: none;
     }
 
     /* Button inside app header to return to Hub */
@@ -3744,7 +3745,6 @@
    MOBIL: bo'sh menyular yashiriladi, oq oynada faqat testlar ustun tarzda
    ============================================================ */
 @media (max-width: 768px) {
-  .portal-nav-item.nav-empty,
   .portal-search-box,
   #subjectHub .welcome-banner,
   #subjectHub .subject-card.card-ai {
