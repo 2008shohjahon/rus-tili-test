@@ -1527,6 +1527,8 @@ function continueLastTest() {
 function returnToHub() {
   if (appMode === 'exam' && !isExamReviewMode) {
     saveExamSession();
+  } else if (appMode === 'practice') {
+    saveState();
   }
   clearInterval(examTimer);
   clearInterval(examCooldownTimer);
@@ -1710,15 +1712,13 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
       app.classList.remove('hidden');
       app.classList.add(animClass);
 
-      switchMainMode('practice');
       populateCategories();
-      applyFilter('all');
-      loadUserState(currentUser);
+      switchMainMode('practice');
 
       if (targetPos !== null && targetPos !== undefined && filteredIndices && filteredIndices.length > 0) {
         currentFilteredPos = Math.min(Math.max(targetPos, 0), filteredIndices.length - 1);
+        loadQuestion();
       }
-      loadQuestion();
 
       // Fluid pill boshlang'ich joylashuvi
       setTimeout(() => {
@@ -1741,15 +1741,13 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   if (hub) hub.classList.add('hidden');
   if (app) app.classList.remove('hidden');
 
-  switchMainMode('practice');
   populateCategories();
-  applyFilter('all');
-  loadUserState(currentUser);
+  switchMainMode('practice');
 
   if (targetPos !== null && targetPos !== undefined && filteredIndices && filteredIndices.length > 0) {
     currentFilteredPos = Math.min(Math.max(targetPos, 0), filteredIndices.length - 1);
+    loadQuestion();
   }
-  loadQuestion();
 
   setTimeout(() => {
     if (typeof initFluidNavPosition === 'function') initFluidNavPosition();
@@ -2631,6 +2629,7 @@ function applyFilter(cat, shouldShuffle = false) {
 
 function changeCategory(cat) {
   applyFilter(cat);
+  currentFilteredPos = 0;
   if (catFilter) catFilter.value = cat;
   renderMobileCatDropdown();
   loadQuestion();
@@ -3739,8 +3738,10 @@ function switchMainMode(mode) {
     quizCard.classList.remove('hidden');
     if (catFilter) catFilter.style.display = '';
     if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
-    applyFilter(activeFilter);
     loadUserState(currentUser);
+    applyFilter(activeFilter);
+    if (catFilter) catFilter.value = activeFilter;
+    if (typeof renderMobileCatDropdown === 'function') renderMobileCatDropdown();
     loadQuestion();
   } else if (mode === 'exam') {
     isExamReviewMode = false;
@@ -4198,6 +4199,8 @@ function showExamResults(c, w, total, timeSpentText, mistakes, unanswered) {
 window.addEventListener('beforeunload', () => {
   if (appMode === 'exam' && !isExamReviewMode && examEndTimeMs > Date.now()) {
     saveExamSession();
+  } else if (appMode === 'practice') {
+    saveState();
   }
 });
 
@@ -4427,8 +4430,9 @@ document.addEventListener('keydown', e => {
 
 // Storage
 function getUserAnswersKey(user) {
-  if (!user || !user.name) return null;
-  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  const safeId = (user && user.name)
+    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
+    : 'guest';
   if (currentSubject === 'russian' || !currentSubject) {
     return 'quiz_answers_' + safeId;
   }
@@ -4436,23 +4440,38 @@ function getUserAnswersKey(user) {
 }
 
 function getUserPosKey(user) {
-  if (!user || !user.name) return null;
-  const safeId = encodeURIComponent((user.email || user.name).trim().toLowerCase());
+  const safeId = (user && user.name)
+    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
+    : 'guest';
   if (currentSubject === 'russian' || !currentSubject) {
     return 'quiz_pos_' + safeId;
   }
   return 'quiz_pos_' + currentSubject + '_' + safeId;
 }
 
+function getUserCatKey(user) {
+  const safeId = (user && user.name)
+    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
+    : 'guest';
+  if (currentSubject === 'russian' || !currentSubject) {
+    return 'quiz_cat_' + safeId;
+  }
+  return 'quiz_cat_' + currentSubject + '_' + safeId;
+}
+
 function saveState() {
   try {
     const ansKey = getUserAnswersKey(currentUser);
     const posKey = getUserPosKey(currentUser);
+    const catKey = getUserCatKey(currentUser);
     if (ansKey) {
       localStorage.setItem(ansKey, JSON.stringify(userAnswers));
     }
     if (posKey) {
       localStorage.setItem(posKey, currentFilteredPos.toString());
+    }
+    if (catKey) {
+      localStorage.setItem(catKey, activeFilter || 'all');
     }
     localStorage.setItem('quiz_last_pos_v2', currentFilteredPos.toString());
     if (currentSubject) {
@@ -4464,14 +4483,25 @@ function saveState() {
 function loadUserState(user) {
   userAnswers = {};
   currentFilteredPos = 0;
-  if (!user) return;
+  activeFilter = 'all';
   try {
     const ansKey = getUserAnswersKey(user);
     const posKey = getUserPosKey(user);
+    const catKey = getUserCatKey(user);
     if (ansKey) {
       const savedAns = localStorage.getItem(ansKey);
       if (savedAns) {
         userAnswers = JSON.parse(savedAns) || {};
+      }
+    }
+    if (catKey) {
+      const savedCat = localStorage.getItem(catKey);
+      if (savedCat && savedCat !== 'all') {
+        const data = getActiveQuizData();
+        const exists = data.some(q => (q.cat || 'Boshqa') === savedCat);
+        activeFilter = exists ? savedCat : 'all';
+      } else {
+        activeFilter = 'all';
       }
     }
     if (posKey) {
@@ -4486,6 +4516,7 @@ function loadUserState(user) {
   } catch (err) {
     userAnswers = {};
     currentFilteredPos = 0;
+    activeFilter = 'all';
   }
   loadAllMistakes();
 }
