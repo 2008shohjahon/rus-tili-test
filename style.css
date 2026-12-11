@@ -2328,8 +2328,8 @@
       body { padding: 8px 8px 16px; -webkit-tap-highlight-color: transparent; }
       .wrapper { width: 100%; }
       .card { padding: 18px 14px; border-radius: 16px; min-height: auto; }
-      .question-ru { font-size: 16px; line-height: 1.45; }
-      .question-uz { font-size: 13px; }
+      .question-ru { font-size: 14.5px; line-height: 1.42; }
+      .question-uz { font-size: 12px; }
       .opt-ru { font-size: 14px; }
       .opt-uz { font-size: 12px; }
       .option { padding: 12px 13px; min-height: 50px; border-radius: 13px; }
