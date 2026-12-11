@@ -2872,7 +2872,9 @@ function loadQuestion() {
           <div class="option-inner">
             <span class="option-letter">${letters[optIdx]}</span>
             <div class="option-texts">
-              <span class="opt-ru" style="font-size:14.5px; font-weight:500;">${optText}</span>
+              <span class="ko-text-body">
+                <span class="opt-ru" style="font-size:14.5px; font-weight:500;">${optText}</span>
+              </span>
             </div>
           </div>
           <span class="status-icon"></span>
@@ -2882,14 +2884,17 @@ function loadQuestion() {
           <div class="option-inner">
             <span class="option-letter">${letters[optIdx]}</span>
             <div class="option-texts">
-              <span class="opt-ru">${opt.ru}</span>
-              <span class="opt-uz">${opt.uz || ''}</span>
+              <span class="ko-text-body">
+                <span class="opt-ru">${opt.ru}</span>
+                <span class="opt-uz">${opt.uz || ''}</span>
+              </span>
             </div>
           </div>
           <span class="status-icon"></span>
         `;
       }
 
+      let isWrongSettled = false;
       if (appMode === 'exam') {
         if (isExamReviewMode) {
           btn.disabled = true;
@@ -2900,6 +2905,7 @@ function loadQuestion() {
           if (examSelectedOpt === optIdx && !opt.isCorrect) {
             btn.classList.add('wrong');
             btn.querySelector('.status-icon').textContent = '✕';
+            isWrongSettled = true;
           }
         } else {
           if (examSelectedOpt === optIdx) {
@@ -2918,6 +2924,7 @@ function loadQuestion() {
           if (prevAnswer.selectedIdx === optIdx && !opt.isCorrect) {
             btn.classList.add('wrong');
             btn.querySelector('.status-icon').textContent = '✕';
+            isWrongSettled = true;
           }
         } else {
           btn.onclick = () => handleSelectOption(btn, optIdx, q, origIdx);
@@ -2925,6 +2932,9 @@ function loadQuestion() {
       }
 
       optCont.appendChild(btn);
+      if (isWrongSettled) {
+        requestAnimationFrame(() => triggerWrongKnockout(btn, false));
+      }
     });
   }
 
@@ -3088,6 +3098,7 @@ function handleWrittenAnswerSubmit() {
     if (matchedOptIdx !== -1 && allBtns[matchedOptIdx]) {
       allBtns[matchedOptIdx].classList.add('wrong');
       allBtns[matchedOptIdx].querySelector('.status-icon').textContent = '✕';
+      triggerWrongKnockout(allBtns[matchedOptIdx], true);
     }
     if (correctIdx !== -1 && allBtns[correctIdx]) {
       allBtns[correctIdx].classList.add('correct');
@@ -3103,7 +3114,7 @@ function handleWrittenAnswerSubmit() {
     isCatchingUpUnanswered = false;
     instantTimer = setTimeout(() => {
       showResult();
-    }, 900);
+    }, isCorrect ? 900 : 1350);
     return;
   }
 
@@ -3113,7 +3124,7 @@ function handleWrittenAnswerSubmit() {
       instantTimer = setTimeout(() => {
         currentFilteredPos = nextUnansPos;
         loadQuestion();
-      }, 1000);
+      }, isCorrect ? 1000 : 1450);
       return;
     }
   }
@@ -3126,8 +3137,85 @@ function handleWrittenAnswerSubmit() {
       } else {
         showResult();
       }
-    }, 1300);
+    }, isCorrect ? 1300 : 1650);
   }
+}
+
+function triggerWrongKnockout(btn, animate = true) {
+  if (!btn) return;
+  const cardEl = btn.closest('.card') || document.getElementById('quizCard');
+  const textBody = btn.querySelector('.ko-text-body');
+  if (!cardEl || !textBody) return;
+
+  btn.querySelectorAll('.ko-slash-side').forEach(el => el.remove());
+  textBody.querySelectorAll('.ko-slash-mid').forEach(el => el.remove());
+  textBody.classList.remove('ko-knockout', 'ko-settled');
+
+  const cardRect = cardEl.getBoundingClientRect();
+  const optRect = btn.getBoundingClientRect();
+  const textRect = textBody.getBoundingClientRect();
+  if (cardRect.width <= 0 || textRect.width <= 0) return;
+
+  const primaryText = textBody.querySelector('.opt-ru') || textBody;
+  const primaryRect = primaryText.getBoundingClientRect();
+  const lineY = primaryRect.top + primaryRect.height / 2;
+
+  const leftStart = cardRect.left - optRect.left;
+  const leftW = Math.max(0, textRect.left - cardRect.left);
+  const midW = Math.max(1, textRect.width);
+  const rightStart = textRect.right - optRect.left;
+  const rightW = Math.max(0, cardRect.right - textRect.right);
+  const totalW = Math.max(1, leftW + midW + rightW);
+
+  const totalSlashMs = 260;
+  const d1 = Math.max(12, Math.round(totalSlashMs * (leftW / totalW)));
+  const d2 = Math.max(20, Math.round(totalSlashMs * (midW / totalW)));
+  const d3 = Math.max(12, Math.round(totalSlashMs * (rightW / totalW)));
+  const koDelay = d1 + d2 + d3;
+
+  const leftLine = document.createElement('span');
+  leftLine.className = 'ko-slash-side ko-left';
+  leftLine.style.top = (lineY - optRect.top - 1.25) + 'px';
+  leftLine.style.left = leftStart + 'px';
+  leftLine.style.width = leftW + 'px';
+
+  const midLine = document.createElement('span');
+  midLine.className = 'ko-slash-mid';
+  midLine.style.top = (lineY - textRect.top - 1.25) + 'px';
+
+  const rightLine = document.createElement('span');
+  rightLine.className = 'ko-slash-side ko-right';
+  rightLine.style.top = (lineY - optRect.top - 1.25) + 'px';
+  rightLine.style.left = rightStart + 'px';
+  rightLine.style.width = rightW + 'px';
+
+  if (animate) {
+    leftLine.style.setProperty('--ko-dur', d1 + 'ms');
+    leftLine.style.setProperty('--ko-delay', '0ms');
+    leftLine.style.setProperty('--ko-ko-delay', koDelay + 'ms');
+    leftLine.classList.add('ko-severed');
+
+    midLine.style.setProperty('--ko-dur', d2 + 'ms');
+    midLine.style.setProperty('--ko-delay', d1 + 'ms');
+    midLine.classList.add('ko-draw');
+
+    rightLine.style.setProperty('--ko-dur', d3 + 'ms');
+    rightLine.style.setProperty('--ko-delay', (d1 + d2) + 'ms');
+    rightLine.style.setProperty('--ko-ko-delay', koDelay + 'ms');
+    rightLine.classList.add('ko-severed');
+
+    textBody.style.setProperty('--ko-ko-delay', koDelay + 'ms');
+    textBody.classList.add('ko-knockout');
+  } else {
+    leftLine.classList.add('ko-settled');
+    midLine.classList.add('ko-settled');
+    rightLine.classList.add('ko-settled');
+    textBody.classList.add('ko-settled');
+  }
+
+  btn.appendChild(leftLine);
+  textBody.appendChild(midLine);
+  btn.appendChild(rightLine);
 }
 
 function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
@@ -3202,6 +3290,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
   } else {
     selectedBtn.classList.add('wrong');
     selectedBtn.querySelector('.status-icon').textContent = '✕';
+    triggerWrongKnockout(selectedBtn, true);
     const correctIdx = q.options.findIndex(o => o.isCorrect);
     if (correctIdx !== -1 && allBtns[correctIdx]) {
       allBtns[correctIdx].classList.add('correct');
@@ -3219,7 +3308,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
     isCatchingUpUnanswered = false;
     instantTimer = setTimeout(() => {
       showResult();
-    }, 900);
+    }, isCorrect ? 900 : 1350);
     return;
   }
 
@@ -3230,7 +3319,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
       instantTimer = setTimeout(() => {
         currentFilteredPos = nextUnansPos;
         loadQuestion();
-      }, 1000);
+      }, isCorrect ? 1000 : 1450);
       return;
     }
   }
@@ -3250,7 +3339,7 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
       } else {
         showResult();
       }
-    }, 1300);
+    }, isCorrect ? 1300 : 1650);
   }
 }
 
@@ -3868,14 +3957,22 @@ function updateExamTimerDisplay() {
 }
 
 function finishExamPrompt() {
-  const answeredCount = Object.keys(examAnswers).length;
   const total = examIndices.length;
+  const firstUnansPos = examIndices.findIndex(idx => examAnswers[idx] === undefined || examAnswers[idx] === null);
+  let answeredCount = 0;
+  examIndices.forEach(idx => {
+    if (examAnswers[idx] !== undefined && examAnswers[idx] !== null) answeredCount++;
+  });
   const unanswered = total - answeredCount;
-  let msg = "Imtihonni yakunlab, natijalarni ko'rmoqchimisiz?";
   if (unanswered > 0) {
-    msg = `Diqqat: Siz ${unanswered} ta savolga hali javob bermadingiz!\nImtihonni baribir yakunlaysizmi?`;
+    alert(`Imtihonni yakunlash uchun barcha ${total} ta savolga javob berishingiz shart!\nHali ${unanswered} ta savolga javob berilmadi.`);
+    if (firstUnansPos !== -1) {
+      currentFilteredPos = firstUnansPos;
+      loadQuestion();
+    }
+    return;
   }
-  if (confirm(msg)) {
+  if (confirm(`Barcha ${total} ta savolga javob berdingiz. Imtihonni yakunlab, natijalarni ko'rmoqchimisiz?`)) {
     finishExam(false);
   }
 }
