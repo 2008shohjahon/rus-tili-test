@@ -4873,11 +4873,77 @@ html, body {
   }
 }
 
+.mobile-q-counter {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .jump-box,
-  #tabDtmMistakes {
+  #tabDtmMistakes,
+  #appWrapper .header-controls-right,
+  .test-sidebar .progress-wrap,
+  .portal-nav-psych-item {
     display: none !important;
   }
+
+  /* Bosh sahifa tepa barida barcha bo'limlar kichik shriftda to'liq ko'rinib tursin */
+  .portal-nav-inner {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    padding: 8px 10px 7px !important;
+    gap: 5px !important;
+  }
+  .portal-nav-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .portal-nav-right {
+    width: 100%;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    justify-content: flex-start;
+    gap: 4px 10px !important;
+    padding-top: 2px;
+  }
+  .portal-nav-btn {
+    font-size: 11px !important;
+    padding: 3px 1px !important;
+    white-space: nowrap;
+  }
+  .portal-nav-item {
+    position: static;
+  }
+  .nasa-dropdown-menu,
+  .nasa-dropdown-menu.dropdown-align-right {
+    left: 10px;
+    right: 10px;
+    top: calc(100% + 4px);
+    min-width: 0;
+    width: auto;
+  }
+
+  /* Test kartasi ichidagi ixcham Savol 10/629 ko'rsatkichi */
+  .mobile-q-counter {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+  body.dark .mobile-q-counter {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+  }
+
   .actions .nav-btns {
     width: 100%;
     justify-content: space-between;

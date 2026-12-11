@@ -2568,6 +2568,8 @@ function loadQuestion() {
   feedbackBanner.innerHTML = '';
   
   if (filteredIndices.length === 0) {
+    const mobileQCounter = document.getElementById('mobileQCounter');
+    if (mobileQCounter) mobileQCounter.textContent = 'Savol 0/0';
     qRu.textContent = 'Tanlangan bo\'limda savollar yo\'q.';
     qUz.textContent = '';
     optCont.innerHTML = '';
@@ -2595,6 +2597,10 @@ function loadQuestion() {
 
   // Header & Meta
   counterText.textContent = `Savol: ${currentFilteredPos + 1} / ${filteredIndices.length}`;
+  const mobileQCounter = document.getElementById('mobileQCounter');
+  if (mobileQCounter) {
+    mobileQCounter.textContent = `Savol ${currentFilteredPos + 1}/${filteredIndices.length}`;
+  }
   totalCount.textContent = `/ ${filteredIndices.length}`;
   jumpInput.value = currentFilteredPos + 1;
   jumpInput.max = filteredIndices.length;
