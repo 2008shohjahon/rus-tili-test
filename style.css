@@ -547,6 +547,70 @@
       padding-top: 0 !important;
       padding-left: 0 !important;
       padding-right: 0 !important;
+      background-color: #fbf3e4 !important;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 88% 24%, rgba(249, 115, 22, 0.18) 0%, transparent 50%),
+        radial-gradient(circle at 52% 90%, rgba(245, 158, 11, 0.16) 0%, transparent 55%),
+        linear-gradient(155deg, #fdf6e7 0%, #faebd0 52%, #f6dec1 100%) !important;
+      background-attachment: fixed !important;
+      background-repeat: no-repeat !important;
+      background-size: cover !important;
+    }
+    html:has(body.in-test-view),
+    html:has(#appWrapper:not(.hidden)) {
+      background: #fbf3e4 !important;
+      background-color: #fbf3e4 !important;
+    }
+    body.in-test-view #appWrapper .header-box,
+    body:has(#appWrapper:not(.hidden)) #appWrapper .header-box {
+      background: rgba(255, 250, 240, 0.90);
+      border-bottom-color: #eadbc4;
+    }
+    body.in-test-view #appWrapper .card,
+    body.in-test-view #appWrapper .sidebar-panel,
+    body.in-test-view #appWrapper .test-sidebar .progress-wrap,
+    body.in-test-view #appWrapper .result-card,
+    body:has(#appWrapper:not(.hidden)) #appWrapper .card,
+    body:has(#appWrapper:not(.hidden)) #appWrapper .sidebar-panel,
+    body:has(#appWrapper:not(.hidden)) #appWrapper .test-sidebar .progress-wrap,
+    body:has(#appWrapper:not(.hidden)) #appWrapper .result-card {
+      background: #fffdf8;
+      border-color: #eadbc4;
+    }
+
+    /* Tungi rejimda test ishlash: ko'zni charchatmaydigan iliq kuz oqshomi (kehribar/kashtan) */
+    html.dark:has(body.in-test-view),
+    html.dark:has(#appWrapper:not(.hidden)) {
+      background: #17110c !important;
+      background-color: #17110c !important;
+    }
+    body.dark.in-test-view,
+    body.dark:has(#appWrapper:not(.hidden)) {
+      background-color: #17110c !important;
+      background-image:
+        radial-gradient(circle at 14% 20%, rgba(217, 119, 6, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 86% 24%, rgba(194, 65, 12, 0.18) 0%, transparent 52%),
+        linear-gradient(160deg, #1d150e 0%, #17110c 55%, #120d09 100%) !important;
+      background-attachment: fixed !important;
+      background-repeat: no-repeat !important;
+      background-size: cover !important;
+    }
+    body.dark.in-test-view #appWrapper .header-box,
+    body.dark:has(#appWrapper:not(.hidden)) #appWrapper .header-box {
+      background: rgba(26, 19, 13, 0.90);
+      border-bottom-color: rgba(251, 191, 36, 0.14);
+    }
+    body.dark.in-test-view #appWrapper .card,
+    body.dark.in-test-view #appWrapper .sidebar-panel,
+    body.dark.in-test-view #appWrapper .test-sidebar .progress-wrap,
+    body.dark.in-test-view #appWrapper .result-card,
+    body.dark:has(#appWrapper:not(.hidden)) #appWrapper .card,
+    body.dark:has(#appWrapper:not(.hidden)) #appWrapper .sidebar-panel,
+    body.dark:has(#appWrapper:not(.hidden)) #appWrapper .test-sidebar .progress-wrap,
+    body.dark:has(#appWrapper:not(.hidden)) #appWrapper .result-card {
+      background: rgba(28, 21, 15, 0.94);
+      border-color: rgba(251, 191, 36, 0.14);
     }
     body.in-test-view #portalTopNav,
     body:has(#appWrapper:not(.hidden)) #portalTopNav,
