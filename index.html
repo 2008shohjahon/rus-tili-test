@@ -770,7 +770,7 @@
 </div>
 
 <!-- 3. AVATAR BOSILGANDA OCHILADIGAN PROFIL MODAL OYNASI -->
-<div class="modal-backdrop hidden" id="profileModal">
+<div class="modal-backdrop hidden" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
   <div class="modal-card">
     <div class="modal-top">
       <span class="modal-top-title">Mening profilim</span>
@@ -872,7 +872,7 @@
 </div>
 
 <!-- 4B. PROFIL MEDIA PAPKASI MODALI (50 MB gacha video yuklash, ko'rish va yuklab olish) -->
-<div class="modal-backdrop hidden" id="mediaFolderModal">
+<div class="modal-backdrop hidden" id="mediaFolderModal" onclick="if(event.target===this) closeMediaFolderModal()">
   <div class="modal-card media-modal-card">
     <div class="modal-top">
       <div class="media-modal-title-wrap">

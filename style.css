@@ -1219,12 +1219,13 @@
     /* ===== PROFIL MODAL OYNASI (AVATAR BOSILGANDA OCHILADI) ===== */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+      display: flex; align-items: center; justify-content: center; z-index: 20000; padding: 16px;
     }
     .modal-card {
       background: #ffffff; width: 100%; max-width: 420px; border-radius: 20px; padding: 26px 22px;
       box-shadow: 0 20px 40px -10px rgba(0,0,0,0.25); border: 1px solid var(--border);
       animation: modalScaleIn 0.2s ease-out; text-align: center;
+      max-height: calc(100dvh - 32px); overflow-y: auto;
     }
     @keyframes modalScaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -4882,45 +4883,21 @@ html, body {
   #tabDtmMistakes,
   #appWrapper .header-controls-right,
   .test-sidebar .progress-wrap,
-  .portal-nav-psych-item {
+  .portal-nav-right {
     display: none !important;
   }
 
-  /* Bosh sahifa tepa barida barcha bo'limlar kichik shriftda to'liq ko'rinib tursin */
+  /* Mobilda tepa barda faqat KOINOT MEDIA qolsin */
   .portal-nav-inner {
-    flex-wrap: wrap !important;
-    height: auto !important;
-    padding: 8px 10px 7px !important;
-    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    height: 52px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
   }
   .portal-nav-left {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .portal-nav-right {
-    width: 100%;
-    flex-wrap: wrap !important;
-    overflow: visible !important;
-    justify-content: flex-start;
-    gap: 4px 10px !important;
-    padding-top: 2px;
-  }
-  .portal-nav-btn {
-    font-size: 11px !important;
-    padding: 3px 1px !important;
-    white-space: nowrap;
-  }
-  .portal-nav-item {
-    position: static;
-  }
-  .nasa-dropdown-menu,
-  .nasa-dropdown-menu.dropdown-align-right {
-    left: 10px;
-    right: 10px;
-    top: calc(100% + 4px);
-    min-width: 0;
     width: auto;
+    justify-content: flex-start;
+    gap: 8px;
   }
 
   /* Test kartasi ichidagi ixcham Savol 10/629 ko'rsatkichi */
