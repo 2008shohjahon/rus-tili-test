@@ -50,10 +50,7 @@
       box-shadow: none;
     }
     body.dark .option:hover:not(:disabled) {
-      background: rgba(26, 34, 58, 0.94);
-      border-color: rgba(96, 165, 250, 0.55);
       box-shadow: none;
-      transform: translateY(-1px);
     }
     body.dark .option-letter {
       background: rgba(255, 255, 255, 0.08);
@@ -1167,17 +1164,37 @@
     .question-uz { font-size: 14.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
     
     .options { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; }
-    .option { position: relative; overflow: hidden; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 20px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; width: 100%; min-height: 60px; box-sizing: border-box; }
-    .option:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; transform: translateY(-1px); }
+    .option { position: relative; overflow: hidden; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 20px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; box-sizing: border-box; }
+    .option:hover:not(:disabled) { background: #fff; border-color: var(--border); transform: none; }
     .option:disabled { cursor: default; }
     .option-inner { display: flex; align-items: center; gap: 14px; flex-grow: 1; min-width: 0; }
-    .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 33px; height: 33px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #f1f5f9; color: var(--muted); flex-shrink: 0; transition: all 0.15s; }
-    .option-texts { display: flex; flex-direction: column; align-items: flex-start; flex-grow: 1; min-width: 0; perspective: 700px; perspective-origin: 50% 65%; }
-    .ko-text-body { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; transform-origin: 50% 85%; will-change: transform, opacity; }
+    .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 33px; height: 33px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #f1f5f9; color: var(--muted); flex-shrink: 0; }
+    .option-texts { display: flex; flex-direction: column; align-items: flex-start; flex-grow: 1; min-width: 0; perspective: 620px; perspective-origin: 50% 60%; }
+    .ko-text-body { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; transform-origin: 50% 85%; transform-style: preserve-3d; will-change: transform, opacity; }
+    .ko-text-body > .opt-ru,
+    .ko-text-body > .opt-uz { position: relative; transform: translateZ(0.6px); }
     .opt-ru { font-size: 15.5px; font-weight: 500; color: var(--text); line-height: 1.45; word-break: break-word; }
     .opt-uz { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; word-break: break-word; }
 
-    /* Xato javobda variant paneli ichida nozik chiziq + matnning joyida orqasiga 3D fizik ag'nashi */
+    /* Haqiqiy 3D ekstrud matn qalinligi qatlamlari (yiqilganda harfning eni/qalinligi ko'rinadi) */
+    .ko-depth-layer {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform: translateZ(calc(var(--ko-z, 1) * -1px));
+      color: var(--ko-layer-color, #64748b);
+    }
+    .ko-depth-layer .opt-ru,
+    .ko-depth-layer .opt-uz {
+      color: inherit !important;
+    }
+
+    /* Xato javobda variant paneli ichida nozik chiziq + 3D matnning joyida orqasiga fizik ag'nashi */
     .ko-slash-side {
       position: absolute;
       height: 1.5px;
@@ -1211,19 +1228,19 @@
       pointer-events: none;
       z-index: 7;
       transform-origin: left center;
-      transform: scaleX(0);
+      transform: translateZ(1.4px) scaleX(0);
     }
     body.dark .ko-slash-mid {
       background: #f87171;
     }
     .ko-slash-mid.ko-draw {
-      animation: koSlashDraw var(--ko-dur, 100ms) linear var(--ko-delay, 0ms) forwards;
+      animation: koSlashDrawMid var(--ko-dur, 100ms) linear var(--ko-delay, 0ms) forwards;
     }
     .ko-text-body.ko-knockout {
       animation: koPhysicsFall 1.05s cubic-bezier(0.42, 0, 0.58, 1) var(--ko-ko-delay, 280ms) forwards;
     }
     .ko-slash-mid.ko-settled {
-      transform: scaleX(1);
+      transform: translateZ(1.4px) scaleX(1);
     }
     .ko-slash-side.ko-left.ko-settled {
       transform: translateX(-2px) scaleX(1);
@@ -1235,11 +1252,15 @@
     }
     .ko-text-body.ko-settled {
       transform: rotateX(68deg);
-      opacity: 0.56;
+      opacity: 0.68;
     }
     @keyframes koSlashDraw {
       0% { transform: scaleX(0); }
       100% { transform: scaleX(1); }
+    }
+    @keyframes koSlashDrawMid {
+      0% { transform: translateZ(1.4px) scaleX(0); }
+      100% { transform: translateZ(1.4px) scaleX(1); }
     }
     @keyframes koEdgeRecoilLeft {
       0% { transform: translateX(0) scaleX(1); opacity: 1; }
@@ -1262,23 +1283,23 @@
       }
       48% {
         transform: rotateX(40deg);
-        opacity: 0.92;
+        opacity: 0.95;
       }
       72% {
         transform: rotateX(74deg);
-        opacity: 0.64;
+        opacity: 0.72;
       }
       84% {
         transform: rotateX(64deg);
-        opacity: 0.68;
+        opacity: 0.75;
       }
       93% {
         transform: rotateX(71deg);
-        opacity: 0.58;
+        opacity: 0.68;
       }
       100% {
         transform: rotateX(68deg);
-        opacity: 0.56;
+        opacity: 0.68;
       }
     }
     

@@ -3146,14 +3146,34 @@ function triggerWrongKnockout(btn, animate = true) {
   if (!textBody) return;
 
   btn.querySelectorAll('.ko-slash-side').forEach(el => el.remove());
-  textBody.querySelectorAll('.ko-slash-mid').forEach(el => el.remove());
+  textBody.querySelectorAll('.ko-slash-mid, .ko-depth-layer').forEach(el => el.remove());
   textBody.classList.remove('ko-knockout', 'ko-settled');
 
   const optRect = btn.getBoundingClientRect();
   const textRect = textBody.getBoundingClientRect();
   if (optRect.width <= 0 || textRect.width <= 0) return;
 
-  const primaryText = textBody.querySelector('.opt-ru') || textBody;
+  // Haqiqiy 3D matn qalinligi (7 ta chuqurlik qatlami — yiqilayotganda harfning eni/hajmi ko'rinadi)
+  const isDark = document.body.classList.contains('dark');
+  const lightPalette = ['#475569', '#526074', '#64748b', '#75859b', '#8796ab', '#94a3b8', '#a3b1c4'];
+  const darkPalette  = ['#cbd5e1', '#94a3b8', '#7c8da3', '#64748b', '#4f5f75', '#3e4c61', '#334155'];
+  const palette = isDark ? darkPalette : lightPalette;
+  const ruEl = textBody.querySelector(':scope > .opt-ru');
+  const uzEl = textBody.querySelector(':scope > .opt-uz');
+  const layerFrag = document.createDocumentFragment();
+  for (let z = 1; z <= palette.length; z++) {
+    const layer = document.createElement('span');
+    layer.className = 'ko-depth-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.setProperty('--ko-z', String(z));
+    layer.style.setProperty('--ko-layer-color', palette[z - 1]);
+    if (ruEl) layer.appendChild(ruEl.cloneNode(true));
+    if (uzEl && uzEl.textContent.trim()) layer.appendChild(uzEl.cloneNode(true));
+    layerFrag.appendChild(layer);
+  }
+  textBody.insertBefore(layerFrag, textBody.firstChild);
+
+  const primaryText = ruEl || textBody;
   const primaryRect = primaryText.getBoundingClientRect();
   const lineY = primaryRect.top + primaryRect.height / 2;
 
