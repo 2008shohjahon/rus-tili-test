@@ -352,9 +352,10 @@
         const targetDy = startY + rawClientDy * scalePxToSvg;
         const clamped = applyRubberBand(targetDx, targetDy, state.maxPull);
 
-        // Sudragan paytdagi tezlikni saqlab borish (urilganda turtki berishi uchun)
-        state.vx = (clamped.x - state.x) * 35;
-        state.vy = (clamped.y - state.y) * 35;
+        const instVx = (clamped.x - state.x) * 18;
+        const instVy = (clamped.y - state.y) * 18;
+        state.vx = state.vx * 0.5 + instVx * 0.5;
+        state.vy = state.vy * 0.5 + instVy * 0.5;
         state.x = clamped.x;
         state.y = clamped.y;
         startLoop();
@@ -369,11 +370,11 @@
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
 
-        // Qisqa bosilganda quvnoq turtki
+        // Qisqa bosilganda mayin turtki
         if (movedMax < 5) {
           const dir = Math.random() > 0.5 ? 1 : -1;
-          state.vx = dir * (state.type === 'dom' ? 95 : 150);
-          state.vy = state.type === 'dom' ? 70 : 120;
+          state.vx = dir * (state.type === 'dom' ? 75 : 110);
+          state.vy = state.type === 'dom' ? 50 : 85;
         }
         startLoop();
       }
@@ -385,10 +386,9 @@
     });
   }
 
-  // Qo'shni sharlar va qo'ng'iroqlarning haqiqiy to'qnashuvi (bir-birining ustidan o'tib ketmaydi)
+  // Qo'shni sharlar va qo'ng'iroqlarning silliq to'qnashuvi (mikro-zirillashsiz)
   function resolveGroupCollisions(group) {
     if (!group || group.length < 2) return;
-    const restitution = 0.84;
 
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < group.length; i++) {
@@ -419,7 +419,6 @@
             const ny = dy / dist;
             const overlap = minDist - dist;
 
-            // Joylashuvni ajratish (bir-birining ichiga kirib ketmasligi uchun)
             if (a.dragging && !b.dragging) {
               b.x += nx * overlap;
               b.y += ny * overlap;
@@ -437,13 +436,16 @@
               clampDisplacement(b);
             }
 
-            // Tezlik almashinuvi (sakrab urilish impulsi)
             const relVx = b.vx - a.vx;
             const relVy = b.vy - a.vy;
             const velAlongNormal = relVx * nx + relVy * ny;
 
             if (velAlongNormal < 0) {
+              // Sekin tegishda qaytarishni 0 ga tushiramiz — zirqirash/titrash bo'lmaydi
+              const impactSpeed = -velAlongNormal;
+              const restitution = impactSpeed < 14 ? 0 : Math.min(0.75, ((impactSpeed - 14) / 45) * 0.75);
               const impulse = -(1 + restitution) * velAlongNormal;
+
               if (a.dragging && !b.dragging) {
                 b.vx += nx * impulse;
                 b.vy += ny * impulse;
@@ -465,7 +467,7 @@
 
   function stepPhysics(now) {
     if (!lastTime) lastTime = now;
-    const dt = Math.min(0.032, (now - lastTime) / 1000);
+    const dt = Math.min(0.028, (now - lastTime) / 1000);
     lastTime = now;
 
     const prefersReducedMotion = window.matchMedia &&
@@ -475,9 +477,18 @@
       const s = activeItems[i];
       if (!s.el || !s.el.isConnected) continue;
 
-      if (!s.dragging) {
-        const stiffness = s.type === 'dom' ? 240 : 195;
-        const damping = s.type === 'dom' ? 6.2 : 4.3;
+      if (s.idleBlend === undefined) s.idleBlend = 1;
+
+      if (s.dragging) {
+        // Sichqoncha to'xtab qolsa tezlik silliq so'nadi
+        const dragDecay = Math.exp(-16 * dt);
+        s.vx *= dragDecay;
+        s.vy *= dragDecay;
+        s.idleBlend = Math.max(0, s.idleBlend - dt * 10);
+      } else {
+        // Silliq, titramaydigan mayatnik + prujina parametrlari
+        const stiffness = s.type === 'dom' ? 145 : 108;
+        const damping = s.type === 'dom' ? 8.2 : 6.4;
         const axForce = -stiffness * s.x - damping * s.vx;
         const ayForce = -stiffness * s.y - damping * s.vy;
 
@@ -486,14 +497,19 @@
         s.x += s.vx * dt;
         s.y += s.vy * dt;
 
-        if (Math.abs(s.x) < 0.04 && Math.abs(s.vx) < 0.2) {
+        if (Math.abs(s.x) < 0.004 && Math.abs(s.vx) < 0.02) {
           s.x = 0;
           s.vx = 0;
         }
-        if (Math.abs(s.y) < 0.04 && Math.abs(s.vy) < 0.2) {
+        if (Math.abs(s.y) < 0.004 && Math.abs(s.vy) < 0.02) {
           s.y = 0;
           s.vy = 0;
         }
+
+        // Avtomatik tebranishga sakrashsiz, silliq o'tish (fade-in)
+        const energy = Math.hypot(s.x, s.y) + Math.hypot(s.vx, s.vy) * 0.06;
+        const targetBlend = Math.exp(-energy * 0.25);
+        s.idleBlend += (targetBlend - s.idleBlend) * Math.min(1, dt * 6);
       }
     }
 
@@ -507,16 +523,13 @@
       if (!s.el || !s.el.isConnected) continue;
 
       if (s.type === 'svg') {
-        const isAtRest = !s.dragging && Math.abs(s.x) < 0.1 && Math.abs(s.y) < 0.1;
         const t = now * 0.001 * s.idleSpeed + s.idlePhase;
-        const idleAngle = (!prefersReducedMotion && !s.dragging)
-          ? (s.isBell
-              ? Math.sin(t) * s.idleAmp + Math.sin(t * 2.1) * 1.6
-              : Math.sin(t) * s.idleAmp)
-          : 0;
-        const idleX = (!prefersReducedMotion && isAtRest)
-          ? Math.sin(t) * s.idleShiftX
-          : 0;
+        const blend = prefersReducedMotion ? 0 : s.idleBlend;
+        const rawIdleAngle = s.isBell
+          ? Math.sin(t) * s.idleAmp + Math.sin(t * 2.1) * 1.4
+          : Math.sin(t) * s.idleAmp;
+        const idleAngle = rawIdleAngle * blend;
+        const idleX = Math.sin(t) * s.idleShiftX * blend;
 
         const endX = s.ax + s.x + idleX;
         const endY = s.ay + s.restLen + s.y;
@@ -528,9 +541,8 @@
         const pullAngle = -Math.atan2(cordDx, cordDy) * (180 / Math.PI);
         const totalAngle = s.baseTilt + pullAngle + idleAngle;
 
-        // Sharcha shakli juda oz (realistik 6% gacha) cho'ziladi — deformatsiya bo'lib ketmaydi
         const pullMag = Math.hypot(s.x, s.y);
-        const stretchRatio = Math.min(0.06, (pullMag / s.maxPull) * 0.06);
+        const stretchRatio = Math.min(0.055, (pullMag / s.maxPull) * 0.055);
         const sx = 1 - stretchRatio * 0.45;
         const sy = 1 + stretchRatio;
 
@@ -540,11 +552,10 @@
         );
       } else {
         const t = now * 0.001 * s.idleSpeed + s.idlePhase;
-        const idleAngle = (!prefersReducedMotion && !s.dragging)
-          ? Math.sin(t) * s.idleAmp
-          : 0;
+        const blend = prefersReducedMotion ? 0 : s.idleBlend;
+        const idleAngle = Math.sin(t) * s.idleAmp * blend;
         const pullMag = Math.hypot(s.x, s.y);
-        const stretchRatio = Math.min(0.08, (pullMag / s.maxPull) * 0.08);
+        const stretchRatio = Math.min(0.07, (pullMag / s.maxPull) * 0.07);
         const sx = 1 - stretchRatio * 0.4;
         const sy = 1 + stretchRatio;
         const angle = (s.x / s.maxPull) * 10 + idleAngle;
