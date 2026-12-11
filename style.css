@@ -1451,7 +1451,7 @@
     }
 
     .welcome-banner h2 {
-      margin: 0 0 10px 0;
+      margin: 0 0 20px 0;
       font-size: 36px;
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -4736,5 +4736,134 @@ body.ny-dragging-active {
     top: -8px;
     width: 54px;
     height: 54px;
+  }
+}
+
+/* ============================================================
+   MOBIL QULAYLIKNI MUKAMMALLASHTIRISH (320px - 640px)
+   ============================================================ */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  /* Yuqori portal navigatsiyasi: telefonlarda siqilib qolmasin */
+  .portal-nav-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 10px 6px;
+    gap: 6px;
+  }
+  .portal-nav-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .portal-brand-wrap {
+    margin-right: 0;
+    gap: 7px;
+  }
+  .portal-brand-title {
+    font-size: 15.5px;
+    letter-spacing: 0.08em;
+  }
+  .portal-search-box {
+    flex: 1 1 110px;
+    max-width: 165px;
+    width: auto;
+    margin-left: 0;
+    height: 32px;
+    padding: 0 8px;
+  }
+  .portal-search-input {
+    font-size: 12px;
+  }
+  .portal-nav-right {
+    width: 100%;
+    padding-top: 2px;
+    gap: 10px;
+  }
+  .portal-nav-btn {
+    font-size: 12px;
+    padding: 4px 2px;
+  }
+
+  /* Test oynasi yuqori paneli */
+  #appWrapper .header-box-inner {
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 4px;
+  }
+  .app-title {
+    font-size: 14px;
+  }
+  .user-profile-chip {
+    padding: 4px 10px 4px 5px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .user-avatar-initials,
+  .user-avatar-img {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  /* Boshqaruv paneli mobil ekranda teng taqsimlansin */
+  .sidebar-controls-panel {
+    gap: 8px;
+  }
+  .sidebar-controls-panel .filter-select {
+    flex: 1 1 100%;
+    max-width: 100%;
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .sidebar-controls-panel .btn-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sidebar-controls-panel .mode-btn,
+  .sidebar-controls-panel .trans-btn {
+    flex: 1 1 0;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Jahon tarixi format tugmalari mobilga moslansin */
+  .quiz-card-top-row {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .quiz-format-switch {
+    width: 100%;
+    display: flex;
+  }
+  .q-format-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 7px 6px;
+    font-size: 11.5px;
+  }
+
+  /* Pastki navigatsiya tugmalari va natija kartasi */
+  .nav-btns .btn {
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .result-card {
+    padding: 24px 14px !important;
+    border-radius: 18px;
+  }
+  .result-card .btn {
+    flex: 1 1 140px;
+    min-height: 42px;
+    text-align: center;
+  }
+  .welcome-banner h2 {
+    margin-bottom: 14px;
   }
 }

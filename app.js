@@ -2636,27 +2636,27 @@ function loadQuestion() {
   // Stats text
   updateStatsHeader();
 
-  // Navigation button states
+  // Navigation button states (Natija tugmasi hech qachon 2 ta bo'lib chiqmasin)
   prevBtn.disabled = (currentFilteredPos === 0);
+  const backToResultBtn = document.getElementById('backToResultBtn');
   if (appMode === 'exam') {
     nextBtn.textContent = (currentFilteredPos === filteredIndices.length - 1) ? 'Imtihonni topshirish 🏁' : 'Keyingi →';
+    if (backToResultBtn) backToResultBtn.classList.add('hidden');
   } else {
     const isLast = (currentFilteredPos === filteredIndices.length - 1);
     const unans = getUnansweredCount();
+    const hasQuestions = filteredIndices.length > 0;
     if (isLast) {
-      nextBtn.textContent = (unans === 0) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
     } else {
       nextBtn.textContent = 'Keyingi →';
     }
-  }
-
-  // Umumiy natijaga tezda qaytish tugmasi (barcha savollar to'liq ishlangan bo'lsa)
-  const backToResultBtn = document.getElementById('backToResultBtn');
-  if (backToResultBtn) {
-    if (getUnansweredCount() === 0 && appMode !== 'exam') {
-      backToResultBtn.classList.remove('hidden');
-    } else {
-      backToResultBtn.classList.add('hidden');
+    if (backToResultBtn) {
+      if (hasQuestions && unans === 0 && !isLast) {
+        backToResultBtn.classList.remove('hidden');
+      } else {
+        backToResultBtn.classList.add('hidden');
+      }
     }
   }
 
@@ -3075,10 +3075,22 @@ function updateStatsHeader() {
   });
   scoreText.textContent = `To'g'ri: ${c} | Xato: ${w}`;
 
-  // Agar oxirgi savolda bo'lsa, yakunlash tugmasidagi qolgan savollar sonini darhol yangilash
-  if (appMode !== 'exam' && currentFilteredPos === filteredIndices.length - 1) {
+  // Agar oxirgi savolda bo'lsa, yakunlash tugmasidagi qolgan savollar sonini darhol yangilash (faqat 1 ta Natija tugmasi)
+  if (appMode !== 'exam') {
+    const isLast = (currentFilteredPos === filteredIndices.length - 1);
     const unans = getUnansweredCount();
-    nextBtn.textContent = (unans === 0) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+    const hasQuestions = filteredIndices.length > 0;
+    if (isLast) {
+      nextBtn.textContent = (unans === 0 && hasQuestions) ? "Natijani ko'rish 🏁" : `Yakunlash (${unans} ta qoldi)`;
+    }
+    const backToResultBtn = document.getElementById('backToResultBtn');
+    if (backToResultBtn) {
+      if (hasQuestions && unans === 0 && !isLast) {
+        backToResultBtn.classList.remove('hidden');
+      } else {
+        backToResultBtn.classList.add('hidden');
+      }
+    }
   }
 }
 
