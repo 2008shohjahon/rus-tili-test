@@ -578,7 +578,10 @@
         <button type="button" class="cat-tag" id="catTag" onclick="toggleMobileCategoryPicker(event)"></button>
         <div class="mobile-cat-dropdown hidden" id="mobileCatDropdown" role="listbox" aria-label="Mavzular ro'yxati"></div>
       </div>
-      <span class="mobile-q-counter" id="mobileQCounter">Savol 1/1</span>
+      <div class="mobile-card-meta">
+        <button type="button" class="mobile-trans-btn" id="mobileTransBtn" onclick="toggleTranslations()">👁 Tarjima</button>
+        <span class="mobile-q-counter" id="mobileQCounter">Savol 1/1</span>
+      </div>
       <div class="quiz-format-switch hidden" id="quizFormatSwitch">
         <button type="button" class="q-format-btn active" id="qFormatMixedBtn" onclick="setWorldHistoryInputFormat('mixed')">📋 Test + ✍️ Yozma</button>
         <button type="button" class="q-format-btn" id="qFormatWrittenOnlyBtn" onclick="setWorldHistoryInputFormat('written_only')">🔒 Faqat yopiq savol</button>

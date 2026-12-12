@@ -1667,6 +1667,10 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   if (transBtn) {
     transBtn.style.display = (isAstro || isPsych || isWorldHist) ? 'none' : 'inline-flex';
   }
+  const mobileTransBtn = document.getElementById('mobileTransBtn');
+  if (mobileTransBtn) {
+    mobileTransBtn.classList.toggle('hidden', isAstro || isPsych || isWorldHist);
+  }
   if (modeBtn) {
     modeBtn.style.display = isAstro ? 'none' : 'inline-flex';
   }
@@ -3671,7 +3675,10 @@ function confirmReset() {
 function toggleTranslations() {
   showTranslations = !showTranslations;
   appWrapper.classList.toggle('hide-translations', !showTranslations);
-  transBtn.textContent = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+  const label = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+  if (transBtn) transBtn.textContent = label;
+  const mobileTransBtn = document.getElementById('mobileTransBtn');
+  if (mobileTransBtn) mobileTransBtn.textContent = label;
   localStorage.setItem('quiz_show_trans_v2', showTranslations);
 }
 
@@ -4518,7 +4525,10 @@ function loadGlobalPreferences() {
     if (savedTrans !== null) {
       showTranslations = (savedTrans === 'true');
       appWrapper.classList.toggle('hide-translations', !showTranslations);
-      transBtn.textContent = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+      const label = showTranslations ? "👁 Tarjima" : "👁 Ko'rsat";
+      if (transBtn) transBtn.textContent = label;
+      const mobileTransBtn = document.getElementById('mobileTransBtn');
+      if (mobileTransBtn) mobileTransBtn.textContent = label;
     }
 
     const savedMode = localStorage.getItem('quiz_instant_mode_v2');

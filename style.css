@@ -5108,7 +5108,9 @@ button.cat-tag {
   display: none;
 }
 
-.mobile-q-counter {
+.mobile-card-meta,
+.mobile-q-counter,
+.mobile-trans-btn {
   display: none;
 }
 
@@ -5123,8 +5125,43 @@ button.cat-tag {
     display: none !important;
   }
 
+  .mobile-card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  .mobile-trans-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mobile-trans-btn.hidden {
+    display: none !important;
+  }
+  body.dark .mobile-trans-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+  }
+
   .cat-tag-picker {
-    max-width: calc(100% - 92px);
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
   }
   button.cat-tag.is-picker-enabled {
     cursor: pointer;
