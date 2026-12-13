@@ -2497,6 +2497,7 @@ function openProfileModal() {
 
   updateProfileStatsDisplay();
   if (typeof refreshProfileMediaCount === 'function') refreshProfileMediaCount();
+  if (typeof refreshProfileDocsCount === 'function') refreshProfileDocsCount();
 
   profileModal.classList.remove('hidden');
 }
@@ -6633,7 +6634,7 @@ async function listVideosFromSupabase(cfg) {
   const items = await res.json();
   if (!Array.isArray(items)) return [];
   return items
-    .filter(item => item && item.name && !item.name.startsWith('.'))
+    .filter(item => item && item.name && !item.name.startsWith('.') && item.name !== 'docs' && item.id !== null)
     .map(item => {
       const fullPath = `${folder}/${item.name}`;
       const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
@@ -6900,6 +6901,414 @@ async function deleteMediaVideoItem(video) {
     }
     showToastNotification("Video o'chirildi.");
     await renderMediaVideoList();
+  } catch (err) {
+    alert(`❌ O'chirishda xatolik: ${err.message || err}`);
+  }
+}
+
+// ============================================================
+// PROFIL HUJJATLAR PAPKASI (PDF, DOCX, XLSX, PPTX, TXT VA BOSHQA HUJJATLAR)
+// ============================================================
+const DOCS_MAX_BYTES = 50 * 1024 * 1024; // 50 MB
+const DOCS_IDB_NAME = 'quiz_profile_docs_db_v1';
+const DOCS_IDB_STORE = 'docs';
+let docsActiveObjectUrls = [];
+
+function getDocsUserFolder() {
+  return `${getMediaUserFolder()}/docs`;
+}
+
+function getDocFileExtension(name) {
+  const parts = String(name || '').split('.');
+  return parts.length > 1 ? parts.pop().toLowerCase() : '';
+}
+
+function getDocFileIcon(name) {
+  const ext = getDocFileExtension(name);
+  if (ext === 'pdf') return '📕';
+  if (ext === 'doc' || ext === 'docx' || ext === 'odt' || ext === 'rtf') return '📘';
+  if (ext === 'xls' || ext === 'xlsx' || ext === 'csv' || ext === 'ods') return '📗';
+  if (ext === 'ppt' || ext === 'pptx' || ext === 'odp') return '📙';
+  if (ext === 'zip' || ext === 'rar' || ext === '7z') return '🗜️';
+  if (ext === 'txt' || ext === 'md') return '📝';
+  return '📄';
+}
+
+function isAllowedDocumentFile(file) {
+  if (!file) return false;
+  if (file.type && (file.type.startsWith('video/') || file.type.startsWith('audio/'))) return false;
+  const ext = getDocFileExtension(file.name);
+  const blockedExts = new Set(['mp4', 'mov', 'avi', 'mkv', 'webm', 'mp3', 'wav', 'exe', 'bat', 'sh']);
+  if (blockedExts.has(ext)) return false;
+  return true;
+}
+
+function openDocsIdb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DOCS_IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(DOCS_IDB_STORE)) {
+        const store = db.createObjectStore(DOCS_IDB_STORE, { keyPath: 'id' });
+        store.createIndex('userFolder', 'userFolder', { unique: false });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSaveDoc(record) {
+  const db = await openDocsIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DOCS_IDB_STORE, 'readwrite');
+    tx.objectStore(DOCS_IDB_STORE).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbListDocs(userFolder) {
+  const db = await openDocsIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DOCS_IDB_STORE, 'readonly');
+    const idx = tx.objectStore(DOCS_IDB_STORE).index('userFolder');
+    const req = idx.getAll(userFolder);
+    req.onsuccess = () => {
+      const rows = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDeleteDoc(id) {
+  const db = await openDocsIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DOCS_IDB_STORE, 'readwrite');
+    tx.objectStore(DOCS_IDB_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function uploadDocToSupabase(cfg, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const folder = getDocsUserFolder();
+    const objectName = `${Date.now()}_${sanitizeMediaFileName(file.name || 'document')}`;
+    const fullPath = `${folder}/${objectName}`;
+    const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
+    const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', endpoint, true);
+    const hdrs = buildSupabaseHeaders(cfg.anonKey, {
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'true'
+    });
+    Object.keys(hdrs).forEach(k => xhr.setRequestHeader(k, hdrs[k]));
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && typeof onProgress === 'function') {
+        onProgress(Math.round((ev.loaded / ev.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ fullPath, objectName });
+      } else {
+        let msg = `HTTP ${xhr.status}`;
+        try {
+          const errJson = JSON.parse(xhr.responseText);
+          msg = errJson.message || errJson.error || msg;
+        } catch (e) {}
+        reject(new Error(msg));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Tarmoq xatosi (Supabase bilan bog'lanib bo'lmadi)"));
+    xhr.send(file);
+  });
+}
+
+async function listDocsFromSupabase(cfg) {
+  const folder = getDocsUserFolder();
+  const endpoint = `${cfg.url}/storage/v1/object/list/${encodeURIComponent(cfg.bucket)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: buildSupabaseHeaders(cfg.anonKey, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      prefix: folder,
+      limit: 100,
+      offset: 0,
+      sortBy: { column: 'created_at', order: 'desc' }
+    })
+  });
+  if (!res.ok) {
+    throw new Error(`Supabase ro'yxat xatosi (HTTP ${res.status})`);
+  }
+  const items = await res.json();
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter(item => item && item.name && !item.name.startsWith('.') && item.id !== null)
+    .map(item => {
+      const fullPath = `${folder}/${item.name}`;
+      const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
+      const publicUrl = `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+      const displayName = extractDisplayFileName(item.name);
+      return {
+        id: fullPath,
+        isCloud: true,
+        name: displayName,
+        size: (item.metadata && item.metadata.size) ? item.metadata.size : 0,
+        createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(),
+        viewUrl: publicUrl,
+        downloadUrl: `${publicUrl}?download=${encodeURIComponent(displayName)}`
+      };
+    });
+}
+
+function revokeDocsObjectUrls() {
+  docsActiveObjectUrls.forEach(u => {
+    try { URL.revokeObjectURL(u); } catch (e) {}
+  });
+  docsActiveObjectUrls = [];
+}
+
+function updateDocsStorageBadge() {
+  const badge = document.getElementById('docsStorageBadge');
+  const cfg = getMediaSupabaseConfig();
+  if (!badge) return;
+  if (cfg) {
+    badge.textContent = '☁️ Bulut ulangan';
+    badge.classList.add('is-cloud');
+  } else {
+    badge.textContent = '💾 Lokal xotira';
+    badge.classList.remove('is-cloud');
+  }
+}
+
+function openDocsFolderModal() {
+  if (!currentUser) return;
+  closeProfileModal();
+  const modal = document.getElementById('docsFolderModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  updateDocsStorageBadge();
+  initDocsDragAndDrop();
+  renderDocsFileList();
+}
+
+function closeDocsFolderModal() {
+  const modal = document.getElementById('docsFolderModal');
+  if (modal) modal.classList.add('hidden');
+  revokeDocsObjectUrls();
+  refreshProfileDocsCount();
+}
+
+function initDocsDragAndDrop() {
+  const zone = document.getElementById('docsUploadZone');
+  if (!zone || zone._dndReady) return;
+  zone._dndReady = true;
+  ['dragenter', 'dragover'].forEach(evName => {
+    zone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(evName => {
+    zone.addEventListener(evName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('drag-over');
+    });
+  });
+  zone.addEventListener('drop', (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) processDocFileUpload(file);
+  });
+}
+
+function handleDocFileSelected(event) {
+  const input = event.target;
+  const file = input && input.files && input.files[0];
+  if (file) {
+    processDocFileUpload(file);
+  }
+  if (input) input.value = '';
+}
+
+async function processDocFileUpload(file) {
+  if (!isAllowedDocumentFile(file)) {
+    alert("⚠️ Iltimos, hujjat faylini tanlang (PDF, DOC, DOCX, XLSX, PPTX, TXT va boshqalar)!");
+    return;
+  }
+  if (file.size > DOCS_MAX_BYTES) {
+    alert(`⚠️ Hujjat hajmi ${formatMediaBytes(file.size)} — ruxsat etilgan maksimal chegaradan (50 MB) katta!`);
+    return;
+  }
+
+  const progWrap = document.getElementById('docsUploadProgressWrap');
+  const progBarEl = document.getElementById('docsUploadProgressBar');
+  const progPctEl = document.getElementById('docsUploadPercent');
+  const progTxtEl = document.getElementById('docsUploadStatusText');
+
+  const setProgress = (pct, label) => {
+    if (progWrap) progWrap.classList.remove('hidden');
+    if (progBarEl) progBarEl.style.width = `${pct}%`;
+    if (progPctEl) progPctEl.textContent = `${pct}%`;
+    if (progTxtEl && label) progTxtEl.textContent = label;
+  };
+
+  const cfg = getMediaSupabaseConfig();
+  try {
+    if (cfg) {
+      setProgress(5, `☁️ Bulutga yuklanmoqda: ${file.name}`);
+      await uploadDocToSupabase(cfg, file, (pct) => {
+        setProgress(pct, `☁️ Bulutga yuklanmoqda: ${file.name}`);
+      });
+      setProgress(100, "✅ Hujjat bulutga muvaffaqiyatli yuklandi!");
+      showToastNotification("Hujjat bulutga yuklandi! Mobil qurilmada ham ko'rinadi.");
+    } else {
+      setProgress(35, `💾 Profilga saqlanmoqda: ${file.name}`);
+      await idbSaveDoc({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        userFolder: getDocsUserFolder(),
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        size: file.size,
+        createdAt: Date.now(),
+        blob: file
+      });
+      setProgress(100, "✅ Hujjatlar papkasiga saqlab qo'yildi!");
+      showToastNotification("Hujjat saqlandi!");
+    }
+    setTimeout(() => {
+      if (progWrap) progWrap.classList.add('hidden');
+    }, 1400);
+    await renderDocsFileList();
+  } catch (err) {
+    console.error("Docs upload error:", err);
+    if (progWrap) progWrap.classList.add('hidden');
+    alert(`❌ Hujjat yuklashda xatolik: ${err.message || err}`);
+  }
+}
+
+async function fetchUserDocs() {
+  const cfg = getMediaSupabaseConfig();
+  if (cfg) {
+    return await listDocsFromSupabase(cfg);
+  }
+  const rows = await idbListDocs(getDocsUserFolder());
+  return rows.map(row => {
+    const objUrl = URL.createObjectURL(row.blob);
+    docsActiveObjectUrls.push(objUrl);
+    return {
+      id: row.id,
+      isCloud: false,
+      name: row.name,
+      size: row.size,
+      createdAt: row.createdAt,
+      viewUrl: objUrl,
+      downloadUrl: objUrl
+    };
+  });
+}
+
+async function refreshProfileDocsCount() {
+  const pill = document.getElementById('profileDocsCount');
+  if (!pill) return;
+  try {
+    const cfg = getMediaSupabaseConfig();
+    let count = 0;
+    if (cfg) {
+      const list = await listDocsFromSupabase(cfg);
+      count = list.length;
+    } else {
+      const rows = await idbListDocs(getDocsUserFolder());
+      count = rows.length;
+    }
+    pill.textContent = `${count} ta`;
+  } catch (e) {
+    pill.textContent = '0 ta';
+  }
+}
+
+async function renderDocsFileList() {
+  const listEl = document.getElementById('docsFileList');
+  const totalEl = document.getElementById('docsTotalSizeLabel');
+  if (!listEl) return;
+
+  revokeDocsObjectUrls();
+  listEl.innerHTML = '<div class="media-empty-state">⏳ Hujjatlar yuklanmoqda...</div>';
+
+  try {
+    const docs = await fetchUserDocs();
+    const totalBytes = docs.reduce((acc, d) => acc + (d.size || 0), 0);
+    if (totalEl) {
+      totalEl.textContent = docs.length > 0
+        ? `${docs.length} ta hujjat (${formatMediaBytes(totalBytes)})`
+        : '0 ta hujjat';
+    }
+    const pill = document.getElementById('profileDocsCount');
+    if (pill) pill.textContent = `${docs.length} ta`;
+
+    if (docs.length === 0) {
+      listEl.innerHTML = '<div class="media-empty-state">📄 Hujjatlar papkasi hozircha bo\'sh. Yuqoridan PDF, DOCX yoki boshqa hujjat yuklang!</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    docs.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'media-video-card';
+      const dateStr = new Date(d.createdAt).toLocaleDateString('uz-UZ', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+      const safeName = escapeMediaHtml(d.name);
+      const sizeStr = d.size ? formatMediaBytes(d.size) : '';
+      const ext = getDocFileExtension(d.name);
+      const icon = getDocFileIcon(d.name);
+      const extPill = ext ? `<span class="doc-ext-pill">${escapeMediaHtml(ext)}</span>` : '';
+      card.innerHTML = `
+        <div class="doc-item-row">
+          <div class="doc-item-left">
+            <span class="doc-type-icon">${icon}</span>
+            <div class="media-video-info">
+              <div class="media-video-name" title="${safeName}">${safeName}</div>
+              <div class="media-video-meta">${extPill}${sizeStr ? sizeStr + ' • ' : ''}${dateStr}${d.isCloud ? ' • ☁️ Bulut' : ' • 💾 Lokal'}</div>
+            </div>
+          </div>
+          <div class="media-card-actions">
+            <a class="doc-btn-open" href="${d.viewUrl}" target="_blank" rel="noopener noreferrer">👁 Ochish</a>
+            <a class="media-btn-download" href="${d.downloadUrl}" download="${safeName}">⬇️ Yuklab olish</a>
+            <button type="button" class="media-btn-delete">🗑 O'chirish</button>
+          </div>
+        </div>
+      `;
+      const delBtn = card.querySelector('.media-btn-delete');
+      if (delBtn) {
+        delBtn.onclick = () => deleteDocFileItem(d);
+      }
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    console.error("Docs list error:", err);
+    listEl.innerHTML = `<div class="media-empty-state">⚠️ Hujjatlarni yuklashda xatolik: ${escapeMediaHtml(err.message || err)}</div>`;
+  }
+}
+
+async function deleteDocFileItem(doc) {
+  if (!confirm(`"${doc.name}" hujjatini o'chirmoqchimisiz?`)) return;
+  try {
+    const cfg = getMediaSupabaseConfig();
+    if (doc.isCloud && cfg) {
+      await deleteVideoFromSupabase(cfg, doc.id);
+    } else {
+      await idbDeleteDoc(doc.id);
+    }
+    showToastNotification("Hujjat o'chirildi.");
+    await renderDocsFileList();
   } catch (err) {
     alert(`❌ O'chirishda xatolik: ${err.message || err}`);
   }

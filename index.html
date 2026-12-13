@@ -826,13 +826,21 @@
       </div>
     </div>
 
-    <!-- Media papkasi va Tungi / Kunduzgi mavzu -->
+    <!-- Media, Hujjatlar va Tungi / Kunduzgi mavzu -->
     <div class="profile-action-group">
       <div class="action-row media-folder-row" onclick="openMediaFolderModal()" title="Media papkasini ochish">
         <div class="action-label">
           <span>📁</span>
           <span>Media</span>
           <span class="media-count-pill" id="profileMediaCount">0 ta</span>
+        </div>
+        <button type="button" class="theme-toggle-btn">Ochish →</button>
+      </div>
+      <div class="action-row docs-folder-row" onclick="openDocsFolderModal()" title="Hujjatlar papkasini ochish">
+        <div class="action-label">
+          <span>📄</span>
+          <span>Hujjatlar</span>
+          <span class="media-count-pill" id="profileDocsCount">0 ta</span>
         </div>
         <button type="button" class="theme-toggle-btn">Ochish →</button>
       </div>
@@ -921,6 +929,45 @@
       <span id="mediaTotalSizeLabel">0 ta video</span>
     </div>
     <div class="media-video-list" id="mediaVideoList"></div>
+  </div>
+</div>
+
+<!-- 4C. PROFIL HUJJATLAR PAPKASI MODALI (PDF, DOC/DOCX, XLS, PPT, TXT va boshqalar) -->
+<div class="modal-backdrop hidden" id="docsFolderModal" onclick="if(event.target===this) closeDocsFolderModal()">
+  <div class="modal-card media-modal-card">
+    <div class="modal-top">
+      <div class="media-modal-title-wrap">
+        <span class="modal-top-title" style="margin:0;">📄 Hujjatlar papkasi</span>
+        <span class="media-storage-badge is-cloud" id="docsStorageBadge">☁️ Bulut</span>
+      </div>
+      <button type="button" class="modal-close-icon" onclick="closeDocsFolderModal()">✕</button>
+    </div>
+
+    <!-- Hujjat yuklash zonasi -->
+    <div class="media-upload-zone" id="docsUploadZone" onclick="document.getElementById('docsFileInput').click()">
+      <input type="file" id="docsFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.csv,.odt,.ods,.odp,.zip,.rar,.7z,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain" class="hidden" onchange="handleDocFileSelected(event)">
+      <div class="media-upload-icon">📄</div>
+      <div class="media-upload-title">PC yoki qurilmadan hujjat yuklash</div>
+      <div class="media-upload-sub">PDF, DOCX, DOC, XLSX, PPTX, TXT va boshqa hujjatlar • Maksimal hajm: <b>50 MB</b></div>
+    </div>
+
+    <!-- Yuklash jarayoni (Progress bar) -->
+    <div class="media-progress-wrap hidden" id="docsUploadProgressWrap">
+      <div class="media-progress-meta">
+        <span id="docsUploadStatusText">Yuklanmoqda...</span>
+        <span id="docsUploadPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="docsUploadProgressBar"></div>
+      </div>
+    </div>
+
+    <!-- Yuklangan hujjatlar ro'yxati -->
+    <div class="media-list-header">
+      <span>Yuklangan hujjatlar</span>
+      <span id="docsTotalSizeLabel">0 ta hujjat</span>
+    </div>
+    <div class="media-video-list" id="docsFileList"></div>
   </div>
 </div>
 
