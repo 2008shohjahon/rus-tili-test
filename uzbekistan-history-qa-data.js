@@ -52,8 +52,8 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 11,
-    "q": "Arablar istilosiga qarshi Rofe ibn Lays qo‘zg‘oloni. 806–810-yillarda",
-    "a": "Samarqandda Xuroson noibi Ali ibn Isoning adolatsiz soliq siyosatiga qarshi arab lashkarboshisi Rofe ibn Lays boshchiligida yirik qoʻzgʻolon koʻtarildi. Uni Samarqand, Buxoro, Shosh, Fargʻona, Xorazm va Ustrushona aholisi hamda turkiy qabilalar qoʻllab- quvvatladilar. Qoʻzgʻolonni bostirishga kelgan xalifa Xorun ar-Rashid 809-yilda Tusda vafot etdi; uning oʻgʻli Maʼmun esa mahalliy zodagonlarga yon berish (xususan, Somonxudot avlodlarining yordami) va Rofe ibn Lays bilan sulh tuzish orqali 810-yilda harakatni tinchlantirdi. Asosiy atamalar lugʻati (Glossariy) ●​ Afshin — ilk oʻrta asrlarda Ustrushona viloyati hukmdorining unvoni. ●​ Asha — zardushtiylikda tartib, haqiqat va adolat timsoli. ●​ Budun (qora budun) — Turk xoqonligida oddiy xalq qatlami; Choch va Iloqda mahalliy hukmdor unvoni. ●​ Chokar — ilk oʻrta asrlar yirik yer egalarining (dehqonlarning) qurollangan harbiy posboni, koʻngilli drujina askari. ●​ Daxyupati — «Avesto»da viloyat, bir necha tumanlar birlashmasi hokimi. ●​ Dehqon — ilk oʻrta asrlarda yirik yer egasi, qishloq va qoʻrgʻonlar sohibi (aslzoda mulkdor). ●​ Ellinizm — Makedoniyalik Aleksandr yurishlaridan soʻng yunon va mahalliy Sharq madaniyatlarining oʻzaro uygʻunlashuvi davri. ●​ Garda / Kurtash — Ahamoniylar davri yozma manbalarida shoh va satraplar xoʻjaligida ishlagan uy qullari va qaram hunarmandlar. ●​ Ixshid — ilk oʻrta asrlarda Sugʻd va Fargʻona hukmdorlarining unvoni. ●​ Jizya — Arab xalifaligida islom dinini qabul qilmagan aholidan olinadigan jonboshi soligʻi. ●​ Kadivar — ilk oʻrta asrlarda yirik yer egalariga qaram boʻlgan ijarador ziroatkor. ●​ Katoykiya — Salavkiylar va Yunon-Baqtriya davrida sharqiy chegaralarda barpo etilgan yunon harbiy manzilgohi. ●​ Kavi — «Avesto»da mamlakat sardori, oliy podsho unvoni. ●​ Mikrolit — mezolit davriga xos mayda chaqmoqtosh qadama qurollar. ●​ Ossuariy — zardushtiylikda marhumlarning goʻshtdan tozalangan suyaklari saqlanadigan sopol yoki tosh idish (suyakdon). ●​ Satrap — Ahamoniylar va Salavkiylar davlatida yirik maʼmuriy-harbiy viloyat (satraplik) hokimi. ●​ Tudun — Turk xoqonligining mahalliy viloyat hokimliklaridagi soliq va nazorat vakili. ●​ Vaysa — «Avesto» va qadimgi jamiyatda erkin jamoachi dehqon va chorvadorlar (shuningdek, uy qullari kontekstida ham uchraydi). ●​ Xiroj — Arab xalifaligi va oʻrta asrlarda dehqonchilik yerlaridan olinadigan asosiy yer soligʻi. ●​ Yabgʻu (Jobgʻu) — Qangʻ va Turk xoqonligida viloyat hokimi yoki oliy hukmdor noibi unvoni."
+    "q": "Arablar istilosiga qarshi Rofe ibn Lays qo‘zg‘oloni.",
+    "a": "806–810-yillarda Samarqandda Xuroson noibi Ali ibn Isoning adolatsiz soliq siyosatiga qarshi arab lashkarboshisi Rofe ibn Lays boshchiligida yirik qoʻzgʻolon koʻtarildi. Uni Samarqand, Buxoro, Shosh, Fargʻona, Xorazm va Ustrushona aholisi hamda turkiy qabilalar qoʻllab- quvvatladilar. Qoʻzgʻolonni bostirishga kelgan xalifa Xorun ar-Rashid 809-yilda Tusda vafot etdi; uning oʻgʻli Maʼmun esa mahalliy zodagonlarga yon berish (xususan, Somonxudot avlodlarining yordami) va Rofe ibn Lays bilan sulh tuzish orqali 810-yilda harakatni tinchlantirdi. Asosiy atamalar lugʻati (Glossariy) ●​ Afshin — ilk oʻrta asrlarda Ustrushona viloyati hukmdorining unvoni. ●​ Asha — zardushtiylikda tartib, haqiqat va adolat timsoli. ●​ Budun (qora budun) — Turk xoqonligida oddiy xalq qatlami; Choch va Iloqda mahalliy hukmdor unvoni. ●​ Chokar — ilk oʻrta asrlar yirik yer egalarining (dehqonlarning) qurollangan harbiy posboni, koʻngilli drujina askari. ●​ Daxyupati — «Avesto»da viloyat, bir necha tumanlar birlashmasi hokimi. ●​ Dehqon — ilk oʻrta asrlarda yirik yer egasi, qishloq va qoʻrgʻonlar sohibi (aslzoda mulkdor). ●​ Ellinizm — Makedoniyalik Aleksandr yurishlaridan soʻng yunon va mahalliy Sharq madaniyatlarining oʻzaro uygʻunlashuvi davri. ●​ Garda / Kurtash — Ahamoniylar davri yozma manbalarida shoh va satraplar xoʻjaligida ishlagan uy qullari va qaram hunarmandlar. ●​ Ixshid — ilk oʻrta asrlarda Sugʻd va Fargʻona hukmdorlarining unvoni. ●​ Jizya — Arab xalifaligida islom dinini qabul qilmagan aholidan olinadigan jonboshi soligʻi. ●​ Kadivar — ilk oʻrta asrlarda yirik yer egalariga qaram boʻlgan ijarador ziroatkor. ●​ Katoykiya — Salavkiylar va Yunon-Baqtriya davrida sharqiy chegaralarda barpo etilgan yunon harbiy manzilgohi. ●​ Kavi — «Avesto»da mamlakat sardori, oliy podsho unvoni. ●​ Mikrolit — mezolit davriga xos mayda chaqmoqtosh qadama qurollar. ●​ Ossuariy — zardushtiylikda marhumlarning goʻshtdan tozalangan suyaklari saqlanadigan sopol yoki tosh idish (suyakdon). ●​ Satrap — Ahamoniylar va Salavkiylar davlatida yirik maʼmuriy-harbiy viloyat (satraplik) hokimi. ●​ Tudun — Turk xoqonligining mahalliy viloyat hokimliklaridagi soliq va nazorat vakili. ●​ Vaysa — «Avesto» va qadimgi jamiyatda erkin jamoachi dehqon va chorvadorlar (shuningdek, uy qullari kontekstida ham uchraydi). ●​ Xiroj — Arab xalifaligi va oʻrta asrlarda dehqonchilik yerlaridan olinadigan asosiy yer soligʻi. ●​ Yabgʻu (Jobgʻu) — Qangʻ va Turk xoqonligida viloyat hokimi yoki oliy hukmdor noibi unvoni."
   },
   {
     "num": 12,
@@ -92,23 +92,23 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 19,
-    "q": "Davlatchilik kelib chiqishiga doir patremonial va shartnomaviy nazariyalar. Patrimonial nazariya",
-    "a": "(A. Galler) davlat hokimiyatini yerga boʻlgan xususiy mulkchilik huquqidan (lotincha patrimonium ) kelib chiqqan deb izohlaydi — yer egasi shu yerda yashovchilar ustidan ham hukmronlik qiladi. Shartnomaviy nazariya (T. Gobbs, J. Lokk, J. J. Russo, Sh. Monteske) esa davlatni odamlarning tartib va xavfsizlikni taʼminlash uchun oʻz huquqlarining bir qismini topshirish asosida tuzgan ongli ijtimoiy shartnomasi mahsuli deb biladi."
+    "q": "Davlatchilik kelib chiqishiga doir patremonial va shartnomaviy nazariyalar.",
+    "a": "Patrimonial nazariya (A. Galler) davlat hokimiyatini yerga boʻlgan xususiy mulkchilik huquqidan (lotincha patrimonium ) kelib chiqqan deb izohlaydi — yer egasi shu yerda yashovchilar ustidan ham hukmronlik qiladi. Shartnomaviy nazariya (T. Gobbs, J. Lokk, J. J. Russo, Sh. Monteske) esa davlatni odamlarning tartib va xavfsizlikni taʼminlash uchun oʻz huquqlarining bir qismini topshirish asosida tuzgan ongli ijtimoiy shartnomasi mahsuli deb biladi."
   },
   {
     "num": 20,
-    "q": "Davlatchilik kelib chiqishiga doir psixologik va sinfiy nazariyalar. Psixologik nazariya",
-    "a": "(L. Petrajitskiy, Z. Freyd, G. Tard) davlatning paydo boʻlishini inson ruhiyatidagi jamoaviy himoya ehtiyoji, obroʻli yoʻlboshchilarga ergashish va itoat etish istagi bilan bogʻlaydi. Sinfiy (marksistik) nazariya (K. Marks, F. Engels, V. Lenin) esa davlatni xususiy mulk va qarama-qarshi sinflar kurashi natijasida bir sinfning boshqasini ezish quroli sifatida talqin qiladi; zamonaviy Oʻzbekiston tarixshunosligi bu biryoqlama qarashni tanqidiy qayta koʻrib chiqqan."
+    "q": "Davlatchilik kelib chiqishiga doir psixologik va sinfiy nazariyalar.",
+    "a": "Psixologik nazariya (L. Petrajitskiy, Z. Freyd, G. Tard) davlatning paydo boʻlishini inson ruhiyatidagi jamoaviy himoya ehtiyoji, obroʻli yoʻlboshchilarga ergashish va itoat etish istagi bilan bogʻlaydi. Sinfiy (marksistik) nazariya (K. Marks, F. Engels, V. Lenin) esa davlatni xususiy mulk va qarama-qarshi sinflar kurashi natijasida bir sinfning boshqasini ezish quroli sifatida talqin qiladi; zamonaviy Oʻzbekiston tarixshunosligi bu biryoqlama qarashni tanqidiy qayta koʻrib chiqqan."
   },
   {
     "num": 21,
-    "q": "Davlatchilik kelib chiqishiga doir teologik va patriarxal nazariyalar. Teologik nazariya",
-    "a": "(Foma Akvinskiy, Jozef Mestr) davlat va hukmdor hokimiyatini ilohiy iroda (Xudo) yaratgan deb hisoblaydi va teokratik boshqaruvni yoqlaydi. Patriarxal nazariya (Arastu, R. Filmer) esa davlatni oilaning tabiiy ravishda kattalashib, urugʻ va xalqqa aylanishi natijasi deb tushuntiradi hamda podshoni xalqning gʻamxoʻr «otasi»ga qiyoslaydi."
+    "q": "Davlatchilik kelib chiqishiga doir teologik va patriarxal nazariyalar.",
+    "a": "Teologik nazariya (Foma Akvinskiy, Jozef Mestr) davlat va hukmdor hokimiyatini ilohiy iroda (Xudo) yaratgan deb hisoblaydi va teokratik boshqaruvni yoqlaydi. Patriarxal nazariya (Arastu, R. Filmer) esa davlatni oilaning tabiiy ravishda kattalashib, urugʻ va xalqqa aylanishi natijasi deb tushuntiradi hamda podshoni xalqning gʻamxoʻr «otasi»ga qiyoslaydi."
   },
   {
     "num": 22,
-    "q": "Davlatchilik kelib chiqishiga doir zo‘ravonlik va irrigatsiya nazariyalari. Zoʻravonlik nazariyasi",
-    "a": "(E. Dyuring, L. Gumplovich, K. Kautskiy) davlat kuchli harbiy qabilalarning kuchsiz qabilalarni bosib olishi va ularni itoatda tutish uchun majburlov apparati yaratishi natijasida paydo boʻlgan deb hisoblaydi. Irrigatsiya nazariyasi (K. Vittfogel) esa Sharqning qurgʻoqchil agrar hududlarida yirik sunʼiy sugʻorish kanallarini qurish va suvni markazlashgan holda taqsimlash zarurati kuchli davlat hokimiyatini yuzaga keltirganini uqtiradi."
+    "q": "Davlatchilik kelib chiqishiga doir zo‘ravonlik va irrigatsiya nazariyalari.",
+    "a": "Zoʻravonlik nazariyasi (E. Dyuring, L. Gumplovich, K. Kautskiy) davlat kuchli harbiy qabilalarning kuchsiz qabilalarni bosib olishi va ularni itoatda tutish uchun majburlov apparati yaratishi natijasida paydo boʻlgan deb hisoblaydi. Irrigatsiya nazariyasi (K. Vittfogel) esa Sharqning qurgʻoqchil agrar hududlarida yirik sunʼiy sugʻorish kanallarini qurish va suvni markazlashgan holda taqsimlash zarurati kuchli davlat hokimiyatini yuzaga keltirganini uqtiradi."
   },
   {
     "num": 23,
@@ -177,8 +177,8 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 36,
-    "q": "G‘arbiy Turk xoqonligi davrida Ustrushona. Ustrushona",
-    "a": "(Sirdaryoning oʻrta oqimi janubida, hozirgi Jizzax va Sirdaryo viloyatlari hamda Oʻratepa hududi) Sugʻd bilan Fargʻona va Choch oʻrtasidagi muhim strategik savdo chorrahasida joylashgan edi. Ustrushonani mahalliy hukmdorlar sulolasi — afshin lar idora qilgan. Ular Gʻarbiy Turk xoqonligiga siyosiy jihatdan tobe boʻlib, oʻz mustaqil qoʻrgʻonlari, mudofaa istehkomlari va sugʻorma dehqonchilik xoʻjaligiga ega edilar."
+    "q": "G‘arbiy Turk xoqonligi davrida Ustrushona.",
+    "a": "Ustrushona (Sirdaryoning oʻrta oqimi janubida, hozirgi Jizzax va Sirdaryo viloyatlari hamda Oʻratepa hududi) Sugʻd bilan Fargʻona va Choch oʻrtasidagi muhim strategik savdo chorrahasida joylashgan edi. Ustrushonani mahalliy hukmdorlar sulolasi — afshin lar idora qilgan. Ular Gʻarbiy Turk xoqonligiga siyosiy jihatdan tobe boʻlib, oʻz mustaqil qoʻrgʻonlari, mudofaa istehkomlari va sugʻorma dehqonchilik xoʻjaligiga ega edilar."
   },
   {
     "num": 37,
@@ -212,8 +212,8 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 43,
-    "q": "Kidariylar davlatining siyosiy tarixi. V asrning 20-yillarida",
-    "a": "Sirdaryo va Orol boʻylari orqali Oʻrta Osiyoga yuyechji-toxarlar avlodi boʻlgan kidariylar (hukmdori Kidar nomi bilan) kirib keldi. Ular Sugʻdiyona va Amudaryo boʻylarini egallab, Balx shahrini poytaxt qildilar. Biroq Eron sosoniylari bilan toʻxtovsiz urushlar (456-yilgi magʻlubiyat) va shimoldan kelayotgan eftaliylar bosimi natijasida kidariylar Shimoliy Hindistonga chekinishga majbur boʻlib, u yerda 75 yilcha hukmronlik qilganlar."
+    "q": "Kidariylar davlatining siyosiy tarixi.",
+    "a": "V asrning 20-yillarida Sirdaryo va Orol boʻylari orqali Oʻrta Osiyoga yuyechji-toxarlar avlodi boʻlgan kidariylar (hukmdori Kidar nomi bilan) kirib keldi. Ular Sugʻdiyona va Amudaryo boʻylarini egallab, Balx shahrini poytaxt qildilar. Biroq Eron sosoniylari bilan toʻxtovsiz urushlar (456-yilgi magʻlubiyat) va shimoldan kelayotgan eftaliylar bosimi natijasida kidariylar Shimoliy Hindistonga chekinishga majbur boʻlib, u yerda 75 yilcha hukmronlik qilganlar."
   },
   {
     "num": 44,
@@ -362,8 +362,8 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 73,
-    "q": "O‘zbekiston tarixini o‘rganishda etnografik va lingvistik manbalarning o‘rni. Etnografik manbalar",
-    "a": "xalqning azaliy turmush tarzi, xoʻjalik yuritish anʼanalari, kiyim- kechagi, urf-odatlari va marosimlarini oʻrganish orqali qadimgi davr hayotini tiklashga yordam beradi. Lingvistik manbalar esa oʻlik va tirik tillar (sugʻd, xorazmiy, baqtriy, qadimgi turkiy tillar) hamda toponimika (joy nomlari) maʼlumotlarini tahlil qilib, xalqlarning kelib chiqishi (etnogenez) va qadimgi migratsiyalarni aniqlashda beqiyos oʻrin tutadi."
+    "q": "O‘zbekiston tarixini o‘rganishda etnografik va lingvistik manbalarning o‘rni.",
+    "a": "Etnografik manbalar xalqning azaliy turmush tarzi, xoʻjalik yuritish anʼanalari, kiyim- kechagi, urf-odatlari va marosimlarini oʻrganish orqali qadimgi davr hayotini tiklashga yordam beradi. Lingvistik manbalar esa oʻlik va tirik tillar (sugʻd, xorazmiy, baqtriy, qadimgi turkiy tillar) hamda toponimika (joy nomlari) maʼlumotlarini tahlil qilib, xalqlarning kelib chiqishi (etnogenez) va qadimgi migratsiyalarni aniqlashda beqiyos oʻrin tutadi."
   },
   {
     "num": 74,
@@ -372,8 +372,8 @@ const uzbekistanHistoryQaData = [
   },
   {
     "num": 75,
-    "q": "O‘zbekiston tarixini o‘rganishda moddiy va yozma manbalarning ahamiyati. Moddiy manbalar",
-    "a": "(tosh va metall qurollar, sopol idishlar, qoʻrgʻon va shahar qoldiqlari) yozuv paydo boʻlishidan oldingi davrlarni oʻrganishda yagona va bevosita ashyoviy dalil hisoblanadi. Yozma manbalar esa moddiy topilmalarni aniq sanalar, hukmdorlar nomi, siyosiy bitimlar va gʻoyaviy mazmun bilan toʻldiradi. Shu bois har ikki manba turini uygʻunlikda oʻrganish tarixiy haqiqatni toʻliq tiklash imkonini beradi."
+    "q": "O‘zbekiston tarixini o‘rganishda moddiy va yozma manbalarning ahamiyati.",
+    "a": "Moddiy manbalar (tosh va metall qurollar, sopol idishlar, qoʻrgʻon va shahar qoldiqlari) yozuv paydo boʻlishidan oldingi davrlarni oʻrganishda yagona va bevosita ashyoviy dalil hisoblanadi. Yozma manbalar esa moddiy topilmalarni aniq sanalar, hukmdorlar nomi, siyosiy bitimlar va gʻoyaviy mazmun bilan toʻldiradi. Shu bois har ikki manba turini uygʻunlikda oʻrganish tarixiy haqiqatni toʻliq tiklash imkonini beradi."
   },
   {
     "num": 76,
