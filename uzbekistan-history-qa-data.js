@@ -8,7 +8,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 2,
     "q": "Ahamoniylar davrida O‘rta Osiyodagi davlat boshqaruvi.",
-    "a": "Satrapliklarni shoh tayinlagan noiblar — satraplar boshqargan (ular koʻpincha Ahamoniylar sulolasidan boʻlgan, masalan, Baqtriyada Smerdis, Masist). Satrap viloyat xavfsizligi, harbiy yurishlarga askar yuborish va soliq yigʻishga masʼul boʻlgan. Ularning faoliyatini «shoh koʻzlari va quloqlari» deb atalgan maxsus taftishchilar nazorat qilgan. Joylarda esa viloyat-tuman hokimlari va qishloq oqsoqollari mahalliy boshqaruvni saqlab qolgan."
+    "a": "Satrapliklarni shoh tayinlagan noiblar — satraplar boshqargan (ular koʻpincha Ahamoniylar sulolasidan boʻlgan, masalan, Baqtriyada Smerdis, Masist). Satrap viloyat xavfsizligi, harbiy yurishlarga askar yuborish va soliq yigʻishga masʼul boʻlgan. Ularning faoliyatini «shoh koʻzlari va quloqlari» deb atalgan maxsus taftishchilar nazorat qilgan. Joylarda esa viloyat-tuman hokimlari va qishloq oqsoqollari mahalliy boshqaruvni saqlab qolgan.\n• Atama — Satrap — Ahamoniylar va Salavkiylar davlatida yirik maʼmuriy-harbiy viloyat (satraplik) hokimi."
   },
   {
     "num": 3,
@@ -18,7 +18,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 4,
     "q": "Ahamoniylar davrida O‘rta Osiyodagi ijtimoiy-iqtisodiy hayot.",
-    "a": "Vohalarda sugʻorma dehqonchilik, dashtlarda chorvachilik, shaharlarda hunarmandchilik rivojlangan. Aholi kumush va natural soliqlar toʻlagan; tovar-pul munosabatlarida fors darik (oltin) va sigl (kumush) tangalari muomalada boʻlgan («Amudaryo xazinasi» dalili). «Shoh yoʻli», «Lojuvard yoʻli» va «Oltin yoʻl» boʻylab savdo kuchaygan. Jamiyatda quldorlik sust boʻlib, asosiy ishlab chiqaruvchi kuch vaysa (erkin jamoachi)lar boʻlgan; uy qullari esa garda va kurtash deb atalgan."
+    "a": "Vohalarda sugʻorma dehqonchilik, dashtlarda chorvachilik, shaharlarda hunarmandchilik rivojlangan. Aholi kumush va natural soliqlar toʻlagan; tovar-pul munosabatlarida fors darik (oltin) va sigl (kumush) tangalari muomalada boʻlgan («Amudaryo xazinasi» dalili). «Shoh yoʻli», «Lojuvard yoʻli» va «Oltin yoʻl» boʻylab savdo kuchaygan. Jamiyatda quldorlik sust boʻlib, asosiy ishlab chiqaruvchi kuch vaysa (erkin jamoachi)lar boʻlgan; uy qullari esa garda va kurtash deb atalgan.\n• Atama — Garda / Kurtash — Ahamoniylar davri yozma manbalarida shoh va satraplar xoʻjaligida ishlagan uy qullari va qaram hunarmandlar."
   },
   {
     "num": 5,
@@ -33,12 +33,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 7,
     "q": "Arablar istilosi va uning oqibatlari.",
-    "a": "715-yilga kelib Movarounnahr toʻliq Arab xalifaligi tarkibiga kiritildi va viloyatlarga arab amirlari tayinlandi. Istilo jarayonida koʻplab shaharlar vayron qilindi, mahalliy yozuvlardagi nodir kitoblar va zardushtiy-buddaviy ibodatxonalar yoʻq qilindi (Beruniy guvohligi). Biroq keyinchalik mintaqada siyosiy barqarorlik oʻrnatilib, islom madaniyati, arab yozuvi va xalifalikning yagona ilm-fan makoniga qoʻshilish imkoniyati yuzaga keldi."
+    "a": "715-yilga kelib Movarounnahr toʻliq Arab xalifaligi tarkibiga kiritildi va viloyatlarga arab amirlari tayinlandi. Istilo jarayonida koʻplab shaharlar vayron qilindi, mahalliy yozuvlardagi nodir kitoblar va zardushtiy-buddaviy ibodatxonalar yoʻq qilindi (Beruniy guvohligi). Biroq keyinchalik mintaqada siyosiy barqarorlik oʻrnatilib, islom madaniyati, arab yozuvi va xalifalikning yagona ilm-fan makoniga qoʻshilish imkoniyati yuzaga keldi.\n• Umumiy xulosa (Arab xalifaligi istilosi, ijtimoiy-iqtisodiy hayot va ozodlik kurashlari): VII asrning ikkinchi yarmi va VIII asr boshlarida Arab xalifaligi Oʻrta Osiyoni (arabcha Movarounnahr — «daryoning narigi tomoni») bosib olib, mintaqaga islom dini va yangi soliq- boshqaruv tizimini olib kirdi. Istilochilarning zulmi va ogʻir soliq siyosatiga qarshi mahalliy xalqlar Abu Muslim, Muqanna va Rofe ibn Lays boshchiligida yirik ozodlik qoʻzgʻolonlarini koʻtardilar."
   },
   {
     "num": 8,
     "q": "Arablar istilosidan so‘ng O‘rta Osiyodagi ijtimoiy-iqtisodiy hayot.",
-    "a": "Movarounnahr Marvdagi Xuroson noibiga boʻysundirilib, mahalliy «dehqon»lar va hokimlar siyosiy jihatdan xalifalikka itoat etgan holda oʻz yer-mulklarini saqlab qoldilar (boshqaruvda Devon ad-dar va Devon al-xaraj faoliyat yuritgan). Soliq tizimida sosoniylar tartibiga asoslangan qavonin (mukatiʼa) , maqosima (hosil ulushi), misoxa (yer hajmiga qarab), xiroj (yer soligʻi — hosilning 1/3 qismigacha), ushr (10%), zakot (2,5%) va gʻayrimusulmonlardan olinadigan jon soligʻi — jizya joriy etildi."
+    "a": "Movarounnahr Marvdagi Xuroson noibiga boʻysundirilib, mahalliy «dehqon»lar va hokimlar siyosiy jihatdan xalifalikka itoat etgan holda oʻz yer-mulklarini saqlab qoldilar (boshqaruvda Devon ad-dar va Devon al-xaraj faoliyat yuritgan). Soliq tizimida sosoniylar tartibiga asoslangan qavonin (mukatiʼa) , maqosima (hosil ulushi), misoxa (yer hajmiga qarab), xiroj (yer soligʻi — hosilning 1/3 qismigacha), ushr (10%), zakot (2,5%) va gʻayrimusulmonlardan olinadigan jon soligʻi — jizya joriy etildi.\n• Atama — Jizya — Arab xalifaligida islom dinini qabul qilmagan aholidan olinadigan jonboshi soligʻi.\n• Atama — Xiroj — Arab xalifaligi va oʻrta asrlarda dehqonchilik yerlaridan olinadigan asosiy yer soligʻi."
   },
   {
     "num": 9,
@@ -53,7 +53,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 11,
     "q": "Arablar istilosiga qarshi Rofe ibn Lays qo‘zg‘oloni.",
-    "a": "806–810-yillarda Samarqandda Xuroson noibi Ali ibn Isoning adolatsiz soliq siyosatiga qarshi arab lashkarboshisi Rofe ibn Lays boshchiligida yirik qoʻzgʻolon koʻtarildi. Uni Samarqand, Buxoro, Shosh, Fargʻona, Xorazm va Ustrushona aholisi hamda turkiy qabilalar qoʻllab- quvvatladilar. Qoʻzgʻolonni bostirishga kelgan xalifa Xorun ar-Rashid 809-yilda Tusda vafot etdi; uning oʻgʻli Maʼmun esa mahalliy zodagonlarga yon berish (xususan, Somonxudot avlodlarining yordami) va Rofe ibn Lays bilan sulh tuzish orqali 810-yilda harakatni tinchlantirdi. Asosiy atamalar lugʻati (Glossariy) ●​ Afshin — ilk oʻrta asrlarda Ustrushona viloyati hukmdorining unvoni. ●​ Asha — zardushtiylikda tartib, haqiqat va adolat timsoli. ●​ Budun (qora budun) — Turk xoqonligida oddiy xalq qatlami; Choch va Iloqda mahalliy hukmdor unvoni. ●​ Chokar — ilk oʻrta asrlar yirik yer egalarining (dehqonlarning) qurollangan harbiy posboni, koʻngilli drujina askari. ●​ Daxyupati — «Avesto»da viloyat, bir necha tumanlar birlashmasi hokimi. ●​ Dehqon — ilk oʻrta asrlarda yirik yer egasi, qishloq va qoʻrgʻonlar sohibi (aslzoda mulkdor). ●​ Ellinizm — Makedoniyalik Aleksandr yurishlaridan soʻng yunon va mahalliy Sharq madaniyatlarining oʻzaro uygʻunlashuvi davri. ●​ Garda / Kurtash — Ahamoniylar davri yozma manbalarida shoh va satraplar xoʻjaligida ishlagan uy qullari va qaram hunarmandlar. ●​ Ixshid — ilk oʻrta asrlarda Sugʻd va Fargʻona hukmdorlarining unvoni. ●​ Jizya — Arab xalifaligida islom dinini qabul qilmagan aholidan olinadigan jonboshi soligʻi. ●​ Kadivar — ilk oʻrta asrlarda yirik yer egalariga qaram boʻlgan ijarador ziroatkor. ●​ Katoykiya — Salavkiylar va Yunon-Baqtriya davrida sharqiy chegaralarda barpo etilgan yunon harbiy manzilgohi. ●​ Kavi — «Avesto»da mamlakat sardori, oliy podsho unvoni. ●​ Mikrolit — mezolit davriga xos mayda chaqmoqtosh qadama qurollar. ●​ Ossuariy — zardushtiylikda marhumlarning goʻshtdan tozalangan suyaklari saqlanadigan sopol yoki tosh idish (suyakdon). ●​ Satrap — Ahamoniylar va Salavkiylar davlatida yirik maʼmuriy-harbiy viloyat (satraplik) hokimi. ●​ Tudun — Turk xoqonligining mahalliy viloyat hokimliklaridagi soliq va nazorat vakili. ●​ Vaysa — «Avesto» va qadimgi jamiyatda erkin jamoachi dehqon va chorvadorlar (shuningdek, uy qullari kontekstida ham uchraydi). ●​ Xiroj — Arab xalifaligi va oʻrta asrlarda dehqonchilik yerlaridan olinadigan asosiy yer soligʻi. ●​ Yabgʻu (Jobgʻu) — Qangʻ va Turk xoqonligida viloyat hokimi yoki oliy hukmdor noibi unvoni."
+    "a": "806–810-yillarda Samarqandda Xuroson noibi Ali ibn Isoning adolatsiz soliq siyosatiga qarshi arab lashkarboshisi Rofe ibn Lays boshchiligida yirik qoʻzgʻolon koʻtarildi. Uni Samarqand, Buxoro, Shosh, Fargʻona, Xorazm va Ustrushona aholisi hamda turkiy qabilalar qoʻllab- quvvatladilar. Qoʻzgʻolonni bostirishga kelgan xalifa Xorun ar-Rashid 809-yilda Tusda vafot etdi; uning oʻgʻli Maʼmun esa mahalliy zodagonlarga yon berish (xususan, Somonxudot avlodlarining yordami) va Rofe ibn Lays bilan sulh tuzish orqali 810-yilda harakatni tinchlantirdi."
   },
   {
     "num": 12,
@@ -88,7 +88,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 18,
     "q": "Bronza davriga oid O‘rta Osiyodagi manzilgohlar.",
-    "a": "Oʻzbekiston hududida bronza davrining eng yirik yodgorliklari Surxondaryodagi Sopollitepa va Jarqoʻton (ilk shaharsozlik markazi va Olov ibodatxonasi) hisoblanadi. Shuningdek, Quyi Amudaryoda Tozabogʻyob va Amirobod , Quyi Zarafshonda Zamonbobo , Yuqori Zarafshonda Sarazm , Fargʻona vodiysida esa Chust va Dalvarzin manzilgohlari keng tadqiq etilgan. 3. Davlatchilik nazariyalari va Oʻrta Osiyodagi ilk davlatlar Ishlab chiqaruvchi xoʻjalikning taraqqiyoti, sunʼiy sugʻorish tizimlarining barpo etilishi va jamoalar oʻrtasidagi ijtimoiy-mulkiy tabaqalanish Oʻrta Osiyoda ilk davlatlarning shakllanishiga zamin yaratdi. Tarix va huquq fanida davlatning kelib chiqishini turlicha izohlovchi nazariyalar mavjud boʻlib, mintaqaning oʻzida ilk temir davrida Qadimgi Baqtriya, Sugʻdiyona, Xorazm va sak-massagetlar uyushmalari vujudga kelgan."
+    "a": "Oʻzbekiston hududida bronza davrining eng yirik yodgorliklari Surxondaryodagi Sopollitepa va Jarqoʻton (ilk shaharsozlik markazi va Olov ibodatxonasi) hisoblanadi. Shuningdek, Quyi Amudaryoda Tozabogʻyob va Amirobod , Quyi Zarafshonda Zamonbobo , Yuqori Zarafshonda Sarazm , Fargʻona vodiysida esa Chust va Dalvarzin manzilgohlari keng tadqiq etilgan."
   },
   {
     "num": 19,
@@ -128,12 +128,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 26,
     "q": "Eftaliylar davrida ijtimoiy-iqtisodiy hayot.",
-    "a": "Eftaliylar davrida yerga egalik qilish munosabatlari tubdan oʻzgardi: sugʻorish inshootlari (Dargʻom, Zogʻariq, Boʻzsuv) yonidagi yerlarni egallagan yirik zamindor **«dehqon»**lar tabaqasi, ularga qaram ijarador **«kadivar»**lar hamda erkin ziroatchi **«kashovarz»**lar shakllandi. Hunarmandchilik (mashhur «kamoni chochiy» yoylari), savdo (Poykand — «Madinat at-tujjor» , Varaxsha, Berkutqalʼa) rivojlanib, Buxoro, Sugʻd va Xorazm tangalari muomalada boʻldi. 9. Turk xoqonligi va Gʻarbiy Turk xoqonligi davrida Oʻrta Osiyo VI asr oʻrtalarida Oltoy va Markaziy Osiyoda tashkil topgan Turk xoqonligi qisqa vaqt ichida Oʻrta Osiyo yerlarini oʻz tarkibiga qoʻshib oldi. 603-yilda xoqonlik ikkiga boʻlingach, mintaqa Gʻarbiy Turk xoqonligi tarkibida rivojlanib, mahalliy hokimliklar (Choch, Iloq, Ustrushona, Fargʻona, Xorazm, Sugʻd) oʻziga xos boshqaruv va yuksak madaniyatni saqlab qoldilar."
+    "a": "Eftaliylar davrida yerga egalik qilish munosabatlari tubdan oʻzgardi: sugʻorish inshootlari (Dargʻom, Zogʻariq, Boʻzsuv) yonidagi yerlarni egallagan yirik zamindor **«dehqon»**lar tabaqasi, ularga qaram ijarador **«kadivar»**lar hamda erkin ziroatchi **«kashovarz»**lar shakllandi. Hunarmandchilik (mashhur «kamoni chochiy» yoylari), savdo (Poykand — «Madinat at-tujjor» , Varaxsha, Berkutqalʼa) rivojlanib, Buxoro, Sugʻd va Xorazm tangalari muomalada boʻldi.\n• Atama — Chokar — ilk oʻrta asrlar yirik yer egalarining (dehqonlarning) qurollangan harbiy posboni, koʻngilli drujina askari."
   },
   {
     "num": 27,
     "q": "Eng qadimgi odamlarning turmushi va tirikchiligi.",
-    "a": "Eng qadimgi odamlar tabiat kuchlariga toʻliq bogʻliq boʻlib, ibtidoiy toʻda boʻlib yashaganlar. Ularning asosiy tirikchiligi oʻzlashtiruvchi xoʻjalik — oʻsimlik ildizlari va mevalarni yigʻish (termachilik) hamda jamoaviy ovchilikdan iborat edi. Dastlabki qurollari uchi oʻtkirlangan toshlar (chopperlar) va daraxt shoxlaridan yasalgan soʻyil-tayoqlar boʻlgan; olovdan foydalanishni oʻzlashtirish ularning yashovchanligini keskin oshirgan."
+    "a": "Eng qadimgi odamlar tabiat kuchlariga toʻliq bogʻliq boʻlib, ibtidoiy toʻda boʻlib yashaganlar. Ularning asosiy tirikchiligi oʻzlashtiruvchi xoʻjalik — oʻsimlik ildizlari va mevalarni yigʻish (termachilik) hamda jamoaviy ovchilikdan iborat edi. Dastlabki qurollari uchi oʻtkirlangan toshlar (chopperlar) va daraxt shoxlaridan yasalgan soʻyil-tayoqlar boʻlgan; olovdan foydalanishni oʻzlashtirish ularning yashovchanligini keskin oshirgan.\n• Umumiy xulosa (Ibtidoiy jamoa tuzumi: Tosh va Bronza davrlari): Oʻrta Osiyo eng qadimgi odamlar yashagan va antropogenez jarayoni kechgan muhim hududlardan biridir. Tosh davrining paleolit, mezolit, neolit va eneolit bosqichlarida insoniyat oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilik) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilik) oʻtdi, bronza davrida esa metallurgiya rivojlanib, ilk shaharsozlik madaniyati vujudga keldi."
   },
   {
     "num": 28,
@@ -153,7 +153,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 31,
     "q": "Fors davlatining tashkil topishi va O‘rta Osiyoga dastlabki yurishlari.",
-    "a": "Mil. avv. 558- yilda Fors podshosi Kir II Midiya hukmronligini agʻdarib, qudratli Ahamoniylar davlatiga asos soldi. Mil. avv. 545–540-yillarda Kir II sharqqa yurish qilib, Parfiya, Margʻiyona, Baqtriya va Sugʻdiyonani boʻysundirdi (baqtriyaliklar bilan urushda murosa yoʻli bilan boʻysunishga erishilgan). Koʻchmanchilardan himoyalanish uchun Sirdaryo boʻyida Kurushkat (Kiropolis) qalʼasini bunyod ettirdi."
+    "a": "Mil. avv. 558- yilda Fors podshosi Kir II Midiya hukmronligini agʻdarib, qudratli Ahamoniylar davlatiga asos soldi. Mil. avv. 545–540-yillarda Kir II sharqqa yurish qilib, Parfiya, Margʻiyona, Baqtriya va Sugʻdiyonani boʻysundirdi (baqtriyaliklar bilan urushda murosa yoʻli bilan boʻysunishga erishilgan). Koʻchmanchilardan himoyalanish uchun Sirdaryo boʻyida Kurushkat (Kiropolis) qalʼasini bunyod ettirdi.\n• Umumiy xulosa (Oʻrta Osiyo Ahamoniylar davlati tarkibida): Miloddan avvalgi VI asr oʻrtalarida Eron janubida tashkil topgan Ahamoniylar imperiyasi Oʻrta Osiyo xalqlarining mustaqil davlatchilik taraqqiyotida uzilish yasadi. Biroq Toʻmaris va Shiroq kabi qahramonlar boshchiligidagi ozodlik kurashlari mahalliy xalqlarning erksevar ruhini koʻrsatdi; shu bilan birga, imperiya tarkibida maʼmuriy satrapliklar, yagona soliq tizimi va xalqaro savdo yoʻllari rivojlandi."
   },
   {
     "num": 32,
@@ -163,12 +163,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 33,
     "q": "G‘arbiy Turk xoqonligi davrida diniy eʼtiqodlar.",
-    "a": "Xoqonlikda turli dinlar erkin rivojlangan: oʻtroq aholi orasida zardushtiylik (Xorazm, Sugʻd, Choch) yetakchi boʻlgan, Toxariston, Fargʻona va Yettisuvda buddaviylik (Quva, Termiz, Balx ibodatxonalari), shuningdek nasroniylik va moniylik tarqalgan. Koʻchmanchi turkiylar esa Tangrichilik (osmon xudosi Koʻk Tangriga, Quyoshga va ajdodlar ruhiga sigʻinish) hamda shomonlik eʼtiqodlariga amal qilganlar. 10. Arab xalifaligi istilosi, ijtimoiy-iqtisodiy hayot va ozodlik kurashlari VII asrning ikkinchi yarmi va VIII asr boshlarida Arab xalifaligi Oʻrta Osiyoni (arabcha Movarounnahr — «daryoning narigi tomoni») bosib olib, mintaqaga islom dini va yangi soliq- boshqaruv tizimini olib kirdi. Istilochilarning zulmi va ogʻir soliq siyosatiga qarshi mahalliy xalqlar Abu Muslim, Muqanna va Rofe ibn Lays boshchiligida yirik ozodlik qoʻzgʻolonlarini koʻtardilar."
+    "a": "Xoqonlikda turli dinlar erkin rivojlangan: oʻtroq aholi orasida zardushtiylik (Xorazm, Sugʻd, Choch) yetakchi boʻlgan, Toxariston, Fargʻona va Yettisuvda buddaviylik (Quva, Termiz, Balx ibodatxonalari), shuningdek nasroniylik va moniylik tarqalgan. Koʻchmanchi turkiylar esa Tangrichilik (osmon xudosi Koʻk Tangriga, Quyoshga va ajdodlar ruhiga sigʻinish) hamda shomonlik eʼtiqodlariga amal qilganlar."
   },
   {
     "num": 34,
     "q": "G‘arbiy Turk xoqonligi davrida Farg‘ona, Xorazm va Choch.",
-    "a": "Bu davrda Fargʻona ( ixshid lar boshqaruvi), Xorazm ( Afrigʻiy xorazmshohlar) va Choch xoqonlikka boj toʻlab turuvchi yarim mustaqil mulklar sifatida rivojlandi. Fargʻonada Koson, Quva, Axsikent, Isfara , Chochda esa Binkat (Toshkent) kabi shaharlar yuksaldi. Xitoy sayyohi Syuan Tsin (VII asr 30-yillari) Choch va Fargʻona vohalarining obodligi, bogʻ-rogʻlari hamda Xitoy bilan faol savdo aloqalarini alohida qayd etgan."
+    "a": "Bu davrda Fargʻona ( ixshid lar boshqaruvi), Xorazm ( Afrigʻiy xorazmshohlar) va Choch xoqonlikka boj toʻlab turuvchi yarim mustaqil mulklar sifatida rivojlandi. Fargʻonada Koson, Quva, Axsikent, Isfara , Chochda esa Binkat (Toshkent) kabi shaharlar yuksaldi. Xitoy sayyohi Syuan Tsin (VII asr 30-yillari) Choch va Fargʻona vohalarining obodligi, bogʻ-rogʻlari hamda Xitoy bilan faol savdo aloqalarini alohida qayd etgan.\n• Atama — Ixshid — ilk oʻrta asrlarda Sugʻd va Fargʻona hukmdorlarining unvoni."
   },
   {
     "num": 35,
@@ -178,7 +178,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 36,
     "q": "G‘arbiy Turk xoqonligi davrida Ustrushona.",
-    "a": "Ustrushona (Sirdaryoning oʻrta oqimi janubida, hozirgi Jizzax va Sirdaryo viloyatlari hamda Oʻratepa hududi) Sugʻd bilan Fargʻona va Choch oʻrtasidagi muhim strategik savdo chorrahasida joylashgan edi. Ustrushonani mahalliy hukmdorlar sulolasi — afshin lar idora qilgan. Ular Gʻarbiy Turk xoqonligiga siyosiy jihatdan tobe boʻlib, oʻz mustaqil qoʻrgʻonlari, mudofaa istehkomlari va sugʻorma dehqonchilik xoʻjaligiga ega edilar."
+    "a": "Ustrushona (Sirdaryoning oʻrta oqimi janubida, hozirgi Jizzax va Sirdaryo viloyatlari hamda Oʻratepa hududi) Sugʻd bilan Fargʻona va Choch oʻrtasidagi muhim strategik savdo chorrahasida joylashgan edi. Ustrushonani mahalliy hukmdorlar sulolasi — afshin lar idora qilgan. Ular Gʻarbiy Turk xoqonligiga siyosiy jihatdan tobe boʻlib, oʻz mustaqil qoʻrgʻonlari, mudofaa istehkomlari va sugʻorma dehqonchilik xoʻjaligiga ega edilar.\n• Atama — Afshin — ilk oʻrta asrlarda Ustrushona viloyati hukmdorining unvoni."
   },
   {
     "num": 37,
@@ -188,7 +188,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 38,
     "q": "G‘arbiy Turk xoqonligining davlat boshqaruvi.",
-    "a": "Oliy hukmdor xoqon boʻlib, muhim davlat masalalari Qurultoy (zodagonlar kengashi)da hal etilgan; uning vorislari yabgʻu, tegin, shod unvonlariga ega edi. Xoqonlik markaziy hokimiyati mudofaa, tashqi siyosat va soliq nazorati bilan shugʻullangan, joylarga esa xoqon vakillari — tudun lar yuborilgan. Zabt etilgan oʻlkalarda mahalliy sulolalarning ichki boshqaruvi saqlab qolingan: Sugʻd va Fargʻonada ixshid , Buxoroda xudot , Xorazmda xorazmshoh , Keshda ixrid , Toxaristonda malikshoh hukmronlik qilgan."
+    "a": "Oliy hukmdor xoqon boʻlib, muhim davlat masalalari Qurultoy (zodagonlar kengashi)da hal etilgan; uning vorislari yabgʻu, tegin, shod unvonlariga ega edi. Xoqonlik markaziy hokimiyati mudofaa, tashqi siyosat va soliq nazorati bilan shugʻullangan, joylarga esa xoqon vakillari — tudun lar yuborilgan. Zabt etilgan oʻlkalarda mahalliy sulolalarning ichki boshqaruvi saqlab qolingan: Sugʻd va Fargʻonada ixshid , Buxoroda xudot , Xorazmda xorazmshoh , Keshda ixrid , Toxaristonda malikshoh hukmronlik qilgan.\n• Atama — Budun (qora budun) — Turk xoqonligida oddiy xalq qatlami; Choch va Iloqda mahalliy hukmdor unvoni.\n• Atama — Tudun — Turk xoqonligining mahalliy viloyat hokimliklaridagi soliq va nazorat vakili."
   },
   {
     "num": 39,
@@ -228,7 +228,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 46,
     "q": "Kushonlar davrida diniy e’tiqodlar, madaniyat va san’at.",
-    "a": "Kushon podsholari diniy bagʻrikenglik siyosatini yuritganlar: tangalarda Budda bilan birga zardushtiy va mahalliy maʼbudlar ( Mitra, Oxsho, Nana, Anaxita, Atesh ) hamda hind xudosi Shiva tasvirlangan. Hindistondan buddaviylik kirib kelib, Termiz yaqinidagi Fayoztepa, Qoratepa, Ayritom va Dalvarzintepada ulkan budda ibodatxonalari va haykallari yaratilgan; Xolchayon saroyida esa dunyoviy haykaltaroshlik sanʼati ravnaq topgan. 8. Ilk oʻrta asrlar davlatlari: Xioniylar, Kidariylar va Eftaliylar Milodiy IV–VI asrlarda Kushon saltanatining parchalanishi ortidan Oʻrta Osiyoga shimol va sharqdan xioniylar, kidariylar va eftaliylar kirib keldilar. Bu davrda mintaqada yer egaligi munosabatlarining yangi shakllari (dehqonlar va kadivarlar tabaqasi) vujudga kelib, Eron sosoniylariga qarshi kurashda qudratli Eftaliylar imperiyasi shakllandi."
+    "a": "Kushon podsholari diniy bagʻrikenglik siyosatini yuritganlar: tangalarda Budda bilan birga zardushtiy va mahalliy maʼbudlar ( Mitra, Oxsho, Nana, Anaxita, Atesh ) hamda hind xudosi Shiva tasvirlangan. Hindistondan buddaviylik kirib kelib, Termiz yaqinidagi Fayoztepa, Qoratepa, Ayritom va Dalvarzintepada ulkan budda ibodatxonalari va haykallari yaratilgan; Xolchayon saroyida esa dunyoviy haykaltaroshlik sanʼati ravnaq topgan."
   },
   {
     "num": 47,
@@ -278,7 +278,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 56,
     "q": "O‘rta Osiyoda ilk davlatlar paydo bo‘lishining ijtimoiy va iqtisodiy asoslari.",
-    "a": "Oʻrta Osiyoda ilk davlatlarning vujudga kelishiga quyidagi omillar asos boʻldi: sunʼiy sugʻorishga asoslangan dehqonchilikning rivojlanishi, hunarmandchilikning dehqonchilikdan ajralib chiqishi, qoʻshimcha mahsulot va xususiy mulkning shakllanishi, katta patriarxal oilalar asosida hududiy qoʻshnichilik jamoalarining tuzilishi hamda umumiy xoʻjalik (irrigatsiya) va mudofaa manfaatlarini boshqarish zarurati."
+    "a": "Oʻrta Osiyoda ilk davlatlarning vujudga kelishiga quyidagi omillar asos boʻldi: sunʼiy sugʻorishga asoslangan dehqonchilikning rivojlanishi, hunarmandchilikning dehqonchilikdan ajralib chiqishi, qoʻshimcha mahsulot va xususiy mulkning shakllanishi, katta patriarxal oilalar asosida hududiy qoʻshnichilik jamoalarining tuzilishi hamda umumiy xoʻjalik (irrigatsiya) va mudofaa manfaatlarini boshqarish zarurati.\n• Umumiy xulosa (Davlatchilik nazariyalari va Oʻrta Osiyodagi ilk davlatlar): Ishlab chiqaruvchi xoʻjalikning taraqqiyoti, sunʼiy sugʻorish tizimlarining barpo etilishi va jamoalar oʻrtasidagi ijtimoiy-mulkiy tabaqalanish Oʻrta Osiyoda ilk davlatlarning shakllanishiga zamin yaratdi. Tarix va huquq fanida davlatning kelib chiqishini turlicha izohlovchi nazariyalar mavjud boʻlib, mintaqaning oʻzida ilk temir davrida Qadimgi Baqtriya, Sugʻdiyona, Xorazm va sak-massagetlar uyushmalari vujudga kelgan."
   },
   {
     "num": 57,
@@ -303,7 +303,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 61,
     "q": "O‘rta Osiyoda Ahamoniylar davri shaharlari.",
-    "a": "Ahamoniylar davrida Baqtriya, Sugʻd va Xorazmda mudofaa devorlari, ark va hunarmandchilik mavzelariga ega yirik shaharlar va harbiy istehkomlar ravnaq topdi. Ularning eng muhimlari: Baqtriyada Baqtra , Qiziltepa , Bandixon 2 , Talashkantepa ; Sugʻdda Maroqanda (Afrosiyob) , Uzunqir , Yerqoʻrgʻon ; Xorazmda Koʻzaliqir va Qalʼaliqir 1 (saroy majmuasi) hamda Sirdaryo boʻyidagi Kurushkat (Kiropolis) shaharlaridir. 6. Makedoniyalik Aleksandr istilosi, Salavkiylar va Yunon-Baqtriya davlatlari Miloddan avvalgi IV asrning 30-yillarida Makedoniyalik Aleksandrning bosqini bilan Oʻrta Osiyo tarixida ellinizm — Gʻarb va Sharq madaniyatlari sinteziga asoslangan yangi davr boshlandi. Spitamen boshchiligidagi uch yillik qahramonona qarshilikdan soʻng mintaqa dastlab Salavkiylar saltanatining sharqiy satrapligiga, mil. avv. III asr oʻrtalarida esa mustaqil Yunon-Baqtriya podsholigiga aylandi."
+    "a": "Ahamoniylar davrida Baqtriya, Sugʻd va Xorazmda mudofaa devorlari, ark va hunarmandchilik mavzelariga ega yirik shaharlar va harbiy istehkomlar ravnaq topdi. Ularning eng muhimlari: Baqtriyada Baqtra , Qiziltepa , Bandixon 2 , Talashkantepa ; Sugʻdda Maroqanda (Afrosiyob) , Uzunqir , Yerqoʻrgʻon ; Xorazmda Koʻzaliqir va Qalʼaliqir 1 (saroy majmuasi) hamda Sirdaryo boʻyidagi Kurushkat (Kiropolis) shaharlaridir."
   },
   {
     "num": 62,
@@ -328,7 +328,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 66,
     "q": "O‘rta tosh (mezolit) davrining xususiyatlari.",
-    "a": "Mezolit (mil. avv. 12–7 ming yillar) davrida muzlik davri tugab, hozirgi iqlim va hayvonot dunyosi shakllandi. Eng buyuk kashfiyot — oʻq-yoyning ixtiro qilinishi va mikrolit (mayda qadama tosh qurollar) texnikasining tarqalishi boʻldi. Bu esa yakka ovchilik va baliqchilikni rivojlantirib, hayvonlarni qoʻlga oʻrgatish hamda boshlangʻich dehqonchilik kurtaklarini yuzaga keltirdi. Asosiy makonlari: Machay, Obishir, Qoʻshilish va Zarautsoy qoyatosh suratlari."
+    "a": "Mezolit (mil. avv. 12–7 ming yillar) davrida muzlik davri tugab, hozirgi iqlim va hayvonot dunyosi shakllandi. Eng buyuk kashfiyot — oʻq-yoyning ixtiro qilinishi va mikrolit (mayda qadama tosh qurollar) texnikasining tarqalishi boʻldi. Bu esa yakka ovchilik va baliqchilikni rivojlantirib, hayvonlarni qoʻlga oʻrgatish hamda boshlangʻich dehqonchilik kurtaklarini yuzaga keltirdi. Asosiy makonlari: Machay, Obishir, Qoʻshilish va Zarautsoy qoyatosh suratlari.\n• Atama — Mikrolit — mezolit davriga xos mayda chaqmoqtosh qadama qurollar."
   },
   {
     "num": 67,
@@ -383,12 +383,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 77,
     "q": "O‘zbekiston tarixining jahon tarixida tutgan o‘rni.",
-    "a": "Oʻzbekiston hududi insoniyat sivilizatsiyasining eng qadimgi oʻchoqlaridan biri boʻlib, bu yerda ilk shaharsozlik (Sopollitepa, Jarqoʻton), sugʻorma dehqonchilik va qadimgi davlatchilik shakllangan. Mintaqa Buyuk Ipak yoʻlining markaziy chorrahasi sifatida Sharq va Gʻarb madaniyatlari oʻrtasida koʻprik vazifasini oʻtagan. IX–XII asrlardagi Birinchi Uygʻonish davri allomalari (Xorazmiy, Beruniy, Ibn Sino, Fargʻoniy) jahon ilm-fani taraqqiyotiga ulkan hissa qoʻshgan. 2. Ibtidoiy jamoa tuzumi: Tosh va Bronza davrlari Oʻrta Osiyo eng qadimgi odamlar yashagan va antropogenez jarayoni kechgan muhim hududlardan biridir. Tosh davrining paleolit, mezolit, neolit va eneolit bosqichlarida insoniyat oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilik) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilik) oʻtdi, bronza davrida esa metallurgiya rivojlanib, ilk shaharsozlik madaniyati vujudga keldi."
+    "a": "Oʻzbekiston hududi insoniyat sivilizatsiyasining eng qadimgi oʻchoqlaridan biri boʻlib, bu yerda ilk shaharsozlik (Sopollitepa, Jarqoʻton), sugʻorma dehqonchilik va qadimgi davlatchilik shakllangan. Mintaqa Buyuk Ipak yoʻlining markaziy chorrahasi sifatida Sharq va Gʻarb madaniyatlari oʻrtasida koʻprik vazifasini oʻtagan. IX–XII asrlardagi Birinchi Uygʻonish davri allomalari (Xorazmiy, Beruniy, Ibn Sino, Fargʻoniy) jahon ilm-fani taraqqiyotiga ulkan hissa qoʻshgan."
   },
   {
     "num": 78,
     "q": "O‘zbekistonning antik davr davlatchiligi.",
-    "a": "Antik davr (mil. avv. IV asr oxiri – milodiy III asr) Oʻzbekiston davlatchiligi tarixida ikki yoʻnalishda kechdi: janubiy hududlarda (Baqtriya, qisman Sugʻd) yunon-sharq sinteziga asoslangan ellinistik davlatchilik (Salavkiylar va Yunon-Baqtriya), shimoliy va sharqiy hududlarda esa mahalliy anʼanalarga tayangan Xorazm, Qangʻ va Davan (Fargʻona) davlatlari rivojlandi. Bu davr oxirida mintaqani yagona saltanatga birlashtirgan qudratli Kushon imperiyasi vujudga keldi."
+    "a": "Antik davr (mil. avv. IV asr oxiri – milodiy III asr) Oʻzbekiston davlatchiligi tarixida ikki yoʻnalishda kechdi: janubiy hududlarda (Baqtriya, qisman Sugʻd) yunon-sharq sinteziga asoslangan ellinistik davlatchilik (Salavkiylar va Yunon-Baqtriya), shimoliy va sharqiy hududlarda esa mahalliy anʼanalarga tayangan Xorazm, Qangʻ va Davan (Fargʻona) davlatlari rivojlandi. Bu davr oxirida mintaqani yagona saltanatga birlashtirgan qudratli Kushon imperiyasi vujudga keldi.\n• Umumiy xulosa (Qang‘, Xorazm, Farg‘ona (Davan) va Kushon davlatlari): Miloddan avvalgi III – milodiy III asrlarda Oʻrta Osiyo hududida mahalliy anʼanalar asosida yuksalgan Qangʻ, Xorazm va Davan (Fargʻona) davlatlari hamda yuyechji-toxarlar negizida tashkil topgan qudratli Kushon imperiyasi faoliyat yuritdi. Bu davrda Buyuk Ipak yoʻli shakllanib, mintaqa xalqaro savdo va madaniy almashinuv markaziga aylandi."
   },
   {
     "num": 79,
@@ -413,7 +413,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 83,
     "q": "Qang‘ davlatining ijtimoiy tuzumi.",
-    "a": "Qangʻ davlati konfederativ podsholik (cheklangan monarxiya) shaklida boʻlib, podsho hokimiyati urugʻ-qabila oqsoqollaridan iborat Oliy Maslahat kengashi tomonidan cheklangan. Viloyat (mulk)larni podsho qarindoshlari va qabila boshliqlaridan tayinlangan yobgʻular (xitoycha chjaovu ) boshqargan. Aholisi yarim oʻtroq va yarim koʻchmanchi turkiy etnoslar, qangʻlilar, sugʻdiylar, sak va alanlardan iborat boʻlib, podsholar yozni Oʻtrorda, qishni Qangʻda oʻtkazishgan."
+    "a": "Qangʻ davlati konfederativ podsholik (cheklangan monarxiya) shaklida boʻlib, podsho hokimiyati urugʻ-qabila oqsoqollaridan iborat Oliy Maslahat kengashi tomonidan cheklangan. Viloyat (mulk)larni podsho qarindoshlari va qabila boshliqlaridan tayinlangan yobgʻular (xitoycha chjaovu ) boshqargan. Aholisi yarim oʻtroq va yarim koʻchmanchi turkiy etnoslar, qangʻlilar, sugʻdiylar, sak va alanlardan iborat boʻlib, podsholar yozni Oʻtrorda, qishni Qangʻda oʻtkazishgan.\n• Atama — Yabgʻu (Jobgʻu) — Qangʻ va Turk xoqonligida viloyat hokimi yoki oliy hukmdor noibi unvoni."
   },
   {
     "num": 84,
@@ -463,12 +463,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 93,
     "q": "O‘rta Osiyo xalqlarining Turk xoqonligi tarkibiga kiritilishi.",
-    "a": "VI asr 50-yillari oxirida Eron shohi Xusrav I Anushervon eftaliylarga oʻlpon toʻlashni toʻxtatib, Istami xoqon bilan ittifoq tuzdi. Shimoldan yurish boshlagan turklar Choch, Samarqand, Kesh va Naxshabni egallab, Buxoro atrofidagi hal qiluvchi jangda (563–567-y.) eftaliylar qoʻshinini tor-mor etdilar. Natijada Amudaryogacha boʻlgan Oʻrta Osiyo yerlari Turk xoqonligi tarkibiga kirdi va Buyuk Ipak yoʻli nazorati turklar qoʻliga oʻtdi."
+    "a": "VI asr 50-yillari oxirida Eron shohi Xusrav I Anushervon eftaliylarga oʻlpon toʻlashni toʻxtatib, Istami xoqon bilan ittifoq tuzdi. Shimoldan yurish boshlagan turklar Choch, Samarqand, Kesh va Naxshabni egallab, Buxoro atrofidagi hal qiluvchi jangda (563–567-y.) eftaliylar qoʻshinini tor-mor etdilar. Natijada Amudaryogacha boʻlgan Oʻrta Osiyo yerlari Turk xoqonligi tarkibiga kirdi va Buyuk Ipak yoʻli nazorati turklar qoʻliga oʻtdi.\n• Umumiy xulosa (Turk xoqonligi va Gʻarbiy Turk xoqonligi davrida Oʻrta Osiyo): VI asr oʻrtalarida Oltoy va Markaziy Osiyoda tashkil topgan Turk xoqonligi qisqa vaqt ichida Oʻrta Osiyo yerlarini oʻz tarkibiga qoʻshib oldi. 603-yilda xoqonlik ikkiga boʻlingach, mintaqa Gʻarbiy Turk xoqonligi tarkibida rivojlanib, mahalliy hokimliklar (Choch, Iloq, Ustrushona, Fargʻona, Xorazm, Sugʻd) oʻziga xos boshqaruv va yuksak madaniyatni saqlab qoldilar."
   },
   {
     "num": 94,
     "q": "Xioniylar davlatining siyosiy tarixi.",
-    "a": "Milodiy IV asr oʻrtalarida Oʻrta Osiyoga shimoli- sharqdan (ayrim tadqiqotchilarga koʻra Orolboʻyidan) xun qabilalariga qarindosh xioniylar («oq xunlar») kirib keldi. Ammian Marsellin maʼlumotlariga koʻra, ular yoʻlboshchisi Grumbat boshchiligida Eron sosoniylari shohi Shopur II bilan toʻqnashib, dastlabki magʻlubiyatlardan soʻng forslarga qattiq zarba berishgan va Suriyadagi Amida shahrini qamal qilishda qatnashganlar. IV asr 70-yillarida kuchaygan xioniylar keyinchalik kidariylar va eftaliylarga tobe boʻlib qolgan."
+    "a": "Milodiy IV asr oʻrtalarida Oʻrta Osiyoga shimoli- sharqdan (ayrim tadqiqotchilarga koʻra Orolboʻyidan) xun qabilalariga qarindosh xioniylar («oq xunlar») kirib keldi. Ammian Marsellin maʼlumotlariga koʻra, ular yoʻlboshchisi Grumbat boshchiligida Eron sosoniylari shohi Shopur II bilan toʻqnashib, dastlabki magʻlubiyatlardan soʻng forslarga qattiq zarba berishgan va Suriyadagi Amida shahrini qamal qilishda qatnashganlar. IV asr 70-yillarida kuchaygan xioniylar keyinchalik kidariylar va eftaliylarga tobe boʻlib qolgan.\n• Umumiy xulosa (Ilk oʻrta asrlar davlatlari: Xioniylar, Kidariylar va Eftaliylar): Milodiy IV–VI asrlarda Kushon saltanatining parchalanishi ortidan Oʻrta Osiyoga shimol va sharqdan xioniylar, kidariylar va eftaliylar kirib keldilar. Bu davrda mintaqada yer egaligi munosabatlarining yangi shakllari (dehqonlar va kadivarlar tabaqasi) vujudga kelib, Eron sosoniylariga qarshi kurashda qudratli Eftaliylar imperiyasi shakllandi."
   },
   {
     "num": 95,
@@ -493,12 +493,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 99,
     "q": "Yunon-Baqtriya davlatining tashkil topishi va ravnaqi.",
-    "a": "Salavkiylarning gʻarbdagi urushlar bilan bandligidan foydalanib, mil. avv. 250-yilda Baqtriya satrapi Diodot I qoʻzgʻolon koʻtardi va mustaqil Yunon-Baqtriya podsholigi ga asos soldi. Podsholar Yevtidem , Demetriy va Yevkratid davrida davlat qudrat choʻqqisiga chiqib, Baqtriya, Sugʻd, Margʻiyona hamda Shimoli-gʻarbiy Hindistonni oʻz ichiga oldi. Oyxonim, Kampirtepa, Termiz, Baqtra kabi shaharlarda ellin-sharq meʼmorchiligi, haykaltaroshlik, teatr va tanga zarb etish yuksak darajaga koʻtarildi."
+    "a": "Salavkiylarning gʻarbdagi urushlar bilan bandligidan foydalanib, mil. avv. 250-yilda Baqtriya satrapi Diodot I qoʻzgʻolon koʻtardi va mustaqil Yunon-Baqtriya podsholigi ga asos soldi. Podsholar Yevtidem , Demetriy va Yevkratid davrida davlat qudrat choʻqqisiga chiqib, Baqtriya, Sugʻd, Margʻiyona hamda Shimoli-gʻarbiy Hindistonni oʻz ichiga oldi. Oyxonim, Kampirtepa, Termiz, Baqtra kabi shaharlarda ellin-sharq meʼmorchiligi, haykaltaroshlik, teatr va tanga zarb etish yuksak darajaga koʻtarildi.\n• Atama — Katoykiya — Salavkiylar va Yunon-Baqtriya davrida sharqiy chegaralarda barpo etilgan yunon harbiy manzilgohi."
   },
   {
     "num": 100,
     "q": "Yunon-Baqtriya davlatining inqirozi.",
-    "a": "Mil. avv. II asrning oʻrtalariga kelib Yunon- Baqtriya podsholigi ichki sulolaviy nizolar (Yevkratid va Demetriy avlodlari oʻrtasidagi kurash) tufayli zaiflashdi. Tashqi omil sifatida esa gʻarbdan Parfiya davlatining kuchayishi, Hindiston va Sugʻdning ajralib chiqishi hamda shimoli-sharqdan koʻchmanchi yuyechji, toxar va sak qabilalarining hujumi hal qiluvchi zarba boʻldi. Natijada mil. avv. 140–130-yillarda soʻnggi podsho Geliokl davrida Yunon-Baqtriya davlati quladi. 7. Qang‘, Xorazm, Farg‘ona (Davan) va Kushon davlatlari Miloddan avvalgi III – milodiy III asrlarda Oʻrta Osiyo hududida mahalliy anʼanalar asosida yuksalgan Qangʻ, Xorazm va Davan (Fargʻona) davlatlari hamda yuyechji-toxarlar negizida tashkil topgan qudratli Kushon imperiyasi faoliyat yuritdi. Bu davrda Buyuk Ipak yoʻli shakllanib, mintaqa xalqaro savdo va madaniy almashinuv markaziga aylandi."
+    "a": "Mil. avv. II asrning oʻrtalariga kelib Yunon- Baqtriya podsholigi ichki sulolaviy nizolar (Yevkratid va Demetriy avlodlari oʻrtasidagi kurash) tufayli zaiflashdi. Tashqi omil sifatida esa gʻarbdan Parfiya davlatining kuchayishi, Hindiston va Sugʻdning ajralib chiqishi hamda shimoli-sharqdan koʻchmanchi yuyechji, toxar va sak qabilalarining hujumi hal qiluvchi zarba boʻldi. Natijada mil. avv. 140–130-yillarda soʻnggi podsho Geliokl davrida Yunon-Baqtriya davlati quladi."
   },
   {
     "num": 101,
@@ -513,12 +513,12 @@ const uzbekistanHistoryQaData = [
   {
     "num": 103,
     "q": "Yunon-makedonlarning O‘rta Osiyoga bosqini oqibatlari.",
-    "a": "Bosqin oqibatida Ahamoniylar hukmronligi tugatildi, biroq koʻplab qadimiy shaharlar va sugʻorish tizimlari vayron boʻlib, oʻn minglab aholi qirgʻin qilindi. Shu bilan birga, uch yillik shiddatli qarshilik Aleksandr armiyasini holdan toydirib, uning jahongirlik rejasini barbod qildi; Xorazm, Choch va Fargʻona mustaqilligini saqlab qoldi. Mintaqada mahalliy va yunon madaniyatlari uygʻunlashuvi — ellinizm jarayoni boshlandi."
+    "a": "Bosqin oqibatida Ahamoniylar hukmronligi tugatildi, biroq koʻplab qadimiy shaharlar va sugʻorish tizimlari vayron boʻlib, oʻn minglab aholi qirgʻin qilindi. Shu bilan birga, uch yillik shiddatli qarshilik Aleksandr armiyasini holdan toydirib, uning jahongirlik rejasini barbod qildi; Xorazm, Choch va Fargʻona mustaqilligini saqlab qoldi. Mintaqada mahalliy va yunon madaniyatlari uygʻunlashuvi — ellinizm jarayoni boshlandi.\n• Umumiy xulosa (Makedoniyalik Aleksandr istilosi, Salavkiylar va Yunon-Baqtriya davlatlari): Miloddan avvalgi IV asrning 30-yillarida Makedoniyalik Aleksandrning bosqini bilan Oʻrta Osiyo tarixida ellinizm — Gʻarb va Sharq madaniyatlari sinteziga asoslangan yangi davr boshlandi. Spitamen boshchiligidagi uch yillik qahramonona qarshilikdan soʻng mintaqa dastlab Salavkiylar saltanatining sharqiy satrapligiga, mil. avv. III asr oʻrtalarida esa mustaqil Yunon-Baqtriya podsholigiga aylandi.\n• Atama — Ellinizm — Makedoniyalik Aleksandr yurishlaridan soʻng yunon va mahalliy Sharq madaniyatlarining oʻzaro uygʻunlashuvi davri."
   },
   {
     "num": 104,
     "q": "Zardushtiylik dinidagi dafn etish marosimlari.",
-    "a": "Zardushtiylikda yer, suv, havo va olov muqaddas sanalgani uchun jasadni yerga koʻmish, suvga tashlash yoki olovda kuydirish qatʼiyan taqiqlangan. Marhum jasadini «nasassa» deb atalgan maxsus kishilar shahardan chetdagi toshli-qumli tepaliklar yoki minoralar ( daxma )ga olib borib qoʻyishgan. Yirtqich qushlar va quyosh nuri goʻshtdan tozalagan suyaklarni esa sopol yoki tosh idishlar — **ossuariy (suyakdon)**larga solib, naus (nauxona)larda saqlashgan. 5. Oʻrta Osiyo Ahamoniylar davlati tarkibida Miloddan avvalgi VI asr oʻrtalarida Eron janubida tashkil topgan Ahamoniylar imperiyasi Oʻrta Osiyo xalqlarining mustaqil davlatchilik taraqqiyotida uzilish yasadi. Biroq Toʻmaris va Shiroq kabi qahramonlar boshchiligidagi ozodlik kurashlari mahalliy xalqlarning erksevar ruhini koʻrsatdi; shu bilan birga, imperiya tarkibida maʼmuriy satrapliklar, yagona soliq tizimi va xalqaro savdo yoʻllari rivojlandi."
+    "a": "Zardushtiylikda yer, suv, havo va olov muqaddas sanalgani uchun jasadni yerga koʻmish, suvga tashlash yoki olovda kuydirish qatʼiyan taqiqlangan. Marhum jasadini «nasassa» deb atalgan maxsus kishilar shahardan chetdagi toshli-qumli tepaliklar yoki minoralar ( daxma )ga olib borib qoʻyishgan. Yirtqich qushlar va quyosh nuri goʻshtdan tozalagan suyaklarni esa sopol yoki tosh idishlar — **ossuariy (suyakdon)**larga solib, naus (nauxona)larda saqlashgan."
   },
   {
     "num": 105,
@@ -538,7 +538,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 108,
     "q": "Zardushtiylikning diniy falsafasi.",
-    "a": "Zardushtiylik falsafasi dualizm ga — yaʼni ezgulik, yorugʻlik va hayot xudosi Axuramazda bilan yovuzlik, zulmat va oʻlim xudosi Anxro Manyo (Axriman) oʻrtasidagi azaliy kurashga asoslanadi. Dunyo tarixi 12 ming yil davom etadi (har biri 3 ming yillik 4 bosqichdan iborat) va oxirida xaloskor Saoshyant kelib ezgulikning toʻliq gʻalabasini taʼminlaydi. Inson oʻz irodasi bilan ezgulik tomonini tanlashi va yer yuzida farovon hayot qurishi lozim."
+    "a": "Zardushtiylik falsafasi dualizm ga — yaʼni ezgulik, yorugʻlik va hayot xudosi Axuramazda bilan yovuzlik, zulmat va oʻlim xudosi Anxro Manyo (Axriman) oʻrtasidagi azaliy kurashga asoslanadi. Dunyo tarixi 12 ming yil davom etadi (har biri 3 ming yillik 4 bosqichdan iborat) va oxirida xaloskor Saoshyant kelib ezgulikning toʻliq gʻalabasini taʼminlaydi. Inson oʻz irodasi bilan ezgulik tomonini tanlashi va yer yuzida farovon hayot qurishi lozim.\n• Atama — Asha — zardushtiylikda tartib, haqiqat va adolat timsoli."
   },
   {
     "num": 109,
@@ -548,7 +548,7 @@ const uzbekistanHistoryQaData = [
   {
     "num": 110,
     "q": "«Avesto»dagi O‘rta Osiyo tarixiga oid ijtimoiy-iqtisodiy ma’lumotlar.",
-    "a": "«Avesto»da qadimgi jamiyatning 4 bosqichli hududiy-ijtimoiy tuzilishi qayd etilgan: nmana (katta patriarxal oila), vis (urugʻ jamoasi), zantu (qabila) va daxyu (viloyat, mamlakat). Jamiyat esa 4 ta ijtimoiy toifaga boʻlingan: zaotara (kohinlar), ratayshtar (jangchilar), vastryoshan (dehqon va chorvadorlar) hamda xuti (hunarmandlar). Kitobda chorvani asrash, yer haydab gʻalla yetishtirish va sunʼiy sugʻorish eng savobli ish sifatida ulugʻlangan."
+    "a": "«Avesto»da qadimgi jamiyatning 4 bosqichli hududiy-ijtimoiy tuzilishi qayd etilgan: nmana (katta patriarxal oila), vis (urugʻ jamoasi), zantu (qabila) va daxyu (viloyat, mamlakat). Jamiyat esa 4 ta ijtimoiy toifaga boʻlingan: zaotara (kohinlar), ratayshtar (jangchilar), vastryoshan (dehqon va chorvadorlar) hamda xuti (hunarmandlar). Kitobda chorvani asrash, yer haydab gʻalla yetishtirish va sunʼiy sugʻorish eng savobli ish sifatida ulugʻlangan.\n• Atama — Daxyupati — «Avesto»da viloyat, bir necha tumanlar birlashmasi hokimi.\n• Atama — Kavi — «Avesto»da mamlakat sardori, oliy podsho unvoni.\n• Atama — Vaysa — «Avesto» va qadimgi jamiyatda erkin jamoachi dehqon va chorvadorlar (shuningdek, uy qullari kontekstida ham uchraydi)."
   },
   {
     "num": 111,
