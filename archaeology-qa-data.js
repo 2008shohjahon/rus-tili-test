@@ -18,12 +18,12 @@ const archaeologyQaData = [
   {
     "num": 4,
     "q": "Metallurgiya ishlab chiqarishi jamiyat taraqqiyotida tub burilishning muhim omili sifatida.",
-    "a": "Eneolit — insoniyat birinchi marta metall ( sof mis ) bilan tanishgan, biroq mis yumshoq boʻlganligi sababli tosh qurollar ham xoʻjalikda oʻz ahamiyatini saqlab qolgan oʻtish davridir. Dastlabki mis buyumlar Kichik Osiyoda (Chayonutepe, Ashikli-Xuyuk) uchrasa-da, rivojlangan eneolitda metallni olovda toblash va yopiq qoliplarda eritib quyish texnologiyasi oʻzlashtirildi. Metallurgiyaning paydo boʻlishi mehnat unumdorligini keskin oshirib, hunarmandchilikning ixtisoslashuviga, ortiqcha mahsulot toʻplanishiga, ayirboshlash va ilk shahar-davlatlarning shakllanishiga tub burilish yasadi."
+    "a": "Metallurgiya ishlab chiqarishining paydo boʻlishi eneolit davridan boshlanib, insoniyat tarixida tub burilish yasadi. Dastlab sof misni sovuq bolgʻalashdan olovda toblash, yopiq qoliplarda eritib quyishga, bronza davrida esa misga qalay yoki mishyak qoʻshib qattiqroq qotishma — bronza olishga oʻtildi. Metall qurollar mehnat unumdorligini keskin oshirib, hunarmandchilikning dehqonchilikdan ajralib chiqishiga (ikkinchi yirik mehnat taqsimoti), ortiqcha mahsulot toʻplanishiga, ayirboshlash va savdo yoʻllarining kengayishiga, qurolsozlik hamda ilk shahar-davlatlarning shakllanishiga asosiy omil boʻldi."
   },
   {
     "num": 5,
     "q": "“Seraxs” vohasi arxeologiyasi.",
-    "a": "Shimoliy Parfiya (Eski va Yangi Niso, Yelkantepa, Ulugʻtepa, Seraxs): Ashxobod yaqinidagi Eski Niso (Mitridatokert) Arshakiylar podsholarining qarorgohi va xazinasi boʻlib, undan fil suyagidan yasalgan 40 dan ortiq riton, marmar haykallar («Rodoguna») va 2000 dan ortiq oromiy yozuvli ostrakonlar topilgan. Yangi Niso esa ark (4 ga), shahriston (18 ga) va raboddan iborat shahar boʻlgan. Yelkantepa va Ulugʻtepa ilk temir–antik davr oʻtish boʻgʻinidagi yirik istehkomlar, Tajan boʻyidagi Seraxs vohasi esa Parfiya davrida ark va shahristonli shahar markazi hamda muhim karvon bekati boʻlgan (shuningdek, Xusravqalʼa, Mansurtepa qayd etilgan)."
+    "a": "Seraxs vohasi Janubiy Turkmanistonda, Tajan daryosining quyi oqimida joylashgan qadimiy dehqonchilik va shaharsozlik markazidir. Vohada eneolit va bronza davrlaridayoq (Geoksyur madaniyati taʼsirida) ilk manzilgohlar vujudga kelgan, ilk temir va antik davrlarda esa yirik sugʻorma dehqonchilik tizimlari shakllangan. Parfiya va antik davrda Koʻhna Seraxs ark va mustahkam shahristondan iborat yirik shahar markazi hamda Buyuk Ipak yoʻlining Marv–Nishopur yoʻnalishidagi muhim karvon bekati boʻlgan; vohada Mansurtepa, Xusravqalʼa va Meana-Chaacha kabi yodgorliklar oʻrganilgan."
   },
   {
     "num": 6,
@@ -38,7 +38,7 @@ const archaeologyQaData = [
   {
     "num": 8,
     "q": "Afrika va Yevropa hududidan odam suyagi qoldiqlari topilgan makon-yogorliklar haqida ma’lumot bering.",
-    "a": "Oʻzbekiston hududidagi asosiy tosh davri yodgorliklari: Paleolit davriga Koʻlbuloq , Obirahmat , Teshiktosh , Amir Temur gʻori , Omonqoʻton , Qoʻtirbuloq , Zirabuloq , Goʻrdara , Uchtut-Ijond-Vaush , Xoʻjakent , Samarqand makoni ; mezolitga Obishir , Machay , Qoʻshilish , Zarautkamar , Siypantosh ; neolitga Kaltaminor (Yonbosh IV), Darvozaqir I–II , Sazagʻon makonlari kiradi. Odam suyagi qoldiqlari topilgan makonlar: Afrika va Yevropada Olduvay ( Homo habilis ), Sterkfonteyn, Dmanisi ( Homo erectus ) va Engis gʻori (Belgiya) kabi makonlar muhim ahamiyatga ega. Oʻzbekistonda esa Teshiktosh gʻoridan neandertal bola skeleti, Obirahmat dan neandertal va zamonaviy odam oraligʻidagi bosh chanoq va tishlar, Samarqand makoni dan kromanyon tipidagi odamlarning jagʻ va tish suyaklari (shuningdek, Fargʻona vodiysidagi Selungʻur gʻoridan arxantrop suyak va tish qoldiqlari) topilgan."
+    "a": "Afrika va Yevropa hududlarida ilk antropogenez va tosh davriga oid koʻplab odam suyagi qoldiqlari topilgan: • Afrika: Olduvay darasi (Tanzaniya — ishbilarmon odam, yaʼni Homo habilis va zinjantrop), Koobi-Fora (Keniya), Omo vodiysi (Efiopiya), shuningdek Janubiy Afrikadagi Sterkfonteyn va Taung gʻorlari (avstralopiteklar). • Yevropa: Mauer qumlogʻi (Germaniya — Geydelberg odami), Neandertal vodiysi (Germaniya), La-Shapell-o-Sen va Le-Mustye (Fransiya), Krapina (Xorvatiya) hamda Engis gʻori (Belgiya) — neandertal qoldiqlari; Kromanyon gʻori (Fransiya) — zamonaviy qiyofadagi odam suyaklari; Kavkazda esa Dmanisi (Gruziya) makonidan eng qadimgi tik yuruvchi odam qoldiqlari topilgan."
   },
   {
     "num": 9,
@@ -53,7 +53,7 @@ const archaeologyQaData = [
   {
     "num": 11,
     "q": "Antik davrda O‘rta Osiyo xalqlari e’tiqodi.",
-    "a": "• Harbiy sanʼat: Shaharlar mustahkam ikki qator devor, oʻq otish shinaklari, burjlar va xandaqlar bilan himoyalangan; qoʻshinda otliqlar va piyoda kamonchilar muhim rol oʻynagan, uzun temir qilichlar, akinak xanjarlar, sovut, dubulgʻa va uch qirrali paykonlar ishlatilgan. • Eʼtiqod: Zardushtiylik (olov va suvga sigʻinish, ostodon-ossuariylarda dafn etish) asosiy oʻrin tutgan; shuningdek, mahalliy hosildorlik maʼbudalari, yunon maʼbudlari hamda Kushonlar davrida Baqtriya va Margʻiyonada buddaviylik (Qoratepa, Fayoztepa, Ayritom, Gyaurqalʼa) keng tarqalgan."
+    "a": "Antik davrda Oʻrta Osiyo xalqlari eʼtiqodida zardushtiylik asosiy oʻrin tutgan: olov, suv va tuproq muqaddas sanalgan, marhumlar suyaklari maxsus ostodon (ossuariy)larda dafn etilgan. Shuningdek, hosildorlik va suv maʼbudasi Anaxita, quyosh va ahdlashuv maʼbudi Mitra hamda mahalliy ajdodlar ruhiga sigʻinish keng tarqalgan. Ellinizm taʼsirida mahalliy va yunon maʼbudlari (Zevs, Afina, Gerakl, Nike) uygʻunlashuvi kuzatilgan. Kushonlar davrida esa Baqtriya va Margʻiyonada buddaviylik keng yoyilib, Qoratepa, Fayoztepa, Dalvarzintepa, Ayritom va Gyaurqalʼada yirik budda ibodatxonalari barpo etilgan."
   },
   {
     "num": 12,
@@ -168,7 +168,7 @@ const archaeologyQaData = [
   {
     "num": 34,
     "q": "Burgulik madaniyati xo‘jaligi va moddiy madaniyati.",
-    "a": "(mil. avv. IX–VII va VI–IV asrlar) Toshkent vohasi (Choch) da tarqalgan ilk temir davri madaniyati boʻlib, 1940-yilda A.I. Terenojkin Ohangaron daryosi boʻyidagi Burguliksoyda ochgan (keyinchalik X. Duke va Yu.F. Buryakov oʻrgangan; Shashtepa tagida ham uchraydi). Hozirgacha 20 dan ortiq manzilgoh va 50 ga yaqin yarim yertoʻla uy-joy aniqlangan; mudofaa devorli shaharlar boʻlmagan. Aholi dehqonchilik va chorvachilik bilan shugʻullanib, qoʻlda yasalgan sopollar, bronza oʻroqlar, paykonlar va tosh qurollardan foydalangan."
+    "a": "Burgulik madaniyati (mil. avv. IX–VII va VI–IV asrlar) — Toshkent vohasi (Choch)da tarqalgan ilk temir davri madaniyati boʻlib, 1940-yilda A.I. Terenojkin Ohangaron daryosi boʻyidagi Burguliksoyda ochgan (keyinchalik X. Duke va Yu.F. Buryakov oʻrgangan; Shashtepa tagida ham uchraydi). Hozirgacha 20 dan ortiq manzilgoh va 50 ga yaqin yarim yertoʻla uy-joy aniqlangan; mudofaa devorli shaharlar boʻlmagan. Aholi dehqonchilik va chorvachilik bilan shugʻullanib, qoʻlda yasalgan sopollar, bronza oʻroqlar, paykonlar va tosh qurollardan foydalangan."
   },
   {
     "num": 35,
@@ -223,7 +223,7 @@ const archaeologyQaData = [
   {
     "num": 45,
     "q": "Eneolit davri umumiy tavsifi",
-    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
+    "a": "Eneolit (mis-tosh davri, mil. avv. IV–III ming yilliklar) — insoniyat birinchi marta metall (sof mis) bilan tanishgan, biroq mis yumshoq boʻlgani sababli tosh qurollar ham xoʻjalikda oʻz oʻrnini saqlab qolgan oʻtish davridir. Bu davrda sunʼiy sugʻorma dehqonchilik va xonaki chorvachilik kengaydi, xom gʻishtdan koʻp xonali uylar qurila boshlandi, geometrik va hayvon tasvirlari tushirilgan rangli naqshli sopol idishlar yasash rivojlandi. Oʻrta Osiyoda Janubiy Turkmanistondagi Anov, Namozgoh I–III, Qoradepe, Geoksyur hamda Zarafshon vodiysidagi Sarazm yodgorliklari eneolit davrining yirik markazlari hisoblanadi."
   },
   {
     "num": 46,
@@ -658,7 +658,7 @@ const archaeologyQaData = [
   {
     "num": 132,
     "q": "O‘rta Osiyoning eneolit davri arxeologiyasini tadqiq etgan olimlar haqida gapirib bering (B.A. Kuftin, I.N. Xlopin, V.M. Masson, va boshqalar).",
-    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
+    "a": "Oʻrta Osiyo eneolit davri arxeologiyasini oʻrganishda bir qator yetuk olimlar muhim rol oʻynagan: • B.A. Kuftin (1952) Janubiy Turkmanistondagi Namozgoh-tepa yodgorligida chuqur stratigrafik qazishmalar olib borib, mintaqaning eneolit va bronza davrlarini (Namozgoh I–VI) ilmiy davrlashtirishga asos solgan. • I.N. Xlopin Geoksyur vohasi yodgorliklarini (Mullalitepa, Yalangʻochtepa, Dashliji) tadqiq etib, eneolit davri sugʻorish kanallari, uy-joy qurilishi va dafn marosimlarini ochib bergan. • V.M. Masson Qoradepe, Geoksyur va Oltindepeda keng koʻlamli qazishmalar oʻtkazib, Oʻrta Osiyo ilk dehqonchilik madaniyatining shakllanishi va Qadimgi Sharq bilan aloqalarini asoslagan. Shuningdek, V.I. Sarianidi va Zarafshon vodiysidagi Sarazm yodgorligini ochgan A. Isoqov tadqiqotlari alohida ahamiyatga ega."
   },
   {
     "num": 133,
@@ -923,7 +923,7 @@ const archaeologyQaData = [
   {
     "num": 185,
     "q": "Qo‘yqirilgan qal’a yodgorligi.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
+    "a": "Qoʻyqirilganqalʼa — Qoraqalpogʻistonning Toʻrtkoʻl tumanida joylashgan qadimiy Xorazmning noyob yodgorligi (mil. avv. IV — mil. I asrlar). 1938-yilda S.P. Tolstov tomonidan ochilgan va 1951–1957-yillarda Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) tomonidan toʻliq qazib oʻrganilgan. Yodgorlik diametri 42–44 metrli ikki qavatli doirasimon markaziy bino va uni oʻrab turgan 87 metr diametrli tashqi mudofaa devoridan (burjlar va oʻq otish shinaklari bilan) iborat. Olimlar fikricha, u Xorazm hukmdorlarining maqbara-ibodatxonasi hamda astronomik kuzatuv (rasadxona) markazi vazifasini bajargan; qazishmalarda haykalshaklli ostodonlar, qadimgi Xorazm yozuvi namunalari, sopol flyagalar va ritonlar topilgan."
   },
   {
     "num": 186,
@@ -1188,7 +1188,7 @@ const archaeologyQaData = [
   {
     "num": 238,
     "q": "Yevrosiyoning eneolit davri arxeologiyasi.",
-    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
+    "a": "Yevrosiyoning eneolit (mis-tosh) davri arxeologiyasi (mil. avv. V–III ming yilliklar) mintaqalarga qarab ikki asosiy xoʻjalik yoʻnalishida rivojlangan: oʻtroq dehqonchilik markazlari (Sharqiy Yevropada Tripolye–Kukuteni madaniyati — yirik manzilgohlar va naqshli sopollar; Kavkazda Kura-Araks; Oʻrta Osiyoda Anov, Namozgoh I–III, Geoksyur va Sarazm) hamda dasht chorvador madaniyatlari (Volga–Dnepr boʻyidagi Sredniy Stog, Xvalin va ilk Yamnaya madaniyatlari, Sibir–Oltoydagi Afanasevo madaniyati). Bu davrda mis eritish yoyilib, dasht hududlarida otchilik, gʻildirakli arava va qoʻrgʻon dafn marosimlari shakllangan."
   },
   {
     "num": 239,
