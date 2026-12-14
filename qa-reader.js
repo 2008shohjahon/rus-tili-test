@@ -610,9 +610,6 @@
     R.st = loadState();
     R.filter = 'all'; R.override = new Map(); R.revealed = new Set(); R.order = null;
 
-    const p = page();
-    if (p) p.classList.toggle('is-arxeologiya', R.topic === 'arxeologiya');
-
     const canvas = $('archaeologyCanvas');
     if (!canvas) return;
     canvas.innerHTML = `
