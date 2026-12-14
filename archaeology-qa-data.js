@@ -78,7 +78,7 @@ const archaeologyQaData = [
   {
     "num": 16,
     "q": "Antik davri yirik shahar markazlari (Amudaryo quyi oqimi “Xorazm”).",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 17,
@@ -88,12 +88,12 @@ const archaeologyQaData = [
   {
     "num": 18,
     "q": "Antik davri yirik shahar markazlari (Janubiy O‘zbekiston).",
-    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa )."
+    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa ). • Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan. • Xoʻjaligi va moddiy madaniyati: Vohada yirik kanallar asosida sugʻorma dehqonchilik (Mirzaqultepa, Oqqoʻrgʻon, Shoʻrtepa qishloq xoʻjaligi manzilgohlarida bugʻdoy, arpa, uzumchilik) rivojlangan. Ixtisoslashgan hunarmandchilikda charxda yasalgan yupqa devorli qizil angobli sopollar, temir qurol-yarogʻlar, oltin va qimmatbaho toshlardan zargarlik buyumlari (Dalvarzin xazinasi) hamda haykaltaroshlik (Gandhara taʼsiridagi buddaviy va dunyoviy haykallar) yuksak choʻqqiga chiqqan; oromiy va yunon alifbosiga asoslangan Baqtriya yozuvi hamda tanga muomalasi keng qoʻllanilgan."
   },
   {
     "num": 19,
     "q": "Antik davri yirik shahar markazlari (Janubiy Turkmaniston).",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan:"
+    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan: • Shimoliy Parfiya (Eski va Yangi Niso, Yelkantepa, Ulugʻtepa, Seraxs): Ashxobod yaqinidagi Eski Niso (Mitridatokert) Arshakiylar podsholarining qarorgohi va xazinasi boʻlib, undan fil suyagidan yasalgan 40 dan ortiq riton, marmar haykallar («Rodoguna») va 2000 dan ortiq oromiy yozuvli ostrakonlar topilgan. Yangi Niso esa ark (4 ga), shahriston (18 ga) va raboddan iborat shahar boʻlgan. Yelkantepa va Ulugʻtepa ilk temir–antik davr oʻtish boʻgʻinidagi yirik istehkomlar, Tajan boʻyidagi Seraxs vohasi esa Parfiya davrida ark va shahristonli shahar markazi hamda muhim karvon bekati boʻlgan (shuningdek, Xusravqalʼa, Mansurtepa qayd etilgan). • Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan. • Fortifikatsiyasi va xoʻjaligi: Shaharlar paxsadan va xom gʻishtdan qurilgan qalin mudofaa devorlari, toʻrtburchak burjlar hamda xandaqlar bilan himoyalangan (Gyaurqalʼa devori mil. avv. III — mil. IV asrlarda bir necha bor qayta taʼmirlangan). Aholi Murgʻob va Kopetdogʻ suvlariga tayangan sugʻorma dehqonchilik (bugʻdoy, arpa, sholi, uzum), charx kulolchiligi (sariq-oq angobli nafis sopollar, amforalar), temirchilik va xalqaro savdo bilan shugʻullangan."
   },
   {
     "num": 20,
@@ -173,12 +173,12 @@ const archaeologyQaData = [
   {
     "num": 35,
     "q": "Chatal-Xyuyuk yodgorligi (mil. av. VII ming yillik ikkinchi yarmi- VI ming yillik birinchi yarmi).",
-    "a": "Chatal-Xyuyuk (mil. avv. VII ming yillik ikkinchi yarmi — VI ming yillik birinchi yarmi, maydoni 13 ga): Markaziy Turkiyaning janubidagi Koniya vodiysida joylashgan rivojlangan neolit davrining yirik oʻtroq dehqonchilik markazidir (2000–6000 aholi). Unda yirik oʻlchamli xom gʻishtdan qurilgan uylar, devorlariga buqa va qoʻy boshlari yopishtirilgan hamda boy devoriy rang-tasvirlar bilan bezatilgan ibodatxonalar ochilgan; murdalar uylarning ichida kuzatuv buyumlari bilan koʻmilgan, aholi 14 xil madaniylashtirilgan oʻsimlik yetishtirgan, qoʻy, echki va qoramol boqqan."
+    "a": "Kichik Osiyo (Anatoliya) ilk ishlab chiqarishning ikkinchi yirik markazi boʻlgan: • Cheyyunyudepe (Chayonutepe, mil. avv. 7250–6750-yillar): Kichik Osiyodagi ilk neolit manzilgohlaridan biri boʻlib, tosh poydevorli sunʼiy uylar xarobalaridan sopoldan oldin malaxit va mis boʻlaklaridan yasalgan munchoq hamda mayda buyumlar topilgan. • Xojilar (Hacılar, mil. avv. VIII ming yillik oxiri — VII ming yillik boshlari): Janubi-gʻarbiy Turkiyada joylashgan boʻlib, uning quyi neolit qatlamlaridan ilk xom gʻishtli uylar oʻrni aniqlangan, keyingi qatlamlarida esa bezakli sopol idishlar va terrakota haykalchalar uchraydi. • Chatal-Xyuyuk (mil. avv. VII ming yillik ikkinchi yarmi — VI ming yillik birinchi yarmi, maydoni 13 ga): Markaziy Turkiyaning janubidagi Koniya vodiysida joylashgan rivojlangan neolit davrining yirik oʻtroq dehqonchilik markazidir (2000–6000 aholi). Unda yirik oʻlchamli xom gʻishtdan qurilgan uylar, devorlariga buqa va qoʻy boshlari yopishtirilgan hamda boy devoriy rang-tasvirlar bilan bezatilgan ibodatxonalar ochilgan; murdalar uylarning ichida kuzatuv buyumlari bilan koʻmilgan, aholi 14 xil madaniylashtirilgan oʻsimlik yetishtirgan, qoʻy, echki va qoramol boqqan."
   },
   {
     "num": 36,
     "q": "Cheyyunyudepe yodgorligi (mil av. 7250-6750 yillar).",
-    "a": "Cheyyunyudepe (Chayonutepe, mil. avv. 7250–6750-yillar): Kichik Osiyodagi ilk neolit manzilgohlaridan biri boʻlib, tosh poydevorli sunʼiy uylar xarobalaridan sopoldan oldin malaxit va mis boʻlaklaridan yasalgan munchoq hamda mayda buyumlar topilgan."
+    "a": "Kichik Osiyo (Anatoliya) ilk ishlab chiqarishning ikkinchi yirik markazi boʻlgan: • Cheyyunyudepe (Chayonutepe, mil. avv. 7250–6750-yillar): Kichik Osiyodagi ilk neolit manzilgohlaridan biri boʻlib, tosh poydevorli sunʼiy uylar xarobalaridan sopoldan oldin malaxit va mis boʻlaklaridan yasalgan munchoq hamda mayda buyumlar topilgan. • Xojilar (Hacılar, mil. avv. VIII ming yillik oxiri — VII ming yillik boshlari): Janubi-gʻarbiy Turkiyada joylashgan boʻlib, uning quyi neolit qatlamlaridan ilk xom gʻishtli uylar oʻrni aniqlangan, keyingi qatlamlarida esa bezakli sopol idishlar va terrakota haykalchalar uchraydi. • Chatal-Xyuyuk (mil. avv. VII ming yillik ikkinchi yarmi — VI ming yillik birinchi yarmi, maydoni 13 ga): Markaziy Turkiyaning janubidagi Koniya vodiysida joylashgan rivojlangan neolit davrining yirik oʻtroq dehqonchilik markazidir (2000–6000 aholi). Unda yirik oʻlchamli xom gʻishtdan qurilgan uylar, devorlariga buqa va qoʻy boshlari yopishtirilgan hamda boy devoriy rang-tasvirlar bilan bezatilgan ibodatxonalar ochilgan; murdalar uylarning ichida kuzatuv buyumlari bilan koʻmilgan, aholi 14 xil madaniylashtirilgan oʻsimlik yetishtirgan, qoʻy, echki va qoramol boqqan."
   },
   {
     "num": 37,
@@ -223,7 +223,7 @@ const archaeologyQaData = [
   {
     "num": 45,
     "q": "Eneolit davri umumiy tavsifi",
-    "a": "Eneolit — insoniyat birinchi marta metall ( sof mis ) bilan tanishgan, biroq mis yumshoq boʻlganligi sababli tosh qurollar ham xoʻjalikda oʻz ahamiyatini saqlab qolgan oʻtish davridir. Dastlabki mis buyumlar Kichik Osiyoda (Chayonutepe, Ashikli-Xuyuk) uchrasa-da, rivojlangan eneolitda metallni olovda toblash va yopiq qoliplarda eritib quyish texnologiyasi oʻzlashtirildi. Metallurgiyaning paydo boʻlishi mehnat unumdorligini keskin oshirib, hunarmandchilikning ixtisoslashuviga, ortiqcha mahsulot toʻplanishiga, ayirboshlash va ilk shahar-davlatlarning shakllanishiga tub burilish yasadi."
+    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
   },
   {
     "num": 46,
@@ -298,7 +298,7 @@ const archaeologyQaData = [
   {
     "num": 60,
     "q": "Hunarmandchilik turlari (kulolchilik, metallga ishlov berish, to‘qimachilik, zargarlik va boshq. VII-XVII asrlar).",
-    "a": "Metallga ishlov berish: Iloq va Fargʻona togʻ-kon hududlarida metallurgiya ishlab chiqarishi kengayib, mehnat qurollari, qurol-yarogʻ va mis-bronza idishlar yasaldi."
+    "a": "Rivojlangan oʻrta asrlarda hunarmandchilikda texnologik burilish yuz berdi: • Kulolchilik: Rivojlangan oʻrta asrlardan boshlab sopol idishlarni sirlash texnologiyasi joriy etilib, idishlar bezatilishida yuqori badiiy darajaga erishildi. • Metallga ishlov berish: Iloq va Fargʻona togʻ-kon hududlarida metallurgiya ishlab chiqarishi kengayib, mehnat qurollari, qurol-yarogʻ va mis-bronza idishlar yasaldi. • Toʻqimachilik va zargarlik: Ipak, paxta va jun matolar toʻqish, shuningdek, oltin, kumush va qimmatbaho toshlardan zargarlik buyumlari yasash shahar rabodlaridagi maxsus mahallalarda rivojlandi."
   },
   {
     "num": 61,
@@ -358,7 +358,7 @@ const archaeologyQaData = [
   {
     "num": 72,
     "q": "Ilk temir davriga oid Xorazm hududidagi yodgorliklar (Ko‘zaliqir va Qalaliqir).",
-    "a": "Amirobod madaniyati (mil. avv. IX–VIII asrlar) Xorazmda bronzadan ilk temir davriga oʻtish bosqichini aks ettiradi; Amudaryoning oʻng sohilida yarim yertoʻla va karkasli uylar, ilk sugʻorish ariqlari, bronza oʻroqlar va qoʻlda yasalgan sopollar bilan tavsiflanadi."
+    "a": "• Amirobod madaniyati (mil. avv. IX–VIII asrlar) Xorazmda bronzadan ilk temir davriga oʻtish bosqichini aks ettiradi; Amudaryoning oʻng sohilida yarim yertoʻla va karkasli uylar, ilk sugʻorish ariqlari, bronza oʻroqlar va qoʻlda yasalgan sopollar bilan tavsiflanadi. • Koʻzaliqir (mil. avv. VI–V asrlar) Xorazmning eng qadimgi yirik istehkomli shahri boʻlib, mudofaa devori ichida temirchilik ustaxonasi ochilgan. Qalaliqir (mil. avv. V–IV asrlar, 70 ga) Daudon sugʻorish tizimida joylashgan toʻrtburchak shakldagi shahar boʻlib, Ahamoniylar davri Xorazm satrapligining maʼmuriy markazi (ustunli saroy va grifon kapiteli) boʻlgan."
   },
   {
     "num": 73,
@@ -368,17 +368,17 @@ const archaeologyQaData = [
   {
     "num": 74,
     "q": "Janubiy O‘zbekiston antik davri yodgorliklarining fortifikatsiya tizimi.",
-    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa ). • Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan. • Xoʻjaligi va moddiy madaniyati: Vohada yirik kanallar asosida sugʻorma dehqonchilik (Mirzaqultepa, Oqqoʻrgʻon, Shoʻrtepa qishloq xoʻjaligi manzilgohlarida bugʻdoy, arpa, uzumchilik) rivojlangan. Ixtisoslashgan hunarmandchilikda charxda yasalgan yupqa devorli qizil angobli sopollar, temir qurol-yarogʻlar, oltin va qimmatbaho toshlardan zargarlik buyumlari (Dalvarzin xazinasi) hamda haykaltaroshlik (Gandhara taʼsiridagi buddaviy va dunyoviy haykallar) yuksak choʻqqiga chiqqan; oromiy va yunon alifbosiga asoslangan Baqtriya yozuvi hamda tanga muomalasi keng qoʻllanilgan."
+    "a": "Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan."
   },
   {
     "num": 75,
     "q": "Janubiy O‘zbekiston antik davri yodgorliklarining xo‘jaligi va moddiy madaniyati.",
-    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa )."
+    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa ). • Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan. • Xoʻjaligi va moddiy madaniyati: Vohada yirik kanallar asosida sugʻorma dehqonchilik (Mirzaqultepa, Oqqoʻrgʻon, Shoʻrtepa qishloq xoʻjaligi manzilgohlarida bugʻdoy, arpa, uzumchilik) rivojlangan. Ixtisoslashgan hunarmandchilikda charxda yasalgan yupqa devorli qizil angobli sopollar, temir qurol-yarogʻlar, oltin va qimmatbaho toshlardan zargarlik buyumlari (Dalvarzin xazinasi) hamda haykaltaroshlik (Gandhara taʼsiridagi buddaviy va dunyoviy haykallar) yuksak choʻqqiga chiqqan; oromiy va yunon alifbosiga asoslangan Baqtriya yozuvi hamda tanga muomalasi keng qoʻllanilgan."
   },
   {
     "num": 76,
     "q": "Janubiy O‘zbekistonning antik davri arxeologiyasi. Baqtriya.",
-    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa )."
+    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa ). • Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan. • Xoʻjaligi va moddiy madaniyati: Vohada yirik kanallar asosida sugʻorma dehqonchilik (Mirzaqultepa, Oqqoʻrgʻon, Shoʻrtepa qishloq xoʻjaligi manzilgohlarida bugʻdoy, arpa, uzumchilik) rivojlangan. Ixtisoslashgan hunarmandchilikda charxda yasalgan yupqa devorli qizil angobli sopollar, temir qurol-yarogʻlar, oltin va qimmatbaho toshlardan zargarlik buyumlari (Dalvarzin xazinasi) hamda haykaltaroshlik (Gandhara taʼsiridagi buddaviy va dunyoviy haykallar) yuksak choʻqqiga chiqqan; oromiy va yunon alifbosiga asoslangan Baqtriya yozuvi hamda tanga muomalasi keng qoʻllanilgan."
   },
   {
     "num": 77,
@@ -388,7 +388,7 @@ const archaeologyQaData = [
   {
     "num": 78,
     "q": "Janubiy",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan:"
+    "a": "Janubiy Tojikiston va Pomir togʻlarida 30 ga yaqin mezolit makonlari oʻrganilgan boʻlib, V.A. Ranov ularni toʻrtta arxeologik majmuaga ajratgan: 1. Tutqovul majmuasi (mil. avv. XI/X–VIII ming yilliklar): Vaxsh daryosi boʻyidagi Tutqovul III va Shahrituzdagi Chilchorchashma (geometrik segment va trapetsiyalar topilgan, mil. avv. VIII–VII ming yillik) makonlari kiradi. 2. Vaxsh majmuasi (mil. avv. VIII–VII ming yilliklar): Darai Shoʻr (6500 dan ortiq tosh buyumlar topilgan) va Tutqovulning 2-qatlami kiradi; u neolit Hisor madaniyatining shakllanishida asos boʻlgan. 3. Obikiyik majmuasi (mil. avv. VIII–VII ming yilliklar): Obikiyik va Quyibulyon makonlari kirib, oʻtkir uchli ingichka toshlar va segmentlar bilan ajralib turadi. 4. Shugʻnov majmuasi hamda Sharqiy Pomirdagi (4100 m balandlikda) Oshxona (mil. avv. 9500 ± 130 yil, nukleus, mikrolit, oʻq-yoy paykonlari) va Alichur , Qoratumshuq makonlari baland togʻ ovchilari madaniyatini aks ettiradi."
   },
   {
     "num": 79,
@@ -478,12 +478,12 @@ const archaeologyQaData = [
   {
     "num": 96,
     "q": "Marg‘iyona antik davrda.",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan:"
+    "a": "Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan."
   },
   {
     "num": 97,
     "q": "Marv antik davrda.",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan: • Shimoliy Parfiya (Eski va Yangi Niso, Yelkantepa, Ulugʻtepa, Seraxs): Ashxobod yaqinidagi Eski Niso (Mitridatokert) Arshakiylar podsholarining qarorgohi va xazinasi boʻlib, undan fil suyagidan yasalgan 40 dan ortiq riton, marmar haykallar («Rodoguna») va 2000 dan ortiq oromiy yozuvli ostrakonlar topilgan. Yangi Niso esa ark (4 ga), shahriston (18 ga) va raboddan iborat shahar boʻlgan. Yelkantepa va Ulugʻtepa ilk temir–antik davr oʻtish boʻgʻinidagi yirik istehkomlar, Tajan boʻyidagi Seraxs vohasi esa Parfiya davrida ark va shahristonli shahar markazi hamda muhim karvon bekati boʻlgan (shuningdek, Xusravqalʼa, Mansurtepa qayd etilgan). • Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan. • Fortifikatsiyasi va xoʻjaligi: Shaharlar paxsadan va xom gʻishtdan qurilgan qalin mudofaa devorlari, toʻrtburchak burjlar hamda xandaqlar bilan himoyalangan (Gyaurqalʼa devori mil. avv. III — mil. IV asrlarda bir necha bor qayta taʼmirlangan). Aholi Murgʻob va Kopetdogʻ suvlariga tayangan sugʻorma dehqonchilik (bugʻdoy, arpa, sholi, uzum), charx kulolchiligi (sariq-oq angobli nafis sopollar, amforalar), temirchilik va xalqaro savdo bilan shugʻullangan."
+    "a": "Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan."
   },
   {
     "num": 98,
@@ -493,7 +493,7 @@ const archaeologyQaData = [
   {
     "num": 99,
     "q": "Mezolit davri arxeologiyasi.",
-    "a": "Sharqiy Kaspiyboʻyida (Gʻarbiy Turkmaniston) Damdamchashma I, II va Jebel gʻor-makonlari oʻrganilgan. Miloddan avvalgi X–VI ming yilliklarga oid bu yodgorliklardan trapetsiya va segment shaklidagi geometrik mikrolitlar, qirgʻichlar, suyak qurollar hamda yuqori qatlamlaridan ilk xonaki echki va qoʻy suyaklari topilgan. Bu hududda Jebel madaniyati (mezolitdan neolitga oʻtish davri) shakllangan boʻlib, aholi ovchilik, baliqchilik va ilk chorvachilik bilan shugʻullangan."
+    "a": "Vyurm muzligining chekinishi bilan iqlim isib, daryo va koʻllar koʻpaydi, yirik muzlik hayvonlari (mamont) qirilib, oʻrnini tez chopar mayda hayvonlar va qushlar egalladi. Bu oʻzgarishlar natijasida odamlar oʻq-yoy ni ixtiro qildilar, toshdan mayda geometrik qurollar — mikrolitlar (trapetsiya, uchburchak, segment) yasashni va ularni suyak/yogʻoch dastalarga qadab murakkab qurollar (oʻroq, garpun, nayza) yasashni oʻzlashtirdilar. Shuningdek, mezolitda yovvoyi hayvonlarni qoʻlga oʻrgatish boshlandi (eng birinchi boʻlib it xonakilashtirildi) va baliqchilik rivojlandi. Yevropada mezolit Azil (ilk) va Tardenuaz (soʻnggi) bosqichlariga boʻlinadi; Oʻrta Osiyoda esa 100 dan ortiq makon oʻrganilgan."
   },
   {
     "num": 100,
@@ -503,12 +503,12 @@ const archaeologyQaData = [
   {
     "num": 101,
     "q": "Mezolit davri tasviriy san’ati haqida ma’lumot bering. Zarautkamar va Siypantosh yodgorliklari.",
-    "a": "Mezolit davri tasviriy sanʼati asosan qoyatosh suratlari — petrogliflar va qizil oxrada chizilgan gʻor-kamar tasvirlarida aks etgan."
+    "a": "Mezolit davri tasviriy sanʼati asosan qoyatosh suratlari — petrogliflar va qizil oxrada chizilgan gʻor-kamar tasvirlarida aks etgan. • Zarautkamar (Zarautsoy): Surxondaryo viloyati Sherobod tumanida, Koʻhitang togʻida joylashgan. Shift va yon devorlariga qizil boʻyoqda uchta ov manzarasi (niqob kiygan ovchilarning yovvoyi buqalar, jayron va yovvoyi echkilarni ovlashi) chizilgan boʻlib, u ilk bosqichdagi realistik ov kulti va diniy eʼtiqodni ifodalaydi. • Siypantosh va tasviriy sanʼatning ramziy timsollardagi rivojlanish bosqichlari: Qashqadaryo vohasida joylashgan Siypantosh kamarida sanʼatning naturalistik ov manzaralaridan murakkab ramziy (abstrakt) timsollarga oʻtish jarayoni kuzatiladi: dastlabki bosqichda ovchilik va hayvonot dunyosiga oid timsollar ustunlik qilgan boʻlsa, mezolit oxiri — neolit boshlariga kelib kamar shiftiga qizil boʻyoqda koinot, astronomik belgilar, oy kunlari hisobi va yulduzlar shaklidagi ramziy belgilar chizilgan. Bu jarayon ibtidoiy inson dunyoqarashining amaliy ovchilikdan diniy-dunyoqarash tizimi va tabiat hodisalarini umumlashtirish bosqichiga koʻtarilganini koʻrsatadi. Shuningdek, Pomirdagi Shaxta gʻorida ham qizil boʻyoqda ayiq va ovchilar tasviri uchraydi."
   },
   {
     "num": 102,
     "q": "Mezolit davri tasviriy san’ati.",
-    "a": "Mezolit davri tasviriy sanʼati asosan qoyatosh suratlari — petrogliflar va qizil oxrada chizilgan gʻor-kamar tasvirlarida aks etgan."
+    "a": "Siypantosh va tasviriy sanʼatning ramziy timsollardagi rivojlanish bosqichlari: Qashqadaryo vohasida joylashgan Siypantosh kamarida sanʼatning naturalistik ov manzaralaridan murakkab ramziy (abstrakt) timsollarga oʻtish jarayoni kuzatiladi: dastlabki bosqichda ovchilik va hayvonot dunyosiga oid timsollar ustunlik qilgan boʻlsa, mezolit oxiri — neolit boshlariga kelib kamar shiftiga qizil boʻyoqda koinot, astronomik belgilar, oy kunlari hisobi va yulduzlar shaklidagi ramziy belgilar chizilgan. Bu jarayon ibtidoiy inson dunyoqarashining amaliy ovchilikdan diniy-dunyoqarash tizimi va tabiat hodisalarini umumlashtirish bosqichiga koʻtarilganini koʻrsatadi. Shuningdek, Pomirdagi Shaxta gʻorida ham qizil boʻyoqda ayiq va ovchilar tasviri uchraydi."
   },
   {
     "num": 103,
@@ -538,7 +538,7 @@ const archaeologyQaData = [
   {
     "num": 108,
     "q": "Neolit davri arxeologiyasi",
-    "a": "• Tripoli–Kukuteni madaniyati (Ukraina, Moldova, Ruminiya): Daryo boʻylarida xandak va val bilan oʻralgan yirik qishloqlarda ikki-uch qavatli uylar qurilgan, uylarda ayol maʼbudasi sajdagohlari boʻlgan; polixrom sopollar yasalgan, Moldovadagi Korbun xazinasidan 400 dan ortiq mis buyum topilgan. • Gumelnitsa madaniyati (Sharqiy Bolgariya, Ruminiya, mil. avv. IV ming yillik): Toʻgʻri burchakli yogʻoch-loy uylar, Oybunar mis koni va Varna qabristoni («oltin mozor»dan 6 kg ga yaqin 3000 ta oltin buyum va oltin niqob topilgan) bilan mashhur. • Drevneyamniy («Qadimgi chuqur») madaniyati: Sharqiy Yevropa dashtlarida tarqalgan koʻchmanchi chorvadorlar madaniyati boʻlib, marhumlar yertoʻla chuqur qabrlarga qoʻrgʻon ostida bukchaytirib koʻmilgan; bu madaniyat Afanasev madaniyati bilan yaqin oʻxshashlikka ega. • Afanasev madaniyati (mil. avv. III–II ming yillik boshlari): Janubiy Sibir (Yenisey, Oltoy, Xakasiya) dashtlarida tarqalgan; ayrim olimlar uni Drevneyamniy aholisining sharqqa koʻchishi bilan bogʻlaydi. Tosh halqali qoʻrgʻonlar, tuxumsimon archa bargi naqshli sopollar, mis buyumlar va chorvachilik xos."
+    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
   },
   {
     "num": 109,
@@ -548,7 +548,7 @@ const archaeologyQaData = [
   {
     "num": 110,
     "q": "Neolit davri umumiy tavsifi.",
-    "a": "Eneolit — insoniyat birinchi marta metall ( sof mis ) bilan tanishgan, biroq mis yumshoq boʻlganligi sababli tosh qurollar ham xoʻjalikda oʻz ahamiyatini saqlab qolgan oʻtish davridir. Dastlabki mis buyumlar Kichik Osiyoda (Chayonutepe, Ashikli-Xuyuk) uchrasa-da, rivojlangan eneolitda metallni olovda toblash va yopiq qoliplarda eritib quyish texnologiyasi oʻzlashtirildi. Metallurgiyaning paydo boʻlishi mehnat unumdorligini keskin oshirib, hunarmandchilikning ixtisoslashuviga, ortiqcha mahsulot toʻplanishiga, ayirboshlash va ilk shahar-davlatlarning shakllanishiga tub burilish yasadi."
+    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
   },
   {
     "num": 111,
@@ -618,7 +618,7 @@ const archaeologyQaData = [
   {
     "num": 124,
     "q": "O‘rta Osiyoning antik madaniy-tarixiy viloyatlari va ularning asosiy arxeologiya yodgorliklari (Baqtriya).",
-    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa )."
+    "a": "Janubiy Oʻzbekiston (Surxondaryo) antik davrda Shimoliy Baqtriya tarkibiga kirib, Yunon-Baqtriya va Kushon imperiyasi davrida Buyuk Ipak yoʻli boʻylab 20 dan ortiq katta-kichik shahar markazlariga ega boʻlgan ( Eski Termiz , Dalvarzintepa , Kampirtepa , Xolchayon , Zartepa , Ayritom , Xayrabodtepa ). • Fortifikatsiya tizimi: Shaharlar oldindan rejalashtirilgan toʻrtburchak yoki kvadrat tarhga ega boʻlib, ark va shahristondan tashkil topgan; qalin paxsa va xom gʻishtli ikki qator mudofaa devorlari, ichki oʻq otish yoʻlaklari, toʻrtburchak burjlar, nayzasimon shinaklar va tashqi mudofaa xandaqlari bilan kuchaytirilgan. • Xoʻjaligi va moddiy madaniyati: Vohada yirik kanallar asosida sugʻorma dehqonchilik (Mirzaqultepa, Oqqoʻrgʻon, Shoʻrtepa qishloq xoʻjaligi manzilgohlarida bugʻdoy, arpa, uzumchilik) rivojlangan. Ixtisoslashgan hunarmandchilikda charxda yasalgan yupqa devorli qizil angobli sopollar, temir qurol-yarogʻlar, oltin va qimmatbaho toshlardan zargarlik buyumlari (Dalvarzin xazinasi) hamda haykaltaroshlik (Gandhara taʼsiridagi buddaviy va dunyoviy haykallar) yuksak choʻqqiga chiqqan; oromiy va yunon alifbosiga asoslangan Baqtriya yozuvi hamda tanga muomalasi keng qoʻllanilgan."
   },
   {
     "num": 125,
@@ -628,7 +628,7 @@ const archaeologyQaData = [
   {
     "num": 126,
     "q": "O‘rta Osiyoning antik madaniy-tarixiy viloyatlari va ularning asosiy arxeologiya yodgorliklari (Xorazm).",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 127,
@@ -678,7 +678,7 @@ const archaeologyQaData = [
   {
     "num": 136,
     "q": "O‘rta Osiyoning ilk temir davri arxeologiya majmuasi (Yaz I-III).",
-    "a": "Janubiy Turkmaniston, Baqtriya va Sugʻddagi ilk temir davri madaniyati Margʻiyonadagi Yoztepa yodgorligi nomi bilan Yaz I–III majmuasi sifatida tasniflanadi:"
+    "a": "Janubiy Turkmaniston, Baqtriya va Sugʻddagi ilk temir davri madaniyati Margʻiyonadagi Yoztepa yodgorligi nomi bilan Yaz I–III majmuasi sifatida tasniflanadi: • Yaz I (mil. avv. IX–VII asrlar): Qoʻlda yasalgan, sariq angobli va jigarrang-qizil geometrik naqshli sopollar, bronza qurollar ustunligi bilan ajralib turadi. • Yaz II (mil. avv. VII/650–450-yillar): Kulolchilik charxida yasalgan naqshsiz sopollar, temir qurollarning keng tarqalishi, yirik qalʼalar va kanallar qurilishi bilan xarakterlanadi. • Yaz III (mil. avv. V–IV asrlar / 450–350-yillar): Ahamoniylar davriga toʻgʻri kelib, standartlashgan charx sopollari va rivojlangan shaharsozlik bilan tavsiflanadi."
   },
   {
     "num": 137,
@@ -688,7 +688,7 @@ const archaeologyQaData = [
   {
     "num": 138,
     "q": "Filanovich va boshqalar).",
-    "a": "Janubiy Turkmaniston (YuTAKE — Eski va Yangi Niso, Marv) hamda Termez (TAKE) yodgorliklarini oʻrganib, Oʻrta Osiyo arxeologiya maktabini yaratgan. G.A. Pugachenkova Xolchayon, Dalvarzintepa, Eski Niso va Marvning antik davr meʼmorchiligi hamda tasviriy sanʼatini tadqiq etgan. M.I. Filanovich Toshkent vohasidagi Shoshtepa va Qovunchi madaniyati yodgorliklarini oʻrgangan. Shuningdek, S.P. Tolstov (Xorazm), Yu.F. Buryakov (Choch), E.V. Rtveladze va B.Ya. Staviskiy (Baqtriya), R.X. Sulaymonov va M.X. Isamiddinov (Sugʻd) larning xizmatlari katta."
+    "a": "Fargʻona vodiysining qadimgi dehqonchilik (Chust va Eylaton) madaniyatlarini chuqur oʻrgangan. Yu.F. Buryakov Toshkent vohasi (Choch-Iloq) ilk temir va antik davri yodgorliklarini tadqiq etgan. A.S. Sagdullayev Qashqadaryo (Janubiy Sugʻd — Daratepa, Uzunqir) va Surxondaryo (Qizilcha) ilk temir davri yodgorliklari hamda ilk yozma manbalarni oʻrgangan. M.I. Filanovich Toshkentdagi Shoshtepa va Burgulik madaniyati qatlamlarini tadqiq etib, poytaxtning qadimgi ildizlarini ochib bergan."
   },
   {
     "num": 139,
@@ -703,7 +703,7 @@ const archaeologyQaData = [
   {
     "num": 141,
     "q": "O‘rta Osiyoning mezolit davri manzilgohlari.",
-    "a": "Oʻzbekiston va Oʻrta Osiyoda mezolit davriga oid 100 dan ortiq makonlar oʻrganilgan."
+    "a": "Oʻzbekiston va Oʻrta Osiyoda mezolit davriga oid 100 dan ortiq makonlar oʻrganilgan. • Obishir madaniyati (Fargʻona vodiysi): Janubiy Fargʻonadagi Qatron togʻi etagida joylashgan Obishir I va Obishir V gʻor-makonlarida U. Islomov tadqiqot olib borgan; quyi qatlamlaridan chaqmoqtosh mikrolitlar, parrakchalar, pichoq qadamalari va qirgʻichlar topilgan. • Qoʻshilish manzilgohi (Toshkent vohasi): Toshkent gʻarbida, Boʻzsuv anhori boʻyida joylashgan (mil. avv. XI–X ming yilliklar). Undan 200 dan ortiq chaqmoqtosh qurollar (uchburchak geometrik mikrolitlar, nukleus, qirgʻichlar) va qoʻy, echki, qoramol suyaklari topilgan. • Machay gʻor-makoni (Surxondaryo): Boysun tumanida joylashgan koʻp qatlamli ungur-makon (U. Islomov oʻrgangan). Undan tosh va suyak qurollar hamda hayvon suyaklari chiqqan; shuningdek, Surxondaryoda Ayritom mezolit topilmalari ham mavjud."
   },
   {
     "num": 142,
@@ -783,7 +783,7 @@ const archaeologyQaData = [
   {
     "num": 157,
     "q": "O‘zbekistonning mezolit davri arxeologiyasi",
-    "a": "Oʻzbekiston va Oʻrta Osiyoda mezolit davriga oid 100 dan ortiq makonlar oʻrganilgan."
+    "a": "Vyurm muzligining chekinishi bilan iqlim isib, daryo va koʻllar koʻpaydi, yirik muzlik hayvonlari (mamont) qirilib, oʻrnini tez chopar mayda hayvonlar va qushlar egalladi. Bu oʻzgarishlar natijasida odamlar oʻq-yoy ni ixtiro qildilar, toshdan mayda geometrik qurollar — mikrolitlar (trapetsiya, uchburchak, segment) yasashni va ularni suyak/yogʻoch dastalarga qadab murakkab qurollar (oʻroq, garpun, nayza) yasashni oʻzlashtirdilar. Shuningdek, mezolitda yovvoyi hayvonlarni qoʻlga oʻrgatish boshlandi (eng birinchi boʻlib it xonakilashtirildi) va baliqchilik rivojlandi. Yevropada mezolit Azil (ilk) va Tardenuaz (soʻnggi) bosqichlariga boʻlinadi; Oʻrta Osiyoda esa 100 dan ortiq makon oʻrganilgan."
   },
   {
     "num": 158,
@@ -793,7 +793,7 @@ const archaeologyQaData = [
   {
     "num": 159,
     "q": "O’rta Osiyoning antik madaniy-tarixiy viloyatlar va ularning asosiy arxeologiya yodgorliklari.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 160,
@@ -813,7 +813,7 @@ const archaeologyQaData = [
   {
     "num": 163,
     "q": "Obishir, Qo‘shilish va Machay g‘or-makoni.",
-    "a": "Machay gʻor-makoni (Surxondaryo): Boysun tumanida joylashgan koʻp qatlamli ungur-makon (U. Islomov oʻrgangan). Undan tosh va suyak qurollar hamda hayvon suyaklari chiqqan; shuningdek, Surxondaryoda Ayritom mezolit topilmalari ham mavjud."
+    "a": "Oʻzbekiston va Oʻrta Osiyoda mezolit davriga oid 100 dan ortiq makonlar oʻrganilgan. • Obishir madaniyati (Fargʻona vodiysi): Janubiy Fargʻonadagi Qatron togʻi etagida joylashgan Obishir I va Obishir V gʻor-makonlarida U. Islomov tadqiqot olib borgan; quyi qatlamlaridan chaqmoqtosh mikrolitlar, parrakchalar, pichoq qadamalari va qirgʻichlar topilgan. • Qoʻshilish manzilgohi (Toshkent vohasi): Toshkent gʻarbida, Boʻzsuv anhori boʻyida joylashgan (mil. avv. XI–X ming yilliklar). Undan 200 dan ortiq chaqmoqtosh qurollar (uchburchak geometrik mikrolitlar, nukleus, qirgʻichlar) va qoʻy, echki, qoramol suyaklari topilgan. • Machay gʻor-makoni (Surxondaryo): Boysun tumanida joylashgan koʻp qatlamli ungur-makon (U. Islomov oʻrgangan). Undan tosh va suyak qurollar hamda hayvon suyaklari chiqqan; shuningdek, Surxondaryoda Ayritom mezolit topilmalari ham mavjud."
   },
   {
     "num": 164,
@@ -828,7 +828,7 @@ const archaeologyQaData = [
   {
     "num": 166,
     "q": "Old Osiyoning eneolit davri yodgorliklari.",
-    "a": "Old Osiyo eneolitida ilk sivilizatsiya oʻchoqlari shakllandi:"
+    "a": "Old Osiyo eneolitida ilk sivilizatsiya oʻchoqlari shakllandi: • Ubeyd madaniyati (Mesopotamiya, mil. avv. V–IV ming yilliklar): Sugʻorma dehqonchilik, ibodatxona xoʻjaliklari, muhrlar va rangli sopollar bilan ajralib turadi; shimoliy hududlarga ham kuchli madaniy taʼsir koʻrsatgan. • Uruk madaniyati (Janubiy Mesopotamiya, mil. avv. IV ming yillikning ikkinchi yarmi): Kulolchilik charxi keng joriy etilgan, naqshsiz qizil va qora angobli sopollar, silindrsimon muhrlar, monumental ibodatxonalar (Eanna), ilk shahar-davlatlar va piktografik yozuv vujudga kelgan. • Sialk madaniyati (Markaziy Eron): Sialk I–III qatlamlarida dastlabki mis buyumlar, toʻgʻri burchakli xom gʻishtli uylar, kulol charxi hamda hayvonlar (echki, yugurayotgan it, qush) tasvirlangan rangli sopollar topilgan; u Janubiy Turkmaniston eneoliti bilan bevosita sinxron bogʻliq."
   },
   {
     "num": 167,
@@ -923,7 +923,7 @@ const archaeologyQaData = [
   {
     "num": 185,
     "q": "Qo‘yqirilgan qal’a yodgorligi.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 186,
@@ -958,7 +958,7 @@ const archaeologyQaData = [
   {
     "num": 192,
     "q": "Sharqiy Kaspiybo‘yining mezolit davri arxeologiyasi",
-    "a": "Sharqiy Kaspiyboʻyida (Gʻarbiy Turkmaniston) Damdamchashma I, II va Jebel gʻor-makonlari oʻrganilgan. Miloddan avvalgi X–VI ming yilliklarga oid bu yodgorliklardan trapetsiya va segment shaklidagi geometrik mikrolitlar, qirgʻichlar, suyak qurollar hamda yuqori qatlamlaridan ilk xonaki echki va qoʻy suyaklari topilgan. Bu hududda Jebel madaniyati (mezolitdan neolitga oʻtish davri) shakllangan boʻlib, aholi ovchilik, baliqchilik va ilk chorvachilik bilan shugʻullangan."
+    "a": "Vyurm muzligining chekinishi bilan iqlim isib, daryo va koʻllar koʻpaydi, yirik muzlik hayvonlari (mamont) qirilib, oʻrnini tez chopar mayda hayvonlar va qushlar egalladi. Bu oʻzgarishlar natijasida odamlar oʻq-yoy ni ixtiro qildilar, toshdan mayda geometrik qurollar — mikrolitlar (trapetsiya, uchburchak, segment) yasashni va ularni suyak/yogʻoch dastalarga qadab murakkab qurollar (oʻroq, garpun, nayza) yasashni oʻzlashtirdilar. Shuningdek, mezolitda yovvoyi hayvonlarni qoʻlga oʻrgatish boshlandi (eng birinchi boʻlib it xonakilashtirildi) va baliqchilik rivojlandi. Yevropada mezolit Azil (ilk) va Tardenuaz (soʻnggi) bosqichlariga boʻlinadi; Oʻrta Osiyoda esa 100 dan ortiq makon oʻrganilgan."
   },
   {
     "num": 193,
@@ -973,7 +973,7 @@ const archaeologyQaData = [
   {
     "num": 195,
     "q": "Shimoliy Baqtriya ilk temir davri yodgorliklari: Boytudasht va Bolday I.",
-    "a": "Boytudasht va Bolday I (Janubiy Tojikiston) miloddan avvalgi I ming yillikning ikkinchi choragida shakllangan yirik manzilgohlar boʻlib, meʼmoriy tuzilishi ikkinchi bosqichda murakkablashgan; bu hududda urbanizatsiya Baqtriyaning boshqa qismlariga nisbatan kechroq kechgan."
+    "a": "• Kuchuktepa (Termizdan 70 km shimoli-gʻarbda, mil. avv. X–V asrlar) va Tillatepa (Shimoliy Afgʻoniston) baland tag kursi ustiga xom gʻisht va paxsadan qurilgan mustahkam qoʻrgʻonlar (ibodatxona-qalʼalar) boʻlib, quyi qatlamlarida Yaz I tipidagi naqshli sopollar, bronza va ilk temir qurollar topilgan. • Talashkon I , Bandixon II va Jondavlattepa mudofaa tizimiga ega ikki qismli (ark va shahristonli) ilk shahar markazlari boʻlib, Bandixondan Yaz I davriga xos naqshli sopol majmuasi ochilgan. • Boytudasht va Bolday I (Janubiy Tojikiston) miloddan avvalgi I ming yillikning ikkinchi choragida shakllangan yirik manzilgohlar boʻlib, meʼmoriy tuzilishi ikkinchi bosqichda murakkablashgan; bu hududda urbanizatsiya Baqtriyaning boshqa qismlariga nisbatan kechroq kechgan."
   },
   {
     "num": 196,
@@ -1048,12 +1048,12 @@ const archaeologyQaData = [
   {
     "num": 210,
     "q": "Sug‘orma dehqonchilik va uning ilk sivilizatsiya shakllanishidagi ahamiyati.",
-    "a": "Sugʻorma dehqonchilik (yirik magistral kanallar orqali bugʻdoy, arpa, sholi, paxta, uzum yetishtirish) ilk sivilizatsiya va shaharlar yuksalishining iqtisodiy poydevori boʻlgan. Antik shaharlarda hunarmandchilik dehqonchilikdan toʻliq ajralib, maxsus mahallalarda ixtisoslashgan:"
+    "a": "Sugʻorma dehqonchilik (yirik magistral kanallar orqali bugʻdoy, arpa, sholi, paxta, uzum yetishtirish) ilk sivilizatsiya va shaharlar yuksalishining iqtisodiy poydevori boʻlgan. Antik shaharlarda hunarmandchilik dehqonchilikdan toʻliq ajralib, maxsus mahallalarda ixtisoslashgan: • Kulolchilik: Tez aylanuvchi charx va ikki yarusli aylana xumdonlarda yupqa devorli, qizil/oq/qora angobli va sayqallangan idishlar ishlab chiqarilgan. • Metallurgiya: Temirdan omoch tishlari, oʻroqlar, qilich va paykonlar; bronzadan koʻzgular va chiroqdonlar quyilgan. • Toʻqimachilik va zargarlik: Jun, paxta, zigʻir va ipak matolar toʻqilgan (koʻplab urchuq boshchalari topilgan); oltin, kumush va qimmatbaho toshlardan (lojuvard, feruza) nafis taqinchoqlar yasalgan (Tillatepa, Dalvarzin xazinasi)."
   },
   {
     "num": 211,
     "q": "Ixtisoslashgan ishlab chiqarishning shakllanishi.",
-    "a": "Sugʻorma dehqonchilik (yirik magistral kanallar orqali bugʻdoy, arpa, sholi, paxta, uzum yetishtirish) ilk sivilizatsiya va shaharlar yuksalishining iqtisodiy poydevori boʻlgan. Antik shaharlarda hunarmandchilik dehqonchilikdan toʻliq ajralib, maxsus mahallalarda ixtisoslashgan:"
+    "a": "Sugʻorma dehqonchilik (yirik magistral kanallar orqali bugʻdoy, arpa, sholi, paxta, uzum yetishtirish) ilk sivilizatsiya va shaharlar yuksalishining iqtisodiy poydevori boʻlgan. Antik shaharlarda hunarmandchilik dehqonchilikdan toʻliq ajralib, maxsus mahallalarda ixtisoslashgan: • Kulolchilik: Tez aylanuvchi charx va ikki yarusli aylana xumdonlarda yupqa devorli, qizil/oq/qora angobli va sayqallangan idishlar ishlab chiqarilgan. • Metallurgiya: Temirdan omoch tishlari, oʻroqlar, qilich va paykonlar; bronzadan koʻzgular va chiroqdonlar quyilgan. • Toʻqimachilik va zargarlik: Jun, paxta, zigʻir va ipak matolar toʻqilgan (koʻplab urchuq boshchalari topilgan); oltin, kumush va qimmatbaho toshlardan (lojuvard, feruza) nafis taqinchoqlar yasalgan (Tillatepa, Dalvarzin xazinasi)."
   },
   {
     "num": 212,
@@ -1093,12 +1093,12 @@ const archaeologyQaData = [
   {
     "num": 219,
     "q": "Turkmaniston antik davri yodgorliklarining fortifikatsiya tizimi.",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan:"
+    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan: • Shimoliy Parfiya (Eski va Yangi Niso, Yelkantepa, Ulugʻtepa, Seraxs): Ashxobod yaqinidagi Eski Niso (Mitridatokert) Arshakiylar podsholarining qarorgohi va xazinasi boʻlib, undan fil suyagidan yasalgan 40 dan ortiq riton, marmar haykallar («Rodoguna») va 2000 dan ortiq oromiy yozuvli ostrakonlar topilgan. Yangi Niso esa ark (4 ga), shahriston (18 ga) va raboddan iborat shahar boʻlgan. Yelkantepa va Ulugʻtepa ilk temir–antik davr oʻtish boʻgʻinidagi yirik istehkomlar, Tajan boʻyidagi Seraxs vohasi esa Parfiya davrida ark va shahristonli shahar markazi hamda muhim karvon bekati boʻlgan (shuningdek, Xusravqalʼa, Mansurtepa qayd etilgan). • Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan. • Fortifikatsiyasi va xoʻjaligi: Shaharlar paxsadan va xom gʻishtdan qurilgan qalin mudofaa devorlari, toʻrtburchak burjlar hamda xandaqlar bilan himoyalangan (Gyaurqalʼa devori mil. avv. III — mil. IV asrlarda bir necha bor qayta taʼmirlangan). Aholi Murgʻob va Kopetdogʻ suvlariga tayangan sugʻorma dehqonchilik (bugʻdoy, arpa, sholi, uzum), charx kulolchiligi (sariq-oq angobli nafis sopollar, amforalar), temirchilik va xalqaro savdo bilan shugʻullangan."
   },
   {
     "num": 220,
     "q": "Turkmaniston antik davri yodgorliklarining xo‘jaligi va moddiy madaniyati.",
-    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan:"
+    "a": "Janubiy Turkmaniston antik davrda Shimoliy Parfiya va Margʻiyona viloyatlariga boʻlinib, Sharq ellinizmining eng yorqin oʻchoqlaridan biri boʻlgan: • Shimoliy Parfiya (Eski va Yangi Niso, Yelkantepa, Ulugʻtepa, Seraxs): Ashxobod yaqinidagi Eski Niso (Mitridatokert) Arshakiylar podsholarining qarorgohi va xazinasi boʻlib, undan fil suyagidan yasalgan 40 dan ortiq riton, marmar haykallar («Rodoguna») va 2000 dan ortiq oromiy yozuvli ostrakonlar topilgan. Yangi Niso esa ark (4 ga), shahriston (18 ga) va raboddan iborat shahar boʻlgan. Yelkantepa va Ulugʻtepa ilk temir–antik davr oʻtish boʻgʻinidagi yirik istehkomlar, Tajan boʻyidagi Seraxs vohasi esa Parfiya davrida ark va shahristonli shahar markazi hamda muhim karvon bekati boʻlgan (shuningdek, Xusravqalʼa, Mansurtepa qayd etilgan). • Margʻiyona (Marv — Erkqalʼa va Gyaurqalʼa): Salavkiy hukmdori Antiox I davrida voha atrofi mudofaa devori bilan oʻralgan. Poytaxti Koʻhna Marv Erkqalʼa (aylana ark) va Gyaurqalʼa (toʻrtburchak rejali shahriston, 3,5 kv. km, toʻrtta darvoza va kesishuvchi bosh koʻchalar) dan iborat boʻlgan; unda ustaxonalar, buddaviy stupa va tangalar ochilgan. Vohada Durnali, Gobeklitepa, Devqalʼa qalʼalari joylashgan. • Fortifikatsiyasi va xoʻjaligi: Shaharlar paxsadan va xom gʻishtdan qurilgan qalin mudofaa devorlari, toʻrtburchak burjlar hamda xandaqlar bilan himoyalangan (Gyaurqalʼa devori mil. avv. III — mil. IV asrlarda bir necha bor qayta taʼmirlangan). Aholi Murgʻob va Kopetdogʻ suvlariga tayangan sugʻorma dehqonchilik (bugʻdoy, arpa, sholi, uzum), charx kulolchiligi (sariq-oq angobli nafis sopollar, amforalar), temirchilik va xalqaro savdo bilan shugʻullangan."
   },
   {
     "num": 221,
@@ -1143,22 +1143,22 @@ const archaeologyQaData = [
   {
     "num": 229,
     "q": "Xorazm antik davrda (XAEE faoliyati).",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 230,
     "q": "Xorazm antik davri yodgorliklarini o‘rganishda S.P. Tolstovning tadqiqotlari.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 231,
     "q": "Xorazm antik davri yodgorliklarining fortifikatsiya tizimi.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 232,
     "q": "Xorazm antik davri yodgorliklarining xo‘jaligi va moddiy madaniyati.",
-    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar):"
+    "a": "Qadimgi Xorazmda antik davrda 20 ga yaqin shahar-qalʼa faoliyat yuritgan; ularni 1937-yildan S.P. Tolstov boshchiligidagi Xorazm arxeologiya-etnografiya ekspeditsiyasi (XAEE) keng oʻrgangan. Fortifikatsiyada 6 metrgacha qalinlikdagi ikki qator xom gʻishtli devorlar, ichki oʻq otish koridorlari, burjlar, shinaklar va darvoza oldi qoʻshimcha devorlar qoʻllanilgan. Aholi magistral kanallar asosida dehqonchilik, chorvachilik, charx kulolchiligi (oqish-qizgʻish angobli idishlar, ritonlar), toʻqimachilik bilan shugʻullanib, zardushtiylik eʼtiqodida boʻlgan (ostodonlar): • Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri. • Qoʻyqirilganqalʼa (Toʻrtkoʻl tumani): Mil. avv. IV — mil. I asrlarga oid diametri 42 metrli doirasimon minorasimon ibodatxona-rasadxona ; haykalshaklli ostodonlar va qadimgi Xorazm yozuvi namunalari topilgan. • Tuproqqalʼa (Ellikqalʼa tumani): I–V asrlarga oid Xorazmshohlarning muhtasham saroy-qarorgohi; devoriy suratlar, loy haykallar hamda Xorazm hujjatlari va yozuvi namunalari topilgan. Shuningdek, Jonbosqalʼa , Ayazqalʼa 1, 3 , Katta Guldursin , Bozorqalʼa qalʼalari mashhur."
   },
   {
     "num": 233,
@@ -1188,7 +1188,7 @@ const archaeologyQaData = [
   {
     "num": 238,
     "q": "Yevrosiyoning eneolit davri arxeologiyasi.",
-    "a": "• Tripoli–Kukuteni madaniyati (Ukraina, Moldova, Ruminiya): Daryo boʻylarida xandak va val bilan oʻralgan yirik qishloqlarda ikki-uch qavatli uylar qurilgan, uylarda ayol maʼbudasi sajdagohlari boʻlgan; polixrom sopollar yasalgan, Moldovadagi Korbun xazinasidan 400 dan ortiq mis buyum topilgan. • Gumelnitsa madaniyati (Sharqiy Bolgariya, Ruminiya, mil. avv. IV ming yillik): Toʻgʻri burchakli yogʻoch-loy uylar, Oybunar mis koni va Varna qabristoni («oltin mozor»dan 6 kg ga yaqin 3000 ta oltin buyum va oltin niqob topilgan) bilan mashhur. • Drevneyamniy («Qadimgi chuqur») madaniyati: Sharqiy Yevropa dashtlarida tarqalgan koʻchmanchi chorvadorlar madaniyati boʻlib, marhumlar yertoʻla chuqur qabrlarga qoʻrgʻon ostida bukchaytirib koʻmilgan; bu madaniyat Afanasev madaniyati bilan yaqin oʻxshashlikka ega. • Afanasev madaniyati (mil. avv. III–II ming yillik boshlari): Janubiy Sibir (Yenisey, Oltoy, Xakasiya) dashtlarida tarqalgan; ayrim olimlar uni Drevneyamniy aholisining sharqqa koʻchishi bilan bogʻlaydi. Tosh halqali qoʻrgʻonlar, tuxumsimon archa bargi naqshli sopollar, mis buyumlar va chorvachilik xos."
+    "a": "Neolit davri insoniyat tarixida oʻzlashtiruvchi xoʻjalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xoʻjalikka (dehqonchilik va chorvachilikka) oʻtish — «Neolit inqilobi» (R. Breydvud boʻyicha «oziq-ovqat yetishtirish inqilobi») sodir boʻlgan davrdir. Bu davrda tosh qurollarga silliqlash, parmalash va arralash usullari bilan ishlov berish kengaydi, kulolchilik (olovda pishirilgan sopol idishlar yasash) va toʻqimachilik ixtiro qilindi, doimiy oʻtroq qishloqlar va dastlabki qayiqsozlik paydo boʻldi."
   },
   {
     "num": 239,
