@@ -608,7 +608,8 @@
     }
     body.in-test-view #portalTopNav,
     body:has(#appWrapper:not(.hidden)) #portalTopNav,
-    body:has(#aiServicesPage:not(.hidden)) #portalTopNav {
+    body:has(#aiServicesPage:not(.hidden)) #portalTopNav,
+    body:has(#archaeologyPage:not(.hidden)) #portalTopNav {
       display: none !important;
     }
 
@@ -3934,6 +3935,63 @@
   color: var(--ai-muted);
   font-size: 12px;
   line-height: 1.3;
+}
+
+/* ============================================================
+   ARXEOLOGIYA BO'LIMI (OQ FONLI, PASTGA SCROLL BO'LADIGAN SAHIFA)
+   ============================================================ */
+#archaeologyPage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #ffffff !important;
+  color: #111827 !important;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#archaeologyPage.hidden {
+  display: none !important;
+}
+.arch-topbar {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  flex-shrink: 0;
+}
+.arch-back-btn {
+  background: #f8fafc;
+  color: #111827;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.arch-back-btn:hover {
+  background: #f1f5f9;
+}
+.arch-scroll-container {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: #ffffff;
+}
+.arch-canvas {
+  min-height: 140vh;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  background: #ffffff;
+  box-sizing: border-box;
 }
 
 /* Asosiy kontent */

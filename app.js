@@ -1264,10 +1264,12 @@ function openAiServicesPage() {
   const histHub = document.getElementById('historyHub');
   const gate = document.getElementById('authGate');
   const aiPage = document.getElementById('aiServicesPage');
+  const archPage = document.getElementById('archaeologyPage');
   if (app) app.classList.add('hidden');
   if (hub) hub.classList.add('hidden');
   if (histHub) histHub.classList.add('hidden');
   if (gate) gate.classList.add('hidden');
+  if (archPage) archPage.classList.add('hidden');
   if (aiPage) {
     aiPage.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1286,6 +1288,33 @@ function closeAiServicesPage() {
   }
 }
 
+function openArchaeologyPage() {
+  if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
+  document.body.classList.remove('in-test-view');
+  const app = document.getElementById('appWrapper');
+  const hub = document.getElementById('subjectHub');
+  const histHub = document.getElementById('historyHub');
+  const gate = document.getElementById('authGate');
+  const aiPage = document.getElementById('aiServicesPage');
+  const archPage = document.getElementById('archaeologyPage');
+  if (app) app.classList.add('hidden');
+  if (hub) hub.classList.add('hidden');
+  if (histHub) histHub.classList.add('hidden');
+  if (gate) gate.classList.add('hidden');
+  if (aiPage) aiPage.classList.add('hidden');
+  if (archPage) {
+    archPage.classList.remove('hidden');
+    const scroller = document.getElementById('archaeologyScrollContainer');
+    if (scroller) scroller.scrollTop = 0;
+  }
+}
+
+function closeArchaeologyPage() {
+  const archPage = document.getElementById('archaeologyPage');
+  if (archPage) archPage.classList.add('hidden');
+  openHistoryHub();
+}
+
 function openHistoryHub() {
   if (appMode === 'exam' && !isExamReviewMode) {
     saveExamSession();
@@ -1301,11 +1330,13 @@ function openHistoryHub() {
   const hub = document.getElementById('subjectHub');
   const gate = document.getElementById('authGate');
   const aiPage = document.getElementById('aiServicesPage');
+  const archPage = document.getElementById('archaeologyPage');
   const histHub = document.getElementById('historyHub');
   if (app) app.classList.add('hidden');
   if (hub) hub.classList.add('hidden');
   if (gate) gate.classList.add('hidden');
   if (aiPage) aiPage.classList.add('hidden');
+  if (archPage) archPage.classList.add('hidden');
   if (histHub) {
     histHub.classList.remove('hidden');
     updateHubUI();
@@ -1322,6 +1353,10 @@ function closeHistoryHub() {
 function selectHistorySubtopic(topicKey) {
   if (topicKey === 'jahon_tarixi') {
     selectSubject('world_history');
+    return;
+  }
+  if (topicKey === 'arxeologiya') {
+    openArchaeologyPage();
     return;
   }
   const names = {
@@ -1385,6 +1420,8 @@ function lockTestApp() {
   if (histHub) histHub.classList.add('hidden');
   const aiPage = document.getElementById('aiServicesPage');
   if (aiPage) aiPage.classList.add('hidden');
+  const archPage = document.getElementById('archaeologyPage');
+  if (archPage) archPage.classList.add('hidden');
   profileModal.classList.add('hidden');
   if (geminiApiModal) geminiApiModal.classList.add('hidden');
 
@@ -1425,6 +1462,8 @@ function showHub() {
   if (histHub) histHub.classList.add('hidden');
   const aiPage = document.getElementById('aiServicesPage');
   if (aiPage) aiPage.classList.add('hidden');
+  const archPage = document.getElementById('archaeologyPage');
+  if (archPage) archPage.classList.add('hidden');
   subjectHub.classList.remove('hidden');
   updateHubUI();
 }
