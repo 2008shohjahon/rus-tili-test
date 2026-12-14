@@ -4062,6 +4062,47 @@
   line-height: 1.72;
   color: #202122;
 }
+
+/* Tungi rejim (ko'zni charchatmaydigan yumshoq to'q grafit palitrasi) */
+body.dark #archaeologyPage,
+body.dark #archaeologyPage .arch-scroll-container,
+body.dark #archaeologyPage .arch-canvas {
+  background: #17191d !important;
+  color: #c9ced6 !important;
+}
+body.dark #archaeologyPage .arch-topbar {
+  background: #1c1f24;
+  border-bottom-color: #282c34;
+}
+body.dark #archaeologyPage .arch-back-btn {
+  background: #23272e;
+  color: #e0e3e8;
+  border-color: #323741;
+}
+body.dark #archaeologyPage .arch-back-btn:hover {
+  background: #2c313a;
+}
+body.dark #archaeologyPage .arch-wiki-header,
+body.dark #archaeologyPage .arch-chap-heading {
+  border-bottom-color: #323741;
+}
+body.dark #archaeologyPage .arch-wiki-title,
+body.dark #archaeologyPage .arch-chap-heading,
+body.dark #archaeologyPage .arch-qa-q {
+  color: #e4e6eb;
+}
+body.dark #archaeologyPage .arch-wiki-sub,
+body.dark #archaeologyPage .arch-qa-num {
+  color: #8e96a3;
+}
+body.dark #archaeologyPage .arch-qa-item {
+  border-bottom-color: #262a32;
+}
+body.dark #archaeologyPage .arch-qa-a,
+body.dark #archaeologyPage .arch-qa-bullets {
+  color: #c9ced6;
+}
+
 @media (max-width: 600px) {
   .arch-canvas {
     padding: 20px 16px 72px;
