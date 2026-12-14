@@ -533,12 +533,6 @@
       case 'top': scroller().scrollTo({ top: 0, behavior: 'smooth' }); break;
       case 'clear-search': setQuery(''); renderList(); $('qrSearch').focus(); break;
       case 'hide-resume': hideResume(); break;
-      case 'reset':
-        if (confirm('Ushbu bo‘limdagi o‘qilganlar, “Bildim” va “Takrorlash” belgilari o‘chirilsinmi? (Saqlanganlar qoladi)')) {
-          s.read.clear(); s.known.clear(); s.review.clear(); s.last = 0;
-          saveState(); togglePop(false); renderList(); toast('Progress tozalandi');
-        }
-        break;
     }
   }
 

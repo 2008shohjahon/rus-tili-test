@@ -483,7 +483,9 @@ const letters = ['A', 'B', 'C', 'D'];
 let filteredIndices = [];
 let activeFilter = 'all';
 let currentFilteredPos = 0;
+let posByCat = {};
 let userAnswers = {}; // { originalIdx: { selectedIdx: number, isCorrect: boolean } }
+let mistakeSessionAnswers = {};
 let showTranslations = true;
 let instantMode = true;
 let instantTimer = null;
@@ -730,11 +732,6 @@ function getQuestionCategory(q, idx) {
 }
 
 function init() {
-  try {
-    localStorage.removeItem('quiz_user_answers_v2');
-    localStorage.removeItem('quiz_last_pos_v2');
-  } catch (e) {}
-
   loadAstronomyQuestions();
   loadPsychologyQuestions();
   loadWorldHistoryQuestions();
@@ -1498,11 +1495,16 @@ function activateTestApp() {
   renderUserProfileChip();
   updateHubUI();
   const route = loadActiveRoute(currentUser);
-  if (route && route.mode === 'exam' && route.subject) {
-    const sess = loadExamSession(route.subject);
-    if (sess) {
+  if (route && route.subject) {
+    if (route.mode === 'exam') {
+      const sess = loadExamSession(route.subject);
+      if (sess) {
+        selectSubject(route.subject);
+        switchMainMode('exam');
+        return;
+      }
+    } else if (route.mode === 'practice') {
       selectSubject(route.subject);
-      switchMainMode('exam');
       return;
     }
   }
@@ -1574,20 +1576,45 @@ function updateContinuePillUI() {
   pillBadge.textContent = `${prog.currentNum}/${prog.total}`;
 }
 
+function getSubjectQuizData(subj) {
+  if (subj === 'astronomy') return astronomyQuizData;
+  if (subj === 'psychology') return psychologyQuizData;
+  if (subj === 'world_history') return worldHistoryQuizData;
+  return russianQuizData;
+}
+
 function getLastTestProgress() {
   let subj = localStorage.getItem('quiz_last_subject') || 'russian';
-  let total = (subj === 'astronomy') ? astronomyQuizData.length :
-              (subj === 'psychology') ? psychologyQuizData.length :
-              (subj === 'world_history') ? worldHistoryQuizData.length :
-              russianQuizData.length;
+  const data = getSubjectQuizData(subj);
+  let total = data.length;
   let pos = 0;
+  let cat = 'all';
 
   if (currentUser) {
-    const posKey = getUserPosKey(currentUser);
-    if (posKey) {
-      const savedPos = localStorage.getItem(posKey);
-      if (savedPos !== null) {
-        pos = parseInt(savedPos, 10) || 0;
+    const catKey = getUserCatKey(currentUser, subj);
+    const savedCat = catKey ? localStorage.getItem(catKey) : null;
+    if (savedCat && savedCat !== 'all' && data.some(q => (q.cat || 'Boshqa') === savedCat)) {
+      cat = savedCat;
+      total = data.filter(q => (q.cat || 'Boshqa') === cat).length || total;
+    }
+    const mapKey = getUserCatPosMapKey(currentUser, subj);
+    let restoredFromMap = false;
+    if (mapKey) {
+      try {
+        const map = JSON.parse(localStorage.getItem(mapKey) || '{}');
+        if (map && typeof map[cat] === 'number' && !isNaN(map[cat])) {
+          pos = Math.max(0, map[cat]);
+          restoredFromMap = true;
+        }
+      } catch (e) {}
+    }
+    if (!restoredFromMap) {
+      const posKey = getUserPosKey(currentUser, subj);
+      if (posKey) {
+        const savedPos = localStorage.getItem(posKey);
+        if (savedPos !== null) {
+          pos = parseInt(savedPos, 10) || 0;
+        }
       }
     }
   } else {
@@ -1603,6 +1630,7 @@ function getLastTestProgress() {
     subjectTitle: subj === 'astronomy' ? 'Astronomiya' :
                   (subj === 'psychology') ? 'Psixologiya' :
                   (subj === 'world_history') ? 'Jahon tarixi' : 'Rus tili',
+    cat: cat,
     currentNum: currentNum,
     total: total,
     pos: pos
@@ -1614,14 +1642,14 @@ let isEnteringSubject = false;
 function continueLastTest() {
   if (isEnteringSubject) return;
   const prog = getLastTestProgress();
-  selectSubject(prog.subject, prog.pos, 'glassmorph');
+  selectSubject(prog.subject, null, 'glassmorph');
 }
 
 function returnToHub() {
   if (appMode === 'exam' && !isExamReviewMode) {
     saveExamSession();
-  } else {
-    clearPracticeSession();
+  } else if (appMode === 'practice') {
+    saveState();
   }
   clearInterval(examTimer);
   clearInterval(examCooldownTimer);
@@ -1735,6 +1763,7 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   if (histHub) histHub.classList.add('hidden');
   document.body.classList.add('in-test-view');
   currentSubject = subj;
+  try { localStorage.setItem('quiz_last_subject', subj); } catch (e) {}
   const isAstro = (subj === 'astronomy');
   const isPsych = (subj === 'psychology');
   const isWorldHist = (subj === 'world_history');
@@ -1750,6 +1779,7 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
     modesNav.classList.remove('hidden');
   }
 
+  loadUserState(currentUser, subj);
   updateNavTabsForSubject(subj);
 
   const btnGroup = document.getElementById('btnGroup');
@@ -1766,10 +1796,6 @@ function selectSubject(subj, targetPos = null, withAeTransition = false) {
   }
   if (modeBtn) {
     modeBtn.style.display = isAstro ? 'none' : 'inline-flex';
-  }
-  const resetBtn = document.getElementById('resetBtn');
-  if (resetBtn) {
-    resetBtn.style.display = 'inline-flex';
   }
 
   const titleEl = document.getElementById('currentSubjectTitle');
@@ -1857,21 +1883,20 @@ function loadAstronomyQuestions() {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // Avval keshda bo'lmagan yangi standart savollarni birlashtirish
+        // Avval keshda bo'lmagan yangi standart savollarni birlashtirish (saqlangan javob indekslari buzilmasligi uchun mavjudlarini qayta aralashtirmaymiz)
         const existingTexts = new Set(parsed.map(q => (q.uz || '').trim().toLowerCase()));
+        let addedNew = false;
         defaultAstronomyQuestions.forEach(defQ => {
           if (!existingTexts.has((defQ.uz || '').trim().toLowerCase())) {
-            parsed.push({ ...defQ });
+            parsed.push({
+              ...defQ,
+              options: shuffleArray((defQ.options || []).map(o => ({ ...o })))
+            });
+            addedNew = true;
           }
         });
         astronomyQuizData = parsed;
-        // Variantlarni tasodifiy aralashtirish
-        astronomyQuizData.forEach(q => {
-          if (q && Array.isArray(q.options)) {
-            q.options = shuffleArray(q.options);
-          }
-        });
-        saveAstronomyQuestions();
+        if (addedNew) saveAstronomyQuestions();
         return;
       }
     }
@@ -2726,10 +2751,15 @@ function applyFilter(cat, shouldShuffle = false) {
 }
 
 function changeCategory(cat) {
+  if (appMode === 'practice' && activeFilter) {
+    posByCat[activeFilter] = currentFilteredPos;
+  }
   applyFilter(cat);
-  currentFilteredPos = 0;
+  const savedCatPos = (posByCat && typeof posByCat[cat] === 'number' && !isNaN(posByCat[cat])) ? posByCat[cat] : 0;
+  currentFilteredPos = filteredIndices.length > 0 ? Math.min(Math.max(savedCatPos, 0), filteredIndices.length - 1) : 0;
   if (catFilter) catFilter.value = cat;
   renderMobileCatDropdown();
+  if (appMode === 'practice') saveState();
   loadQuestion();
 }
 
@@ -2944,7 +2974,8 @@ function loadQuestion() {
 
   // Render options
   optCont.innerHTML = '';
-  const prevAnswer = userAnswers[origIdx];
+  const isMistakeMode = (appMode === 'dtm_mistakes' || appMode === 'practice_mistakes');
+  const prevAnswer = isMistakeMode ? mistakeSessionAnswers[origIdx] : userAnswers[origIdx];
   const isAlreadyAnswered = !!prevAnswer;
   const rawExamVal = examAnswers[origIdx];
   const examSelectedOpt = (typeof rawExamVal === 'number') ? rawExamVal :
@@ -3361,6 +3392,9 @@ function handleSelectOption(selectedBtn, optIdx, q, origIdx) {
 
   // 2. KLASSIK MASHQ VA XATOLAR REJIMI
   const isCorrect = q.options[optIdx].isCorrect;
+  if (appMode === 'dtm_mistakes' || appMode === 'practice_mistakes') {
+    mistakeSessionAnswers[origIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
+  }
   userAnswers[origIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
   saveState();
 
@@ -3565,8 +3599,8 @@ function prevQuestion() {
 function jumpToQuestion(val) {
   clearInstantTimer();
   const n = parseInt(val, 10);
-  // 30-savoldan yuqoriga sakrashdan oldin a'zolikni tekshirish (faqat umumiy mashqda)
-  if (appMode !== 'exam' && n > 30 && !isTelegramGatePassed()) {
+  // 30-savoldan yuqoriga sakrashdan oldin a'zolikni tekshirish (faqat Rus tili mashqida)
+  if (currentSubject === 'russian' && appMode === 'practice' && n > 30 && !isTelegramGatePassed()) {
     openTelegramGateModal();
     return;
   }
@@ -3640,7 +3674,7 @@ function showResult() {
   document.getElementById('resTotal').textContent = total;
 
   const restartQuizBtn = document.getElementById('restartQuizBtn');
-  if (restartQuizBtn) restartQuizBtn.classList.remove('hidden');
+  if (restartQuizBtn) restartQuizBtn.classList.toggle('hidden', appMode === 'practice');
 
   const examReviewBtn = document.getElementById('examReviewBtn');
   if (examReviewBtn) examReviewBtn.classList.add('hidden');
@@ -3739,31 +3773,7 @@ function restartQuiz() {
     startPracticeMistakesMode();
     return;
   }
-  filteredIndices.forEach(idx => delete userAnswers[idx]);
-  saveState();
-  currentFilteredPos = 0;
-  quizCard.classList.remove('hidden');
-  resultCard.classList.add('hidden');
-  document.getElementById('mistakesSection').classList.add('hidden');
-  loadQuestion();
-}
-
-function confirmReset() {
-  if (confirm("Barcha saqlangan natijalarni tozalab, 1-savoldan boshlashni xohlaysizmi?")) {
-    userAnswers = {};
-    currentFilteredPos = 0;
-    const ansKey = getUserAnswersKey(currentUser);
-    const posKey = getUserPosKey(currentUser);
-    if (ansKey) localStorage.removeItem(ansKey);
-    if (posKey) localStorage.removeItem(posKey);
-    try {
-      localStorage.removeItem('quiz_user_answers_v2');
-      localStorage.removeItem('quiz_last_pos_v2');
-    } catch (e) {}
-    quizCard.classList.remove('hidden');
-    resultCard.classList.add('hidden');
-    loadQuestion();
-  }
+  returnToReviewQuestions();
 }
 
 function toggleTranslations() {
@@ -3796,8 +3806,8 @@ function switchMainMode(mode) {
   }
 
   appMode = mode;
-  if (mode === 'exam') {
-    saveActiveRoute('exam');
+  if (mode === 'exam' || mode === 'practice') {
+    saveActiveRoute(mode);
   } else {
     clearActiveRoute();
   }
@@ -3859,10 +3869,14 @@ function switchMainMode(mode) {
     quizCard.classList.remove('hidden');
     if (catFilter) catFilter.style.display = '';
     if (modeBtn) modeBtn.style.display = (currentSubject === 'astronomy') ? 'none' : 'inline-flex';
-    clearPracticeSession();
-    loadAllMistakes();
-    applyFilter('all');
-    if (catFilter) catFilter.value = 'all';
+    loadUserState(currentUser, currentSubject);
+    applyFilter(activeFilter || 'all');
+    if (filteredIndices.length > 0) {
+      currentFilteredPos = Math.min(Math.max(currentFilteredPos, 0), filteredIndices.length - 1);
+    } else {
+      currentFilteredPos = 0;
+    }
+    if (catFilter) catFilter.value = activeFilter || 'all';
     if (typeof renderMobileCatDropdown === 'function') renderMobileCatDropdown();
     loadQuestion();
   } else if (mode === 'exam') {
@@ -4322,7 +4336,7 @@ window.addEventListener('beforeunload', () => {
   if (appMode === 'exam' && !isExamReviewMode && examEndTimeMs > Date.now()) {
     saveExamSession();
   } else if (appMode === 'practice') {
-    clearPracticeSession();
+    saveState();
   }
 });
 
@@ -4440,6 +4454,7 @@ function startDtmMistakesMode() {
     return;
   }
   appMode = 'dtm_mistakes';
+  mistakeSessionAnswers = {};
   filteredIndices = [...dtmMistakes];
   currentFilteredPos = 0;
 
@@ -4465,6 +4480,7 @@ function startDtmSessionMistakesMode() {
     return;
   }
   appMode = 'dtm_mistakes';
+  mistakeSessionAnswers = {};
   filteredIndices = [...lastDtmMistakes];
   currentFilteredPos = 0;
 
@@ -4492,6 +4508,7 @@ function startPracticeMistakesMode() {
     return;
   }
   appMode = 'practice_mistakes';
+  mistakeSessionAnswers = {};
   filteredIndices = [...practiceMistakes];
   currentFilteredPos = 0;
 
@@ -4533,7 +4550,9 @@ document.addEventListener('keydown', e => {
   }
 
   const origIdx = filteredIndices[currentFilteredPos];
-  const isAlreadyAnswered = !!userAnswers[origIdx];
+  const isAlreadyAnswered = (appMode === 'dtm_mistakes' || appMode === 'practice_mistakes')
+    ? !!mistakeSessionAnswers[origIdx]
+    : !!userAnswers[origIdx];
 
   if (isAlreadyAnswered) {
     if (e.key === 'ArrowRight' || e.key === 'Enter') nextQuestion();
@@ -4551,65 +4570,122 @@ document.addEventListener('keydown', e => {
 });
 
 // Storage
-function getUserAnswersKey(user) {
-  const safeId = (user && user.name)
-    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
-    : 'guest';
-  if (currentSubject === 'russian' || !currentSubject) {
+function getUserAnswersKey(user, subj = currentSubject) {
+  const safeId = getSafeUserStorageId(user);
+  const s = subj || 'russian';
+  if (s === 'russian') {
     return 'quiz_answers_' + safeId;
   }
-  return 'quiz_answers_' + currentSubject + '_' + safeId;
+  return 'quiz_answers_' + s + '_' + safeId;
 }
 
-function getUserPosKey(user) {
-  const safeId = (user && user.name)
-    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
-    : 'guest';
-  if (currentSubject === 'russian' || !currentSubject) {
+function getUserPosKey(user, subj = currentSubject) {
+  const safeId = getSafeUserStorageId(user);
+  const s = subj || 'russian';
+  if (s === 'russian') {
     return 'quiz_pos_' + safeId;
   }
-  return 'quiz_pos_' + currentSubject + '_' + safeId;
+  return 'quiz_pos_' + s + '_' + safeId;
 }
 
-function getUserCatKey(user) {
-  const safeId = (user && user.name)
-    ? encodeURIComponent((user.email || user.name).trim().toLowerCase())
-    : 'guest';
-  if (currentSubject === 'russian' || !currentSubject) {
+function getUserCatKey(user, subj = currentSubject) {
+  const safeId = getSafeUserStorageId(user);
+  const s = subj || 'russian';
+  if (s === 'russian') {
     return 'quiz_cat_' + safeId;
   }
-  return 'quiz_cat_' + currentSubject + '_' + safeId;
+  return 'quiz_cat_' + s + '_' + safeId;
 }
 
-function clearPracticeSession() {
-  userAnswers = {};
-  currentFilteredPos = 0;
-  activeFilter = 'all';
-  practiceMistakes = [];
-  try {
-    const ansKey = getUserAnswersKey(currentUser);
-    const posKey = getUserPosKey(currentUser);
-    const catKey = getUserCatKey(currentUser);
-    const pracMisKey = getPracticeMistakesKey(currentUser);
-    if (ansKey) localStorage.removeItem(ansKey);
-    if (posKey) localStorage.removeItem(posKey);
-    if (catKey) localStorage.removeItem(catKey);
-    if (pracMisKey) localStorage.removeItem(pracMisKey);
-    if (currentUser && currentUser.name) {
-      const oldKey = 'quiz_mistakes_' + encodeURIComponent((currentUser.email || currentUser.name).trim().toLowerCase());
-      localStorage.removeItem(oldKey);
-    }
-    localStorage.removeItem('quiz_last_pos_v2');
-  } catch (err) {}
-  if (typeof updateMistakesBadges === 'function') updateMistakesBadges();
+function getUserCatPosMapKey(user, subj = currentSubject) {
+  const safeId = getSafeUserStorageId(user);
+  const s = subj || 'russian';
+  return 'quiz_cat_pos_' + s + '_' + safeId;
 }
 
 function saveState() {
-  // Barcha testlar (practice) rejimi ataylab saqlanmaydi: chiqib ketilganda tozalanadi
+  try {
+    const subj = currentSubject || 'russian';
+    const ansKey = getUserAnswersKey(currentUser, subj);
+    if (ansKey) {
+      localStorage.setItem(ansKey, JSON.stringify(userAnswers || {}));
+    }
+    if (appMode === 'practice') {
+      const cat = activeFilter || 'all';
+      if (!posByCat || typeof posByCat !== 'object') posByCat = {};
+      posByCat[cat] = currentFilteredPos;
+
+      const posKey = getUserPosKey(currentUser, subj);
+      const catKey = getUserCatKey(currentUser, subj);
+      const mapKey = getUserCatPosMapKey(currentUser, subj);
+      if (posKey) localStorage.setItem(posKey, currentFilteredPos.toString());
+      if (catKey) localStorage.setItem(catKey, cat);
+      if (mapKey) localStorage.setItem(mapKey, JSON.stringify(posByCat));
+      localStorage.setItem('quiz_last_pos_v2', currentFilteredPos.toString());
+      localStorage.setItem('quiz_last_subject', subj);
+    }
+  } catch (err) {}
 }
 
-function loadUserState(user) {
-  clearPracticeSession();
+function loadUserState(user, subj = currentSubject) {
+  const s = subj || currentSubject || 'russian';
+  const data = getSubjectQuizData(s);
+  userAnswers = {};
+  currentFilteredPos = 0;
+  activeFilter = 'all';
+  posByCat = {};
+  try {
+    const ansKey = getUserAnswersKey(user, s);
+    const posKey = getUserPosKey(user, s);
+    const catKey = getUserCatKey(user, s);
+    const mapKey = getUserCatPosMapKey(user, s);
+
+    if (ansKey) {
+      const savedAns = localStorage.getItem(ansKey);
+      if (savedAns) {
+        const parsed = JSON.parse(savedAns);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(k => {
+            const idx = parseInt(k, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < data.length && parsed[k]) {
+              userAnswers[idx] = parsed[k];
+            }
+          });
+        }
+      }
+    }
+    if (catKey) {
+      const savedCat = localStorage.getItem(catKey);
+      if (savedCat && savedCat !== 'all' && data.some(q => (q.cat || 'Boshqa') === savedCat)) {
+        activeFilter = savedCat;
+      } else {
+        activeFilter = 'all';
+      }
+    }
+    if (mapKey) {
+      const rawMap = localStorage.getItem(mapKey);
+      if (rawMap) {
+        const parsedMap = JSON.parse(rawMap);
+        if (parsedMap && typeof parsedMap === 'object') posByCat = parsedMap;
+      }
+    }
+    if (typeof posByCat[activeFilter] === 'number' && !isNaN(posByCat[activeFilter]) && posByCat[activeFilter] >= 0) {
+      currentFilteredPos = posByCat[activeFilter];
+    } else if (posKey) {
+      const savedPos = localStorage.getItem(posKey);
+      if (savedPos !== null) {
+        const parsed = parseInt(savedPos, 10);
+        if (!isNaN(parsed) && parsed >= 0) {
+          currentFilteredPos = parsed;
+        }
+      }
+    }
+  } catch (err) {
+    userAnswers = {};
+    currentFilteredPos = 0;
+    activeFilter = 'all';
+    posByCat = {};
+  }
   loadAllMistakes();
 }
 
