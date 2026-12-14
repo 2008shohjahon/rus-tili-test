@@ -28,7 +28,7 @@ const archaeologyQaData = [
   {
     "num": 6,
     "q": "Afanasev madaniyati",
-    "a": "Afanasev madaniyati (mil. avv. III–II ming yillik boshlari): Janubiy Sibir (Yenisey, Oltoy, Xakasiya) dashtlarida tarqalgan; ayrim olimlar uni Drevneyamniy aholisining sharqqa koʻchishi bilan bogʻlaydi. Tosh halqali qoʻrgʻonlar, tuxumsimon archa bargi naqshli sopollar, mis buyumlar va chorvachilik xos."
+    "a": "Afanasev madaniyati (mil. avv. III — II ming yillik boshlari) Janubiy Sibir dashtlarida eneolit va ilk bronza davrida shakllangan chorvadorlar madaniyati boʻlib, Xakasiyadagi (Yenisey sohili) Afanasev togʻi-qabristoni nomi bilan atalgan (1920-yilda oʻrganilgan). U Togʻli Oltoy, Xakasiya, Minusinsk botigʻi, Sharqiy Qozogʻiston, Gʻarbiy Mongoliya va Sinszyan hududlarigacha tarqalgan (Tes, Sida, Karasuk III, Chernovaya VI, Balituyul, Yelo yodgorliklari). • Dafn marosimlari va kelib chiqishi: Halqasimon tosh toʻsiqli qoʻrgʻonlar ostida mayitlar bukchaytirib (yonboshiga yoki chalqanchasiga) koʻmilgan; afanasevliklar yevropeoid irqiga mansub boʻlib, Sharqiy Yevropadagi Drevneyamniy madaniyati bilan bevosita bogʻliqlik kuzatiladi. • Xoʻjaligi va moddiy madaniyati: Asosiy mashgʻuloti yaylov chorvachiligi (qoʻy, qoramol, ot), mis metallurgiyasi hamda ovchilik va baliqchilik boʻlgan. Tagi oʻtkir va qavariq tuxumsimon sopol idishlar archa bargi va geometrik naqshlar bilan bezatilgan; eng qadimgi mis pichoq va xanjarlar, sirgʻa-bilaguzuklar hamda tosh-suyak qurollar topilgan."
   },
   {
     "num": 7,
