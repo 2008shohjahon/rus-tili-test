@@ -4037,6 +4037,25 @@
   font-weight: 500;
   margin-right: 6px;
 }
+.arch-chap-heading {
+  margin: 28px 0 6px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #a2a9b1;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 23px;
+  font-weight: 600;
+  color: #101418;
+}
+.arch-qa-bullets {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #202122;
+}
 .arch-qa-a {
   margin: 0;
   font-size: 15.5px;

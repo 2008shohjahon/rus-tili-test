@@ -1288,55 +1288,45 @@ function closeAiServicesPage() {
   }
 }
 
-const archaeologySampleQaData = [
-  {
-    q: "Arxeologiya fani nimani o‘rganadi?",
-    a: "Arxeologiya — insoniyatning o‘tmishini saqlanib qolgan moddiy manbalar (mehnat qurollari, sopol idishlar, turar joy qoldiqlari, qabrlar, tangalar va me’moriy yodgorliklar) orqali o‘rganadigan tarix fanining muhim tarmog‘idir."
-  },
-  {
-    q: "Arxeologik davrlashtirishning asosiy uch bosqichi qaysilar?",
-    a: "Insoniyat tarixi ishlatilgan asosiy qurol materiallariga ko‘ra uch yirik davrga bo‘linadi: Tosh davri (paleolit, mezolit, neolit), Bronza davri va Temir davri."
-  },
-  {
-    q: "O‘zbekiston hududidagi eng qadimgi paleolit manzilgohlaridan qaysilari mashhur?",
-    a: "Selung‘ur g‘ori (Farg‘ona vodiysi), Ko‘lbuloq (Toshkent viloyati) hamda Teshiktosh g‘ori (Surxondaryo) eng mashhur paleolit davri yodgorliklari hisoblanadi. Teshiktosh g‘oridan neandertal bolaning qoldiqlari topilgan."
-  },
-  {
-    q: "«Neolit inqilobi» tushunchasi nimani anglatadi?",
-    a: "Neolit inqilobi — insoniyatning o‘zlashtiruvchi xo‘jalikdan (ovchilik va termachilikdan) ishlab chiqaruvchi xo‘jalikka (dehqonchilik va chorvachilikka) o‘tish jarayonidir. Bu davrda o‘troq turmush tarzi va kulolchilik keng tarqalgan."
-  },
-  {
-    q: "Madaniy qatlam (stratigrafiya) deganda nima tushuniladi?",
-    a: "Madaniy qatlam — odamlarning uzoq vaqt yashashi va xo‘jalik faoliyati natijasida yer yuzasida hosil bo‘lgan qatlamdir. Qazishmalar vaqtida ustki qatlamlar yangiroq, pastki qatlamlar esa qadimiyroq davrlarga tegishli bo‘ladi."
-  },
-  {
-    q: "Sopollitepa va Jarqo‘ton yodgorliklari qaysi davrga oid?",
-    a: "Surxondaryo vohasida joylashgan Sopollitepa va Jarqo‘ton yodgorliklari Bronza davriga (mil. avv. II ming yillik) oid bo‘lib, O‘zbekiston janubidagi ilk shaharsozlik va hunarmandchilik madaniyatini aks ettiradi."
-  },
-  {
-    q: "Afrosiyob yodgorligi qaysi shaharning qadimgi o‘rnidir?",
-    a: "Afrosiyob — Samarqand shahrining eng qadimgi o‘rni bo‘lib, uning tarixi mil. avv. I ming yillik o‘rtalariga borib taqaladi. Bu yerda ko‘plab mudofaa devorlari, saroy qoldiqlari va devoriy suratlar topilgan."
-  },
-  {
-    q: "Arxeologiyada radiokarbon (C-14) usuli nima uchun qo‘llaniladi?",
-    a: "Radiokarbon tahlili qazishmalar davomida topilgan organik qoldiqlar (suyak, yog‘och, ko‘mir, don) tarkibidagi uglerod-14 izotopining parchalanish darajasiga qarab ularning yoshini aniqlashda ishlatiladi."
+function formatArchaeologyAnswer(ansText) {
+  const txt = String(ansText || '').trim();
+  if (!txt.includes('• ')) {
+    return `<p class="arch-qa-a">${escapeHtmlSimple(txt)}</p>`;
   }
-];
+  const parts = txt.split(/\s*•\s+/).filter(Boolean);
+  if (parts.length <= 1) {
+    return `<p class="arch-qa-a">${escapeHtmlSimple(txt)}</p>`;
+  }
+  const lead = txt.startsWith('•') ? '' : `<p class="arch-qa-a">${escapeHtmlSimple(parts.shift())}</p>`;
+  const bullets = `<ul class="arch-qa-bullets">${parts.map(p => `<li>${escapeHtmlSimple(p)}</li>`).join('')}</ul>`;
+  return lead + bullets;
+}
 
-function renderArchaeologyQa(list = archaeologySampleQaData) {
+function renderArchaeologyQa(list) {
+  const data = Array.isArray(list) ? list : (typeof archaeologyQaData !== 'undefined' ? archaeologyQaData : []);
   const canvas = document.getElementById('archaeologyCanvas');
   if (!canvas) return;
-  const itemsHtml = list.map((item, idx) => `
-    <article class="arch-qa-item">
-      <h2 class="arch-qa-q"><span class="arch-qa-num">${idx + 1}.</span>${escapeHtmlSimple(item.q)}</h2>
-      <p class="arch-qa-a">${escapeHtmlSimple(item.a)}</p>
-    </article>
-  `).join('');
+  let lastChap = '';
+  const itemsHtml = data.map((item, idx) => {
+    const qNum = item.num || (idx + 1);
+    let chapHtml = '';
+    if (item.chap && item.chap !== lastChap) {
+      lastChap = item.chap;
+      chapHtml = `<h2 class="arch-chap-heading">${escapeHtmlSimple(item.chap)}</h2>`;
+    }
+    return `
+      ${chapHtml}
+      <article class="arch-qa-item">
+        <h3 class="arch-qa-q"><span class="arch-qa-num">${qNum}.</span>${escapeHtmlSimple(item.q)}</h3>
+        ${formatArchaeologyAnswer(item.a)}
+      </article>
+    `;
+  }).join('');
 
   canvas.innerHTML = `
     <header class="arch-wiki-header">
       <h1 class="arch-wiki-title">Arxeologiya</h1>
-      <div class="arch-wiki-sub">Test namunasi • ${list.length} ta savol va javob</div>
+      <div class="arch-wiki-sub">Yakuniy nazorat savol-javoblari • ${data.length} ta savol va javob</div>
     </header>
     <div class="arch-qa-list">${itemsHtml}</div>
   `;
