@@ -1347,12 +1347,15 @@ function openArchaeologyPage(topicKey = 'arxeologiya') {
   if (aiPage) aiPage.classList.add('hidden');
   if (archPage) {
     archPage.classList.remove('hidden');
-    if (topicKey === 'ozbekiston_tarixi') {
-      const list = (typeof uzbekistanHistoryQaData !== 'undefined') ? uzbekistanHistoryQaData : [];
-      renderArchaeologyQa(list, "O‘zbekiston tarixi (1-semestr)");
+    const isUz = topicKey === 'ozbekiston_tarixi';
+    const list = isUz
+      ? ((typeof uzbekistanHistoryQaData !== 'undefined') ? uzbekistanHistoryQaData : [])
+      : ((typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : []);
+    const title = isUz ? "O‘zbekiston tarixi (1-semestr)" : "Arxeologiya";
+    if (window.QaReader) {
+      window.QaReader.mount(list, title, isUz ? 'ozbekiston_tarixi' : 'arxeologiya');
     } else {
-      const list = (typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : [];
-      renderArchaeologyQa(list, "Arxeologiya");
+      renderArchaeologyQa(list, title);
     }
     const scroller = document.getElementById('archaeologyScrollContainer');
     if (scroller) scroller.scrollTop = 0;
@@ -1360,6 +1363,7 @@ function openArchaeologyPage(topicKey = 'arxeologiya') {
 }
 
 function closeArchaeologyPage() {
+  if (window.QaReader) window.QaReader.unmount();
   const archPage = document.getElementById('archaeologyPage');
   if (archPage) archPage.classList.add('hidden');
   openHistoryHub();

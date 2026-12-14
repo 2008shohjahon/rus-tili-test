@@ -444,11 +444,66 @@
 <!-- ARXEOLOGIYA BO'LIMI (Test sahifasiz, oq fonli, pastga scroll bo'ladigan toza sahifa) -->
 <div id="archaeologyPage" class="hidden">
   <div class="arch-topbar">
-    <button type="button" class="arch-back-btn" onclick="closeArchaeologyPage()" title="Tarix bo'limlariga qaytish">← Tarix bo'limlari</button>
+    <div class="qr-topline">
+      <button type="button" class="arch-back-btn" onclick="closeArchaeologyPage()" title="Tarix bo'limlariga qaytish">←<span class="qr-hide-sm"> Tarix bo'limlari</span></button>
+      <div class="qr-search">
+        <span class="qr-search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="qrSearch" class="qr-search-input" placeholder="Qidirish yoki savol raqami…" autocomplete="off" enterkeyhint="search" aria-label="Savol-javoblar ichidan qidirish">
+        <span class="qr-search-hint" id="qrSearchHint" hidden></span>
+        <button type="button" class="qr-search-clear" id="qrSearchClear" data-act="clear-search" title="Tozalash" hidden>×</button>
+      </div>
+      <div class="qr-tools">
+        <button type="button" class="qr-icon-btn" data-act="toc" title="Mundarija (M)">☰</button>
+        <button type="button" class="qr-icon-btn" id="qrSettingsBtn" data-act="settings" title="Shrift va sozlamalar" aria-expanded="false">Aa</button>
+        <button type="button" class="qr-icon-btn" id="qrThemeBtn" data-act="theme" title="Mavzuni almashtirish">☀️</button>
+      </div>
+      <div class="qr-pop" id="qrSettings" hidden>
+        <div class="qr-pop-row">
+          <span>Shrift o‘lchami</span>
+          <div class="qr-stepper">
+            <button type="button" data-act="font-dec" title="Kichraytirish">A−</button>
+            <span id="qrScaleLbl">100%</span>
+            <button type="button" data-act="font-inc" title="Kattalashtirish">A+</button>
+          </div>
+        </div>
+        <button type="button" class="qr-pop-link" data-act="reset">↺ Bu bo‘lim progressini tozalash</button>
+        <div class="qr-pop-hint"><b>Klaviatura:</b> <kbd>/</kbd> qidirish · <kbd>J</kbd>/<kbd>K</kbd> keyingi/oldingi · <kbd>S</kbd> saqlash · <kbd>M</kbd> mundarija · <kbd>Esc</kbd> yopish</div>
+      </div>
+    </div>
+    <div class="qr-toolbar">
+      <div class="qr-chips">
+        <button type="button" class="qr-chip" data-filter="all"><span class="qr-chip-lbl">Hammasi</span> <b data-count="all"></b></button>
+        <button type="button" class="qr-chip" data-filter="unread"><span class="qr-chip-lbl">O‘qilmagan</span> <b data-count="unread"></b></button>
+        <button type="button" class="qr-chip" data-filter="saved"><span class="qr-chip-lbl">★ Saqlangan</span> <b data-count="saved"></b></button>
+        <button type="button" class="qr-chip" data-filter="review"><span class="qr-chip-lbl">↻ Takrorlash</span> <b data-count="review"></b></button>
+      </div>
+      <div class="qr-toolbar-right">
+        <span class="qr-status" id="qrStatus"></span>
+        <button type="button" class="qr-tool-btn" id="qrCompactBtn" data-act="compact"></button>
+        <button type="button" class="qr-tool-btn" id="qrShuffleBtn" data-act="shuffle" title="Savollarni aralashtirish" hidden>🔀 <span class="qr-hide-sm">Aralash</span></button>
+        <div class="qr-seg" role="group" aria-label="Rejim">
+          <button type="button" data-mode="read" title="Savol va javoblarni o‘qish">📖 O‘qish</button>
+          <button type="button" data-mode="test" title="Javobni yashirib, o‘zingizni tekshiring">🧠 Tekshirish</button>
+        </div>
+      </div>
+    </div>
+    <div class="qr-progress" title="Progress"><div class="qr-progress-fill" id="qrProgressFill"></div></div>
   </div>
   <div class="arch-scroll-container" id="archaeologyScrollContainer">
     <div class="arch-canvas" id="archaeologyCanvas"></div>
   </div>
+  <div class="qr-fab" id="qrFab">
+    <span class="qr-fab-pos" id="qrPos"></span>
+    <button type="button" class="qr-fab-btn" data-act="top" title="Yuqoriga">↑</button>
+  </div>
+  <div class="qr-drawer-backdrop" id="qrDrawerBackdrop" data-act="close-drawer"></div>
+  <aside class="qr-drawer" id="qrDrawer" aria-hidden="true" aria-label="Mundarija">
+    <div class="qr-drawer-head">
+      <b>Mundarija</b> <span class="qr-drawer-count" id="qrDrawerCount"></span>
+      <button type="button" class="qr-icon-btn" data-act="close-drawer" title="Yopish">×</button>
+    </div>
+    <div class="qr-drawer-list" id="qrDrawerList"></div>
+  </aside>
 </div>
 
 <!-- 3. ASOSIY TEST INTERFEYSI (Fan tanlanganda ochiladi) -->
@@ -1061,6 +1116,7 @@
   <script src="archaeology-qa-data.js"></script>
   <script src="uzbekistan-history-qa-data.js"></script>
   <script src="app.js"></script>
+  <script src="qa-reader.js"></script>
   <script src="slayd-ai.js"></script>
   <script src="new-year-ornaments.js"></script>
 </body>

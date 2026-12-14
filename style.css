@@ -4118,6 +4118,431 @@ body.dark #archaeologyPage .arch-qa-bullets {
   }
 }
 
+/* ============================================================
+   QA READER — qidiruv, filtrlar, tekshirish rejimi, mundarija
+   ============================================================ */
+#archaeologyPage {
+  --qr-surface: #f8fafc;
+  --qr-border: #e2e8f0;
+  --qr-text: #111827;
+  --qr-muted: #64748b;
+  --qr-accent: #2563eb;
+  --qr-accent-soft: rgba(37, 99, 235, 0.10);
+  --qr-ok: #16a34a;
+  --qr-warn: #d97706;
+  --qr-hl: #fde68a;
+  --qr-panel: #ffffff;
+}
+body.dark #archaeologyPage {
+  color-scheme: dark;              /* qorong'i scrollbar */
+  --qr-surface: #23272e;
+  --qr-border: #323741;
+  --qr-text: #e4e6eb;
+  --qr-muted: #8e96a3;
+  --qr-accent: #7aa2f7;
+  --qr-accent-soft: rgba(122, 162, 247, 0.14);
+  --qr-ok: #4ade80;
+  --qr-warn: #fbbf24;
+  --qr-hl: rgba(250, 204, 21, 0.32);
+  --qr-panel: #1c1f24;
+}
+#archaeologyPage [hidden] { display: none !important; }
+
+#archaeologyPage .arch-topbar {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  position: relative;
+  z-index: 3;
+}
+.qr-topline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 6px;
+  position: relative;
+}
+.qr-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--qr-surface);
+  border: 1px solid var(--qr-border);
+  border-radius: 12px;
+  padding: 0 8px 0 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.qr-search:focus-within {
+  border-color: var(--qr-accent);
+  box-shadow: 0 0 0 3px var(--qr-accent-soft);
+}
+.qr-search-icon { font-size: 13px; opacity: .6; }
+.qr-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--qr-text);
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 0;
+}
+.qr-search-input::-webkit-search-cancel-button { display: none; }
+.qr-search-input::placeholder { color: var(--qr-muted); }
+.qr-search-hint {
+  font-size: 11.5px;
+  color: var(--qr-accent);
+  white-space: nowrap;
+}
+.qr-search-clear {
+  border: 0;
+  background: transparent;
+  color: var(--qr-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.qr-tools { display: flex; gap: 6px; flex-shrink: 0; }
+.qr-icon-btn,
+.qr-tool-btn {
+  background: var(--qr-surface);
+  color: var(--qr-text);
+  border: 1px solid var(--qr-border);
+  border-radius: 10px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.qr-tool-btn { height: 32px; font-size: 12.5px; }
+.qr-icon-btn:hover, .qr-tool-btn:hover { border-color: var(--qr-accent); }
+.qr-tool-btn.is-active { background: var(--qr-accent-soft); border-color: var(--qr-accent); color: var(--qr-accent); }
+
+.qr-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 16px;
+  width: 280px;
+  background: var(--qr-panel);
+  color: var(--qr-text);
+  border: 1px solid var(--qr-border);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+  font-size: 13.5px;
+}
+.qr-pop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qr-stepper { display: flex; align-items: center; gap: 6px; }
+.qr-stepper button {
+  width: 38px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--qr-border);
+  background: var(--qr-surface);
+  color: var(--qr-text);
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.qr-stepper span { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+.qr-pop-link {
+  border: 0; background: transparent; padding: 0;
+  color: #dc2626; font: inherit; font-size: 13px;
+  text-align: left; cursor: pointer;
+}
+.qr-pop-hint { font-size: 11.5px; color: var(--qr-muted); line-height: 1.7; }
+.qr-pop-hint kbd {
+  font-family: inherit; font-size: 11px;
+  border: 1px solid var(--qr-border); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 4px;
+}
+@media (hover: none) { .qr-pop-hint { display: none; } }
+
+.qr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 8px;
+}
+.qr-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.qr-chips::-webkit-scrollbar { display: none; }
+.qr-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--qr-border);
+  background: transparent;
+  color: var(--qr-muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qr-chip b { font-weight: 700; opacity: .75; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.qr-chip.is-active { background: var(--qr-accent); border-color: var(--qr-accent); color: #fff; }
+body.dark #archaeologyPage .qr-chip.is-active { color: #0f1115; }
+.qr-toolbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qr-status { font-size: 12px; color: var(--qr-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qr-seg {
+  display: inline-flex;
+  background: var(--qr-surface);
+  border: 1px solid var(--qr-border);
+  border-radius: 10px;
+  padding: 2px;
+}
+.qr-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--qr-muted);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qr-seg button.is-active { background: var(--qr-panel); color: var(--qr-text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+body.dark #archaeologyPage .qr-seg button.is-active { background: #353a44; }
+
+.qr-progress { height: 3px; background: var(--qr-border); }
+.qr-progress-fill { height: 100%; width: 0; background: var(--qr-accent); transition: width .4s ease; }
+
+/* Matn o'lchami foydalanuvchi sozlamasiga bog'liq */
+#archaeologyPage .arch-qa-a,
+#archaeologyPage .arch-qa-bullets { font-size: calc(15.5px * var(--qr-scale, 1)); }
+#archaeologyPage .arch-qa-q { font-size: calc(20px * var(--qr-scale, 1)); }
+
+/* Savol kartochkasi */
+.qr-item { scroll-margin-top: 12px; position: relative; }
+.qr-q-row { display: flex; align-items: flex-start; gap: 8px; }
+.qr-q-row .arch-qa-q { flex: 1 1 auto; cursor: pointer; border-radius: 6px; outline-offset: 3px; }
+.qr-q-row .arch-qa-q:hover .qr-q-text { color: var(--qr-accent); }
+.qr-item.is-collapsed .arch-qa-q { margin-bottom: 0; }
+.qr-item.is-collapsed { padding: 14px 0; }
+.qr-read-mark {
+  display: none;
+  margin-left: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--qr-ok);
+  vertical-align: middle;
+}
+.qr-item.is-read .qr-read-mark { display: inline; }
+.qr-star {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 4px;
+  color: var(--qr-muted);
+  opacity: .45;
+  cursor: pointer;
+  transition: opacity .15s, transform .15s;
+}
+.qr-item:hover .qr-star, .qr-star:focus-visible { opacity: 1; }
+.qr-star.is-on { color: #f59e0b; opacity: 1; }
+.qr-star:active { transform: scale(1.25); }
+@media (hover: none) { .qr-star { opacity: .7; } }
+body.dark #archaeologyPage .qr-star { opacity: .7; }
+body.dark #archaeologyPage .qr-star.is-on { opacity: 1; }
+.qr-fab-pos { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
+
+.qr-hl { background: var(--qr-hl); color: inherit; border-radius: 3px; padding: 0 1px; }
+.qr-answer strong { font-weight: 650; color: var(--qr-text); }
+
+.qr-check { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.qr-btn {
+  border: 1px solid var(--qr-border);
+  background: var(--qr-surface);
+  color: var(--qr-text);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qr-btn-reveal, .qr-btn-primary { background: var(--qr-accent); border-color: var(--qr-accent); color: #fff; }
+body.dark #archaeologyPage .qr-btn-reveal,
+body.dark #archaeologyPage .qr-btn-primary { color: #0f1115; }
+.qr-btn-known:hover, .qr-btn-known.is-active { border-color: var(--qr-ok); color: var(--qr-ok); }
+.qr-btn-review:hover, .qr-btn-review.is-active { border-color: var(--qr-warn); color: var(--qr-warn); }
+.qr-btn.is-active { background: transparent; }
+
+/* Tekshirish rejimidagi natija belgilari */
+.qr-item.is-known::before,
+.qr-item.is-review::before {
+  content: '';
+  position: absolute;
+  left: -14px; top: 18px; bottom: 18px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--qr-ok);
+}
+.qr-item.is-review::before { background: var(--qr-warn); }
+
+@keyframes qrFlash { 0% { background: var(--qr-accent-soft); } 100% { background: transparent; } }
+.qr-item.qr-flash { animation: qrFlash 1.4s ease-out; }
+
+.qr-empty {
+  text-align: center;
+  padding: 56px 12px;
+  color: var(--qr-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.qr-empty small { font-size: 13px; }
+
+.qr-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--qr-accent-soft);
+  border: 1px solid var(--qr-border);
+  font-size: 14px;
+  color: var(--qr-text);
+}
+.qr-resume-actions { display: flex; gap: 6px; align-items: center; }
+.qr-resume .qr-icon-btn { height: 32px; min-width: 32px; }
+
+/* Suzuvchi pozitsiya + yuqoriga tugmasi */
+.qr-fab {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 4;
+}
+.qr-fab.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.qr-fab-pos {
+  background: var(--qr-panel);
+  border: 1px solid var(--qr-border);
+  color: var(--qr-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.qr-fab-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--qr-accent);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+}
+body.dark #archaeologyPage .qr-fab-btn { color: #0f1115; }
+
+/* Mundarija paneli */
+.qr-drawer-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+  z-index: 20;
+}
+.qr-drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.qr-drawer {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: min(380px, 88vw);
+  background: var(--qr-panel);
+  color: var(--qr-text);
+  border-left: 1px solid var(--qr-border);
+  transform: translateX(100%);
+  transition: transform .25s ease;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+}
+.qr-drawer.is-open { transform: none; box-shadow: -16px 0 40px rgba(15, 23, 42, 0.2); }
+.qr-drawer-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--qr-border);
+}
+.qr-drawer-head .qr-icon-btn { margin-left: auto; }
+.qr-drawer-count { color: var(--qr-muted); font-size: 12.5px; }
+.qr-drawer-list { flex: 1 1 auto; overflow-y: auto; padding: 6px; }
+.qr-toc-row {
+  width: 100%;
+  display: flex; align-items: baseline; gap: 10px;
+  border: 0; background: transparent;
+  color: var(--qr-text);
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font: inherit; font-size: 13.5px; line-height: 1.4;
+  cursor: pointer;
+}
+.qr-toc-row:hover { background: var(--qr-surface); }
+.qr-toc-row.is-current { background: var(--qr-accent-soft); color: var(--qr-accent); }
+.qr-toc-n { min-width: 28px; color: var(--qr-muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.qr-toc-t { flex: 1 1 auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.qr-toc-m { display: flex; gap: 4px; font-size: 12px; }
+.qr-toc-star { color: #f59e0b; }
+.qr-toc-ok { color: var(--qr-ok); }
+.qr-toc-rev { color: var(--qr-warn); }
+
+@media (max-width: 760px) {
+  .qr-status { display: none; }
+}
+@media (max-width: 600px) {
+  .qr-hide-sm { display: none; }
+  .qr-topline { padding: 8px 12px 6px; gap: 8px; }
+  .qr-toolbar { flex-wrap: wrap; padding: 2px 12px 8px; gap: 6px; }
+  .qr-chips { flex: 1 1 100%; }
+  .qr-toolbar-right { flex: 1 1 100%; justify-content: flex-end; }
+  .qr-search-input { font-size: 16px; padding: 7px 0; } /* iOS kattalashtirmasligi uchun */
+  .qr-icon-btn { min-width: 34px; height: 34px; padding: 0 8px; }
+  .qr-pop { right: 12px; left: 12px; width: auto; }
+  #archaeologyPage .arch-qa-q { font-size: calc(18px * var(--qr-scale, 1)); }
+  #archaeologyPage .arch-qa-a,
+  #archaeologyPage .arch-qa-bullets { font-size: calc(15px * var(--qr-scale, 1)); }
+  .qr-item.is-known::before, .qr-item.is-review::before { left: -10px; }
+  .qr-fab { right: 12px; bottom: 14px; }
+}
+
 /* Asosiy kontent */
 .col,
 .box {
