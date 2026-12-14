@@ -28,9 +28,90 @@ Javobing HAR DOIM birinchi qatorda "TYPE: slides", "TYPE: code", "TYPE: image" y
 let mode = null;
 let srcOn = false;
 let attachedFiles = []; // [{ name, size, type, dataUrl, text }]
-let aiChatHistory = [];
+let aiChatHistory = []; // [{ role: 'user'|'assistant', text, raw, filesMeta, ts }]
 let busy = false;
-let sample = null;
+let aiBound = false;
+let aiLoadedForKey = null;
+
+const AI_USER_KEY_STORAGE = 'ai_gemini_user_key_v1';
+
+function getAiHistoryStorageKey() {
+  try {
+    const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+    const rawId = (u && (u.email || u.name)) ? (u.email || u.name) : 'guest';
+    const safe = encodeURIComponent(String(rawId).trim().toLowerCase());
+    return 'ai_chat_history_v1_' + safe;
+  } catch (e) {
+    return 'ai_chat_history_v1_guest';
+  }
+}
+
+function loadAiChatHistory() {
+  const key = getAiHistoryStorageKey();
+  if (aiLoadedForKey === key && aiChatHistory.length) return;
+  aiLoadedForKey = key;
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    aiChatHistory = Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    aiChatHistory = [];
+  }
+}
+
+function saveAiChatHistory() {
+  try {
+    const key = getAiHistoryStorageKey();
+    const trimmed = aiChatHistory.slice(-40);
+    aiChatHistory = trimmed;
+    localStorage.setItem(key, JSON.stringify(trimmed));
+  } catch (e) {}
+}
+
+function getUserGeminiKey() {
+  try {
+    return (localStorage.getItem(AI_USER_KEY_STORAGE) || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+function promptUserGeminiKey() {
+  const cur = getUserGeminiKey();
+  const next = prompt(
+    "Gemini API kalitini kiriting (bo'sh qoldirib OK bossangiz o'chiriladi).\n\nEslatma: Sayt Vercel'da GEMINI_API_KEY bilan sozlangan bo'lsa, bu yerga kalit kiritish shart emas.",
+    cur
+  );
+  if (next === null) return;
+  try {
+    const clean = next.trim();
+    if (clean) localStorage.setItem(AI_USER_KEY_STORAGE, clean);
+    else localStorage.removeItem(AI_USER_KEY_STORAGE);
+    if (typeof showToastNotification === 'function') {
+      showToastNotification(clean ? "🔑 Gemini API kaliti saqlandi" : "🔑 Shaxsiy kalit o'chirildi");
+    }
+  } catch (e) {}
+}
+
+function renderSavedHistory() {
+  const col = document.getElementById("col");
+  if (!col) return;
+  col.innerHTML = "";
+  if (!aiChatHistory.length) {
+    hello();
+    return;
+  }
+  aiChatHistory.forEach(m => {
+    if (m.role === 'user') {
+      add("me", m.text || "", m.filesMeta || null, false);
+    } else {
+      const box = add("ai", "", null, false);
+      if (box) render(box, m.raw || m.text || "");
+    }
+  });
+  const last = col.lastElementChild;
+  if (last) last.scrollIntoView({ block: "end" });
+}
 
 function formatFileSize(bytes) {
   if (!bytes) return "0 B";
@@ -46,9 +127,19 @@ function initAiAssistant() {
   const plus = document.getElementById("plus");
   const clr = document.getElementById("clr");
   const go = document.getElementById("go");
+  const keyBtn = document.getElementById("aiKeyBtn");
   const fileInput = document.getElementById("aiFileInput");
 
   if (!col || !q || !pop || !plus) return;
+
+  loadAiChatHistory();
+
+  if (aiBound) {
+    draw();
+    renderSavedHistory();
+    return;
+  }
+  aiBound = true;
 
   // Pop menyusini to'ldirish (+ ichidagi bo'limlar)
   pop.innerHTML = "";
@@ -57,7 +148,7 @@ function initAiAssistant() {
     ["code"],
     ["image"],
     ["file", "Rasm / PDF / Hujjat", "Rasm, PDF yoki boshqa hujjatlarni yuklash"],
-    ["src", "Kitobdan manba matn", "Slaydlar faqat shu matnga tayanadi"]
+    ["src", "Kitobdan manba matn", "Javoblar faqat shu matnga tayanadi"]
   ].forEach(([k, n, d]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -69,12 +160,14 @@ function initAiAssistant() {
       if (k === "file") {
         if (fileInput) fileInput.click();
       } else if (k === "src") {
-        srcOn = true;
-        mode = mode || "slides";
+        srcOn = !srcOn;
         draw();
-        q.focus();
+        if (srcOn) {
+          const srcEl = document.getElementById("src");
+          if (srcEl) srcEl.focus();
+        }
       } else {
-        mode = k;
+        mode = mode === k ? null : k;
         draw();
         q.focus();
       }
@@ -91,19 +184,19 @@ function initAiAssistant() {
         const item = {
           name: f.name,
           size: formatFileSize(f.size),
-          type: f.type,
+          type: f.type || "application/octet-stream",
           dataUrl: null,
           text: ""
         };
 
-        if (f.type.startsWith("image/")) {
+        if (f.type.startsWith("image/") || f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
           const reader = new FileReader();
           reader.onload = (ev) => {
             item.dataUrl = ev.target.result;
             draw();
           };
           reader.readAsDataURL(f);
-        } else if (f.type === "text/plain" || f.name.endsWith(".txt")) {
+        } else if (f.type === "text/plain" || /\.(txt|md|csv|json)$/i.test(f.name)) {
           const reader = new FileReader();
           reader.onload = (ev) => {
             item.text = ev.target.result;
@@ -133,10 +226,15 @@ function initAiAssistant() {
     if (e.key === "Escape") closePop();
   });
 
+  if (keyBtn) {
+    keyBtn.onclick = promptUserGeminiKey;
+  }
+
   if (clr) {
     clr.onclick = () => {
       aiChatHistory = [];
       attachedFiles = [];
+      saveAiChatHistory();
       draw();
       hello();
     };
@@ -157,7 +255,7 @@ function initAiAssistant() {
   });
 
   draw();
-  hello();
+  renderSavedHistory();
 }
 
 function hello() {
@@ -169,17 +267,17 @@ function hello() {
   h.className = "hello";
 
   const h2 = document.createElement("h2");
-  h2.textContent = "Nima tayyorlaymiz?";
+  h2.textContent = "Savolingizni yozing";
   const p = document.createElement("p");
-  p.textContent = "Yozing yoki pastdagi + tugmasidan slayd, rasm/PDF, kod yoki matn tanlang.";
+  p.textContent = "Gemini AI faqat ma’lumot berish va tushuntirish uchun ishlaydi. Suhbat tarixi avtomatik saqlanadi.";
   h.append(h2, p);
 
   const c = document.createElement("div");
   c.className = "chips";
   [
-    "Neyron tarmoqlar haqida 8 ta slayd",
-    "Python’da saralash kodi",
-    "Quyosh tizimi rasmi"
+    "Amir Temur davlatchilik siyosati haqida qisqacha",
+    "Rus tilida kelishiklar jadvalini tushuntir",
+    "Python’da ikkilik qidiruv kodi"
   ].forEach(t => {
     const b = document.createElement("button");
     b.className = "chip";
@@ -250,7 +348,7 @@ function closePop() {
   if (plus) plus.setAttribute("aria-expanded", "false");
 }
 
-function add(cls, txt, files) {
+function add(cls, txt, files, smooth = true) {
   const col = document.getElementById("col");
   if (!col) return null;
   const h = col.querySelector(".hello");
@@ -265,7 +363,7 @@ function add(cls, txt, files) {
     previews.style.gap = "8px";
     previews.style.marginBottom = "6px";
     files.forEach(f => {
-      if (f.type.startsWith("image/") && f.dataUrl) {
+      if (f.type && f.type.startsWith("image/") && f.dataUrl) {
         const img = document.createElement("img");
         img.src = f.dataUrl;
         img.alt = f.name;
@@ -295,7 +393,7 @@ function add(cls, txt, files) {
     d.appendChild(textSpan);
   }
   col.appendChild(d);
-  d.scrollIntoView({ block: "end", behavior: "smooth" });
+  if (smooth) d.scrollIntoView({ block: "end", behavior: "smooth" });
   return d;
 }
 
@@ -508,6 +606,42 @@ function parse(raw) {
   return m ? { type: m[1].toLowerCase(), body: m[2].trim() } : { type: "chat", body: raw.trim() };
 }
 
+function escapeAiHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function renderChatMarkdown(box, text) {
+  box.innerHTML = "";
+  const chunks = String(text || "").split(/(```[\s\S]*?```)/g);
+  chunks.forEach(chunk => {
+    if (!chunk) return;
+    if (chunk.startsWith("```") && chunk.endsWith("```")) {
+      const inner = chunk.slice(3, -3).replace(/^\w+\n/, "");
+      const pre = document.createElement("pre");
+      pre.style.cssText = "background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;margin:8px 0;";
+      const code = document.createElement("code");
+      code.textContent = inner.trim();
+      pre.appendChild(code);
+      box.appendChild(pre);
+      return;
+    }
+    const div = document.createElement("div");
+    div.style.lineHeight = "1.65";
+    let html = escapeAiHtml(chunk.trim())
+      .replace(/^### (.+)$/gm, '<strong style="font-size:15px;display:block;margin:8px 0 4px;">$1</strong>')
+      .replace(/^## (.+)$/gm, '<strong style="font-size:16px;display:block;margin:10px 0 4px;">$1</strong>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.08);padding:1px 5px;border-radius:4px;font-size:13px;">$1</code>')
+      .replace(/^\s*[-*] (.+)$/gm, '• $1')
+      .replace(/\n{2,}/g, '</p><p style="margin:8px 0 0;">')
+      .replace(/\n/g, '<br>');
+    div.innerHTML = `<p style="margin:0;">${html}</p>`;
+    box.appendChild(div);
+  });
+}
+
 function render(box, raw) {
   const { type, body } = parse(raw);
   try {
@@ -519,149 +653,95 @@ function render(box, raw) {
     } else if (type === "image") {
       renderImage(box, body);
     } else {
-      box.textContent = body;
+      renderChatMarkdown(box, body);
     }
   } catch (e) {
-    box.textContent = body;
+    renderChatMarkdown(box, body);
   }
 }
 
-// OFLAYN / LOKAL AQLLI JAVOB GENERATORI (Fayllarni ham inobatga oladi)
-function generateLocalResponse(promptText, currentMode, srcText, files) {
-  const text = promptText.trim();
-  const lower = text.toLowerCase();
-  const hasFiles = files && files.length > 0;
-  const fileNames = hasFiles ? files.map(f => f.name).join(", ") : "";
-
-  // 1. KOD SO'RALGAN BO'LSA
-  if (currentMode === "code" || lower.includes("kod") || lower.includes("python") || lower.includes("dastur")) {
-    return `TYPE: code
-\`\`\`python
-# ${text || "Seminar kodi"}
-${hasFiles ? `# Yuklangan fayl tahlili: ${fileNames}\n` : ''}def seminar_demo():
-    print("Mavzu bo'yicha seminar dasturi ishga tushdi...")
-    natijalar = [i**2 for i in range(1, 11)]
-    return natijalar
-
-if __name__ == "__main__":
-    print(seminar_demo())
-\`\`\`
-Ushbu kod ${text || "berilgan vazifa"} uchun toza va modulli tuzilma asosida tayyorlandi.`;
-  }
-
-  // 2. RASM / SVG SO'RALGAN BO'LSA
-  if (currentMode === "image" || lower.includes("rasm") || lower.includes("chiz") || lower.includes("sxema")) {
-    return `TYPE: image
-<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#60a5fa"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="500" rx="16" fill="url(#g1)"/>
-  <circle cx="400" cy="220" r="90" fill="url(#g2)" opacity="0.9"/>
-  <circle cx="400" cy="220" r="130" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6,6"/>
-  <text x="400" y="225" font-family="sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">${(text || "Seminar modeli").slice(0, 30)}</text>
-  <text x="400" y="380" font-family="sans-serif" font-size="16" fill="#93c5fd" text-anchor="middle">Seminar illyustratsiya modeli</text>
-</svg>`;
-  }
-
-  // 3. SLAYD TAQDIMOTI (Standart yoki "slayd" tanlanganda, yoki hujjat yuklanganda)
-  const countMatch = text.match(/(\d+)\s*ta\s*slayd/i);
-  const slideCount = countMatch ? Math.min(Math.max(parseInt(countMatch[1]), 3), 15) : 8;
-  const topicTitle = text.replace(/\b\d+\s*ta\s*slayd\b/gi, "").trim() || (hasFiles ? "Hujjat Tahlili: " + files[0].name : "Seminar Taqdimoti");
-
-  const slides = [];
-  slides.push({
-    layout: "title",
-    title: topicTitle,
-    bullets: [hasFiles ? `Biriktirilgan fayllar: ${fileNames}` : "Universitet talabalari uchun seminar taqdimoti"],
-    notes: "Hurmatli domla va talabalar, bugungi mavzumiz: " + topicTitle
+function buildGeminiContents(currentText, src, filesToSend) {
+  const contents = [];
+  const recent = aiChatHistory.slice(-12);
+  recent.forEach(m => {
+    const t = (m.role === 'user' ? (m.prompt || m.text || '') : (m.raw || m.text || '')).trim();
+    if (t) {
+      contents.push({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: t }]
+      });
+    }
   });
 
-  if (hasFiles) {
-    slides.push({
-      layout: "bullets",
-      title: "Yuklangan hujjat umumiy tavsifi",
-      bullets: [
-        `Tahlil qilingan fayllar: ${fileNames}`,
-        "Hujjatdagi asosiy g'oyalar va muammolar aniqlandi",
-        "Amaliy tavsiyalar va xulosalar tuzildi"
-      ],
-      notes: "Ushbu slaydda yuklangan PDF/rasm materiallari umumlashtirildi."
+  const parts = [];
+  const promptText = (mode && MODES[mode] ? MODES[mode].hint + "\n" : "") +
+    (currentText || "Yuklangan fayl bo'yicha tushuntirib ber.") +
+    (src ? "\n\nMANBA MATN:\n" + src.slice(0, 30000) : "");
+  parts.push({ text: promptText });
+
+  (filesToSend || []).forEach(f => {
+    if (f.text) {
+      parts.push({ text: `\n[Fayl: ${f.name}]\n${f.text.slice(0, 30000)}` });
+    } else if (f.dataUrl && f.dataUrl.includes(',')) {
+      const mime = f.type || 'application/octet-stream';
+      const b64 = f.dataUrl.split(',')[1];
+      if (b64 && (mime.startsWith('image/') || mime === 'application/pdf')) {
+        parts.push({ inlineData: { mimeType: mime, data: b64 } });
+      }
+    }
+  });
+
+  contents.push({ role: 'user', parts });
+  return { contents, promptText };
+}
+
+async function callGemini(contents) {
+  const userKey = getUserGeminiKey();
+  const headers = { 'Content-Type': 'application/json' };
+  if (userKey) headers['x-gemini-key'] = userKey;
+
+  let res = null;
+  try {
+    res = await fetch('/api/gemini', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ contents })
     });
+  } catch (e) {
+    res = null;
   }
 
-  slides.push({
-    layout: "bullets",
-    title: "Mavzuning dolzarbligi va maqsadi",
-    bullets: [
-      "Zamonaviy fan va amaliyotda tutgan o'rni",
-      "Asosiy vazifalar va qo'yilgan maqsadlar",
-      "Mavzuni o'rganishning nazariy asoslari"
-    ],
-    notes: "Bu slaydda mavzuning nima uchun dolzarb ekanligi yoritiladi."
-  });
+  if (res && res.ok) {
+    const data = await res.json();
+    if (data && data.text) return data.text;
+  }
 
-  slides.push({
-    layout: "two_column",
-    title: "Asosiy tushunchalar va xususiyatlar",
-    bullets: [
-      "Fundamental qoidalar va ta'riflar",
-      "O'ziga xos asosiy afzalliklari",
-      "Amaliy qo'llanish sohalari",
-      "Keng tarqalgan zamonaviy usullar"
-    ],
-    notes: "Tushunchalarni o'zaro solishtirish va tahlil qilish."
-  });
+  const errData = res ? await res.json().catch(() => ({})) : {};
+  // Agar mahalliy statik serverda (/api/gemini yo'q) yoki server kalitsiz bo'lsa, shaxsiy kalit bilan to'g'ridan-to'g'ri ulanish
+  if (userKey && (!res || res.status === 404 || res.status === 405 || res.status === 503)) {
+    const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userKey)}`;
+    const directRes = await fetch(directUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: "Sen o'zbek tilida javob beradigan bilimli o'quv yordamchisan. Huquqlaring faqat ma'lumot berish bilan cheklangan." }]
+        },
+        contents: contents.slice(-20)
+      })
+    });
+    const directJson = await directRes.json().catch(() => ({}));
+    if (!directRes.ok) {
+      throw new Error((directJson.error && directJson.error.message) || `Gemini xatosi (${directRes.status})`);
+    }
+    const parts = directJson?.candidates?.[0]?.content?.parts || [];
+    const txt = parts.map(p => p.text || '').join('\n').trim();
+    if (txt) return txt;
+  }
 
-  slides.push({
-    layout: "bullets",
-    title: "Amaliyotdagi tahlil va tajribalar",
-    bullets: [
-      "Tajriba ma'lumotlari va statistik ko'rsatkichlar",
-      "Samaradorlikni oshirish omillari",
-      "Uchraydigan muammolar va yechimlar"
-    ],
-    notes: "Tajribaviy ko'rsatkichlar va erishilgan natijalar."
-  });
-
-  slides.push({
-    layout: "quote",
-    title: topicTitle,
-    bullets: ["Ilm va innovatsiyalar — har qanday sohadagi taraqqiyotning poydevoridir."],
-    notes: "Mavzu bo'yicha falsafiy va asosiy iqtibos."
-  });
-
-  slides.push({
-    layout: "bullets",
-    title: "Xulosa va kelajak istiqbollari",
-    bullets: [
-      "Olingan natijalar va ularning ahamiyati",
-      "Tadqiqotning kelgusi bosqichlari",
-      "Amaliy tavsiyalar va xulosalar"
-    ],
-    notes: "Xulosa qilib aytganda, tadqiqot natijalari yuqori ahamiyatga ega."
-  });
-
-  slides.push({
-    layout: "closing",
-    title: "E'tiboringiz uchun rahmat!",
-    bullets: ["Savollar va takliflar uchun marhamat"],
-    notes: "Taqdimot yakunlandi, savollarga javob berishga tayyorman."
-  });
-
-  const presentationData = {
-    title: topicTitle,
-    slides: slides.slice(0, slideCount)
-  };
-
-  return "TYPE: slides\n" + JSON.stringify(presentationData, null, 2);
+  throw new Error(errData.message || (res && res.status === 404
+    ? "API yo'li topilmadi. Mahalliy sinov uchun tepadan 🔑 tugmasiga Gemini API kalitingizni kiriting."
+    : "Gemini API bilan bog'lanib bo'lmadi."));
 }
 
 async function send() {
@@ -677,10 +757,14 @@ async function send() {
 
   const srcEl = document.getElementById("src");
   const src = (srcOn && srcEl) ? srcEl.value.trim() : "";
-  const content = (mode && MODES[mode] ? MODES[mode].hint + "\n" : "") + text + (src ? "\n\nMANBA MATN:\n" + src.slice(0, 30000) : "");
 
-  // Fayllar nusxasini olish va foydalanuvchi xabarini chiqarish
   const filesToSend = [...attachedFiles];
+  const filesMeta = filesToSend.map(f => ({
+    name: f.name,
+    size: f.size,
+    type: f.type,
+    dataUrl: (f.type && f.type.startsWith("image/") && f.dataUrl && f.dataUrl.length < 150000) ? f.dataUrl : null
+  }));
   add("me", text, filesToSend);
 
   qEl.value = "";
@@ -691,21 +775,27 @@ async function send() {
   const box = add("ai");
   box.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
 
-  // Sun'iy intellekt / seminar javobini hosil qilish
-  setTimeout(() => {
-    try {
-      const responseText = generateLocalResponse(text, mode, src, filesToSend);
-      box.textContent = "";
-      render(box, responseText);
-      aiChatHistory.push({ role: "user", content }, { role: "assistant", content: responseText });
-      if (aiChatHistory.length > 16) aiChatHistory = aiChatHistory.slice(-16);
-    } catch (e) {
-      box.textContent = "Xatolik yuz berdi: " + (e && e.message || e);
-    }
+  try {
+    const { contents, promptText } = buildGeminiContents(text, src, filesToSend);
+    const responseText = await callGemini(contents);
+    box.textContent = "";
+    render(box, responseText);
+    aiChatHistory.push(
+      { role: "user", text, prompt: promptText, filesMeta, ts: Date.now() },
+      { role: "assistant", raw: responseText, ts: Date.now() }
+    );
+    saveAiChatHistory();
+  } catch (e) {
+    box.innerHTML = "";
+    const errDiv = document.createElement("div");
+    errDiv.style.color = "#b91c1c";
+    errDiv.textContent = "⚠️ " + (e && e.message ? e.message : e);
+    box.appendChild(errDiv);
+  } finally {
     busy = false;
     if (goBtn) goBtn.disabled = false;
     box.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, 400);
+  }
 }
 
 // Sahifa yuklanganda ishga tushirish

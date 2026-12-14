@@ -419,11 +419,15 @@
 <!-- AI YORDAM XIZMATLARI (Oq sahifa - Seminar & Slayd AI Yordamchisi) -->
 <div id="aiServicesPage" class="hidden">
   <div class="top">
-    <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
       <button type="button" class="btn" onclick="closeAiServicesPage()" title="Bosh sahifaga qaytish" style="cursor: pointer; font-weight: 600;">← Bosh sahifaga qaytish</button>
-      <b>Seminar yordamchisi</b>
+      <b>AI Savol-javob</b>
+      <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 600; white-space: nowrap;">Faqat ma’lumot</span>
     </div>
-    <button type="button" class="btn" id="clr">Yangi suhbat</button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" class="btn" id="aiKeyBtn" title="Gemini API kaliti (ixtiyoriy)">🔑</button>
+      <button type="button" class="btn" id="clr">Yangi suhbat</button>
+    </div>
   </div>
   <div class="log" id="log"><div class="col" id="col"></div></div>
   <div class="dock">
