@@ -3986,12 +3986,76 @@
   background: #ffffff;
 }
 .arch-canvas {
-  min-height: 140vh;
-  max-width: 1040px;
+  min-height: 110vh;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 24px 20px 80px;
+  padding: 28px 22px 96px;
   background: #ffffff;
   box-sizing: border-box;
+  color: #202122;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.arch-wiki-header {
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+.arch-wiki-title {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #101418;
+}
+.arch-wiki-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #54595d;
+}
+.arch-qa-list {
+  display: flex;
+  flex-direction: column;
+}
+.arch-qa-item {
+  padding: 20px 0;
+  border-bottom: 1px solid #eaecf0;
+}
+.arch-qa-item:last-child {
+  border-bottom: none;
+}
+.arch-qa-q {
+  margin: 0 0 10px 0;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #101418;
+}
+.arch-qa-num {
+  color: #54595d;
+  font-weight: 500;
+  margin-right: 6px;
+}
+.arch-qa-a {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #202122;
+}
+@media (max-width: 600px) {
+  .arch-canvas {
+    padding: 20px 16px 72px;
+  }
+  .arch-wiki-title {
+    font-size: 25px;
+  }
+  .arch-qa-q {
+    font-size: 18px;
+  }
+  .arch-qa-a {
+    font-size: 15px;
+  }
 }
 
 /* Asosiy kontent */
