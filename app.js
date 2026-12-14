@@ -1306,16 +1306,9 @@ function renderArchaeologyQa(list) {
   const data = Array.isArray(list) ? list : (typeof archaeologyQaData !== 'undefined' ? archaeologyQaData : []);
   const canvas = document.getElementById('archaeologyCanvas');
   if (!canvas) return;
-  let lastChap = '';
   const itemsHtml = data.map((item, idx) => {
     const qNum = item.num || (idx + 1);
-    let chapHtml = '';
-    if (item.chap && item.chap !== lastChap) {
-      lastChap = item.chap;
-      chapHtml = `<h2 class="arch-chap-heading">${escapeHtmlSimple(item.chap)}</h2>`;
-    }
     return `
-      ${chapHtml}
       <article class="arch-qa-item">
         <h3 class="arch-qa-q"><span class="arch-qa-num">${qNum}.</span>${escapeHtmlSimple(item.q)}</h3>
         ${formatArchaeologyAnswer(item.a)}
