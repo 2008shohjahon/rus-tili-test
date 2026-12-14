@@ -43,7 +43,7 @@ const archaeologyQaData = [
   {
     "num": 9,
     "q": "Amirobod madaniyati.",
-    "a": "Amirobod madaniyati (mil. avv. IX–VIII asrlar) Xorazmda bronzadan ilk temir davriga oʻtish bosqichini aks ettiradi; Amudaryoning oʻng sohilida yarim yertoʻla va karkasli uylar, ilk sugʻorish ariqlari, bronza oʻroqlar va qoʻlda yasalgan sopollar bilan tavsiflanadi."
+    "a": "Amirobod madaniyati (mil. avv. X–VIII asrlar) Xorazmda bronzadan ilk temir davriga oʻtish bosqichini aks ettirib, Tozabogʻyob madaniyati anʼanalarini davom ettirgan. U Amudaryoning oʻng sohilidagi Oqchadaryo oʻzanining janubida (Toʻrtkoʻl va Beruniy tumanlari) tarqalgan; Yakkaparson II va Qavat II makonlari S.P. Tolstov ekspeditsiyasi tomonidan oʻrganilgan. • Turar joy va xoʻjaligi: Aholi yarim yertoʻla, chayla kulbalar va loy-paxsa karkasli uylarda yashagan; Amudaryodan chiqarilgan ilk sugʻorish ariqlari, qoramol yetakchilik qilgan chorvachilik hamda ovchilik va baliqchilik rivojlangan. • Moddiy madaniyati: Tosh qoliplar (oʻq uchlari uchun), bronza oʻroq, pichoq, bigiz, paykonlar va silliqlanib qizil boʻyoq bilan naqshlangan qoʻlbola sopollar topilgan; sugʻorish tizimi jamiyatda tashkiliy boshqaruv shakllanganidan dalolat beradi."
   },
   {
     "num": 10,
@@ -113,7 +113,7 @@ const archaeologyQaData = [
   {
     "num": 23,
     "q": "Aqchaxonqal’a yodgorligi haqida ma’lumot bering.",
-    "a": "Aqchaxonqalʼa (Qozoqliyotgan, Beruniy tumani): 50 ga maydonli quyi va 11 ga li yuqori qalʼadan iborat, ikki qator devorli, gʻishtlarida tamgʻa belgilari va saroy-ibodatxonalari boʻlgan Xorazmning ilk poytaxtlaridan biri."
+    "a": "Aqchaxonqalʼa (Qozoqliyotganqalʼa) — Beruniy tumanida (Amudaryo oʻng sohili) joylashgan antik davrga (mil. avv. IV–III — mil. IV asrlar) oid yirik shahar xarobasi. • Meʼmoriy tuzilishi: Umumiy maydoni 50 gektar boʻlib, kvadratsimon quyi va 11 gektarlik yuqori qalʼadan iborat; quyi qalʼa 6 m li ikki qator mudofaa devori, burjlar, shinaklar, xandaq va mustahkam darvozalar bilan oʻralgan. Yuqori qalʼa ichida tag kursi ustidagi va alohida devorli ikkita yirik bino joylashgan. • Topilmalar va ahamiyati: Sopol idishlar, antropomorf va zoomorf haykalchalar (Budda yoki bodxisatva haykalchasi) hamda tamgʻali gʻishtlar topilgan; mutaxassislar uni Xorazm Ahamoniylardan ajralib chiqqach barpo etilgan antik davrdagi ilk poytaxti deb hisoblaydilar."
   },
   {
     "num": 24,
@@ -203,7 +203,7 @@ const archaeologyQaData = [
   {
     "num": 41,
     "q": "Dalvarzintepa yodgorligi.",
-    "a": "Dalvarzintepa (Shoʻrchi tumani): Mil. avv. III — mil. III asrlarga oid Shimoliy Baqtriyaning yirik shahri; saroy, ibodatxona, kulollar mahallasi va mashhur oltin xazinasi topilgan."
+    "a": "Dalvarzintepa — Surxondaryo viloyati Shoʻrchi tumanida joylashgan, Shimoliy Baqtriyaning antik davrga (mil. avv. III — mil. III asrlar) oid yirik siyosiy, iqtisodiy va madaniy markazi (1967-yildan OʻzSE oʻrgangan; VI–VII asrlarda markaz Budrachga koʻchgan). • Shahar tuzilishi: Doirasimon ark (tsitadel), toʻgʻri toʻrtburchak shahriston va shahar atrofi qismlaridan iborat; mudofaa tizimi, kulollar mahallasi va devoriy rang-tasvirli turar joylar ochilgan. • Diniy inshootlar va oltin xazinasi: Shahar ichida va tashqarisida ikkita buddaviy ibodatxona (Budda, bodxisatva, ehsonkorlar haykallari) hamda nauslarda suyak koʻmish marosimlari aniqlangan. Mashhur oltin xazinasi (taqinchoqlar va kxaroshti yozuvli oltin quymalar) zargarlik va xalqaro aloqalar yuksalganini koʻrsatadi."
   },
   {
     "num": 42,
@@ -313,7 +313,7 @@ const archaeologyQaData = [
   {
     "num": 63,
     "q": "Ilk o‘rta asrlarda Maymurg‘.",
-    "a": "Maymurgʻ: Ilk oʻrta asrlarda Samarqand Sugʻdi tarkibidagi muhim mulklik va hududiy birlik boʻlib, sugʻorma dehqonchilik qishloqlari va yer egalarining mustahkamlangan qasrlaridan tashkil topgan."
+    "a": "Maymurgʻ — ilk oʻrta asrlarda (V–VIII asrlar) Zarafshon vodiysida, Samarqand atrofida shakllangan eng muhim hududiy birlik va mulkliklardan biri. • Siyosiy va maʼmuriy oʻrni: V–VI asrlarda Sugʻdda yangi ijtimoiy munosabatlar qaror topib, VII asrda tovar xoʻjaligi oʻsishi bilan yuksalish boshlangan; Samarqand atrofidagi mulkliklarga Maymurgʻ, Panjikent, Dabusiya kirgan (Samarqand hukmdori afshin, Sugʻd hukmdori ixshid unvoniga ega boʻlgan). • Xoʻjaligi va madaniyati: Sugʻorma dehqonchilik qishloqlari, yer egalarining koʻshk-qasrlari, hunarmandchilik, savdo-pul muomalasi va devoriy rang-tasvir yuksak darajada rivojlangan."
   },
   {
     "num": 64,
@@ -443,7 +443,7 @@ const archaeologyQaData = [
   {
     "num": 89,
     "q": "Kampirtepa yodgorligi.",
-    "a": "Kampirtepa (Muzrabot tumani): Mil. avv. IV asr oxiri — mil. II asrlarga oid Amudaryo boʻyidagi mudofaa devorli qalʼa-shahar."
+    "a": "Kampirtepa — Surxondaryo viloyati Muzrabot tumanida, Amudaryoning oʻng sohilida joylashgan antik davrga (mil. avv. IV asr oxiri — mil. II asr) oid mudofaa devorli qalʼa-shahar. • Tuzilishi va ahamiyati: Tabiiy balandlikda qurilgan shahar toʻgʻri toʻrtburchak burjli tashqi mudofaa devori, yuqori qismdagi ark (ichki inshootlar majmuasi) hamda daryo boʻyidagi zich turar joy mahallalaridan iborat. U Shimoliy Baqtriyaning Amudaryo boʻyidagi muhim strategik nazorat va aloqa qalʼasi vazifasini bajargan (hozir «Termiz» muzey-qoʻriqxonasi tasarrufida)."
   },
   {
     "num": 90,
@@ -468,12 +468,12 @@ const archaeologyQaData = [
   {
     "num": 94,
     "q": "Kura – Araks madaniyati.",
-    "a": "Kura–Araks madaniyati: Kavkazortida eneolit oxiri — ilk bronza davrida rivojlangan; aholi yarim koʻchmanchi chorvachilik va dehqonchilik bilan shugʻullangan, mishyakli bronzadan foydalangan, tuxumsimon qora va qizil silliqlangan sopollar yasagan."
+    "a": "Kura–Araks madaniyati — Kavkazorti (Armaniston, Gruziya, Ozarbayjon), Shimoli-gʻarbiy Eron, Sharqiy Anadolu va Dogʻiston hududlarida eneolit oxiri — ilk bronza davrida (mil. avv. IV–III ming yilliklar) rivojlangan yirik madaniyat (Kyul-Tepe I, Mingechaur, Shengavit, Garni, Karaz va b.). • Turar joy va xoʻjaligi: Daryo boʻylari va tepaliklarda tosh poydevorli doirasimon hamda toʻgʻri burchakli xom gʻisht uylar (60 kv. m gacha), koʻchma sopol oʻchoqlar va don oʻralari qurilgan; yarim koʻchmanchi chorvachilik va ibtidoiy omochli dehqonchilik rivojlangan. • Moddiy madaniyati: Mishyakli bronzadan qurollar, silliqlangan va qora/qizil angobli tuxumsimon sopollar yasalgan; dafn marosimlarida qoʻrgʻon, tosh quti, bukchaytirib koʻmish va krematsiya uchraydi."
   },
   {
     "num": 95,
     "q": "Machay g‘or-makoni",
-    "a": "Machay gʻor-makoni (Surxondaryo): Boysun tumanida joylashgan koʻp qatlamli ungur-makon (U. Islomov oʻrgangan). Undan tosh va suyak qurollar hamda hayvon suyaklari chiqqan; shuningdek, Surxondaryoda Ayritom mezolit topilmalari ham mavjud."
+    "a": "Machay gʻor-makoni — Surxondaryo viloyati Boysun tumanida, Ketmonchopti togʻi yonbagʻrida, Machay daryosi boʻyida (daryodan 70 m balandlikda) joylashgan mil. avv. VII–VI ming yilliklarga oid soʻnggi mezolit yodgorligi (Oʻ. Islomov oʻrgangan; kengligi 20 m, chuqurligi 11 m). • Topilmalari: Ikki madaniy qatlamdan 870 ta tosh qurol (nukleus, parrakcha, pichoq, trapetsiya, segment, nayza va oʻq uchlari) va 15 ta suyak qurol (bigiz, igna) topilgan; texnikasi Yaqin Sharq va Vaxsh mezolitiga yaqin. • Antropologiya va xoʻjalik: Yevropeoid irqining Sharqiy Oʻrtayer dengizi guruhiga (dolixokran) mansub odam suyaklari hamda 20 dan ortiq yovvoyi va xonaki hayvon (qoʻy, echki, qoramol, it) suyaklari topilgan (shuningdek, Termiz yaqinida Ayritom mezolit makoni ham mavjud)."
   },
   {
     "num": 96,
@@ -898,12 +898,12 @@ const archaeologyQaData = [
   {
     "num": 180,
     "q": "Panjikent yodgorligi.",
-    "a": "Panjikent (V–VIII asrlar): Zarafshon yuqori oqimidagi shahriston, ark va raboddan iborat mashhur sugʻd shahri; unda ibodatxonalar, koʻp xonali uylar va devoriy rang-tasvir suratlari ochilgan."
+    "a": "Panjikent yodgorligi — ilk oʻrta asrlarda (V–VIII asrlar) Zarafshon yuqori oqimida (Samarqanddan 60 km sharqda) joylashgan Sugʻdning yirik shahar markazi (A.Yu. Yakubovskiy, A.M. Belenitskiy, B.I. Marshak, V.I. Raspopovalar tadqiq etgan). • Shahar tuzilishi: Soy bilan ajratilgan baland ark (hukmdor saroyi bilan), 13,5 ga maydonli va qalinligi 11 m gacha mudofaa devorli shahriston (ikki ibodatxona va tosh yotqizilgan koʻchalar) hamda rabod va nausli nekropoldan iborat. • Sanʼati va hujjatlari: Saroy, ibodatxona va uylardagi mashhur koʻp yarusli devoriy rang-tasvirlar (bazm, jang, Rustam jasoratlari), oʻymakor yogʻoch va loy haykallar bilan bezatilgan; yaqinidagi Mugʻ togʻi qalʼasidan Devashtich davriga oid sugʻd hujjatlari topilgan."
   },
   {
     "num": 181,
     "q": "Qadimgi “Tarmita”.",
-    "a": "Qadimgi «Tarmita» (Eski Termiz): Yunon manbalarida Tarmita, xitoy manbalarida Tami deb atalgan yirik shahar va daryo kechuvi. Atrofida Kushon davriga oid Zoʻrmola buddaviy stupasi (minorasi, I–II asrlar) joylashgan."
+    "a": "Qadimgi «Tarmita» (Eski Termiz) — yunon manbalarida Tarmita, xitoy manbalarida Tami deb atalgan, Amudaryo kechuvidagi yirik strategik shahar (mil. avv. VI–V asrlardan XVII asrgacha yashagan). • Tuzilishi va buddaviy markazlari: Antik davr markaziy qismi 10 gektar maydonni egallagan; xitoy manbalarida devor aylanasi 20 li (8–10 km) va 10 ta buddaviy ibodatxona boʻlgani yozilgan. Kushonlar davrida (I–V asrlar) shahar va atrofida Qoratepa (yerosti va yerusti ibodatxona majmuasi), Fayoztepa (vixara monastiri) hamda Zoʻrmola stupasi (I–II asrlar) barpo etilgan; atrofdagi Mirzaqultepa esa qishloq xoʻjaligini yoritadi."
   },
   {
     "num": 182,
@@ -1118,12 +1118,12 @@ const archaeologyQaData = [
   {
     "num": 224,
     "q": "Varaxsha yodgorligi.",
-    "a": "Varaxsha (Buxoro vohasi): V.A. Shishkin va S.K. Kabanovlar tomonidan tadqiq etilgan ilk oʻrta asrlar shahri; unda mustahkam mudofaa devorlari, turar joylar hamda saroy majmuasining mashhur devoriy suratlari aniqlangan."
+    "a": "Varaxsha yodgorligi — Buxoro vohasidagi ilk oʻrta asrlar shahri, buxorxudotlar qarorgohi, chegara mudofaa qalʼasi va savdo punkti (V.A. Shishkin va S.K. Kabanov tadqiq etgan). • Saroy va fortifikatsiyasi: Eftaliylar davrida kuchli mudofaa inshootlari va janubiy devor yonida hashamatli saroy qurilgan. • Rang-tasvir va ganch oʻymakorligi: Saroyning «Qizil» va «Sharqiy» zallarida qanotli tuyali taxtda oʻtirgan podsho, tutatqidon oldidagi marosim va fillardagi chavandozlarning qoplonlar bilan jang sahnalari aks etgan devoriy suratlari, ayvonida esa murakkab geometrik va hayvonot tasvirli ganch oʻymakorligi saqlangan."
   },
   {
     "num": 225,
     "q": "Xolchayon yodgorligi.",
-    "a": "Xolchayon (Denov tumani): Kushon hukmdorlarining ayvonli, ganch suvoqli va devoriy suratli saroy-qarorgohi ochilgan yodgorlik."
+    "a": "Xolchayon yodgorligi — Surxondaryo viloyati Denov tumanida joylashgan antik davrga (mil. avv. IV — mil. I–III asrlar) oid yirik yodgorlik (G.A. Pugachenkova tadqiq etgan). • Saroy meʼmorchiligi: Sharqqa qaragan muhtasham Kushon hukmdorlari saroy-qarorgohi ochilgan boʻlib, old qismidagi ayvon orqali ganch suvoqli va devoriy rang-tasvirli xonalarga kirilgan. • Haykaltaroshlik: Devorlari shoh sulolasi portretlari, baqtriyalik otliqlar hamda yunon maʼbudlari (Afina, Nika, Gerakl) ning mahalliylashtirilgan loy haykallari bilan bezatilgan — bu Baqtriya va ellinizm sanʼatining sintezini koʻrsatadi."
   },
   {
     "num": 226,
