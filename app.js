@@ -1302,7 +1302,7 @@ function formatArchaeologyAnswer(ansText) {
   return lead + bullets;
 }
 
-function renderArchaeologyQa(list) {
+function renderArchaeologyQa(list, pageTitle = 'Arxeologiya') {
   const data = Array.isArray(list) ? list : (typeof archaeologyQaData !== 'undefined' ? archaeologyQaData : []);
   const canvas = document.getElementById('archaeologyCanvas');
   if (!canvas) return;
@@ -1318,7 +1318,7 @@ function renderArchaeologyQa(list) {
 
   canvas.innerHTML = `
     <header class="arch-wiki-header">
-      <h1 class="arch-wiki-title">Arxeologiya</h1>
+      <h1 class="arch-wiki-title">${escapeHtmlSimple(pageTitle)}</h1>
       <div class="arch-wiki-sub">Yakuniy nazorat savol-javoblari • ${data.length} ta savol va javob</div>
     </header>
     <div class="arch-qa-list">${itemsHtml}</div>
@@ -1331,7 +1331,7 @@ function escapeHtmlSimple(str) {
   }[ch]));
 }
 
-function openArchaeologyPage() {
+function openArchaeologyPage(topicKey = 'arxeologiya') {
   if (typeof closeAllNasaDropdowns === 'function') closeAllNasaDropdowns();
   document.body.classList.remove('in-test-view');
   const app = document.getElementById('appWrapper');
@@ -1347,7 +1347,13 @@ function openArchaeologyPage() {
   if (aiPage) aiPage.classList.add('hidden');
   if (archPage) {
     archPage.classList.remove('hidden');
-    renderArchaeologyQa();
+    if (topicKey === 'ozbekiston_tarixi') {
+      const list = (typeof uzbekistanHistoryQaData !== 'undefined') ? uzbekistanHistoryQaData : [];
+      renderArchaeologyQa(list, "O‘zbekiston tarixi (1-semestr)");
+    } else {
+      const list = (typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : [];
+      renderArchaeologyQa(list, "Arxeologiya");
+    }
     const scroller = document.getElementById('archaeologyScrollContainer');
     if (scroller) scroller.scrollTop = 0;
   }
@@ -1399,8 +1405,8 @@ function selectHistorySubtopic(topicKey) {
     selectSubject('world_history');
     return;
   }
-  if (topicKey === 'arxeologiya') {
-    openArchaeologyPage();
+  if (topicKey === 'arxeologiya' || topicKey === 'ozbekiston_tarixi') {
+    openArchaeologyPage(topicKey);
     return;
   }
   const names = {
