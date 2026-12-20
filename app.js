@@ -3499,6 +3499,10 @@ function showBanner(isOk, correctOpt, q) {
 }
 
 function updateStatsHeader() {
+  const practiceRestartInlineBtn = document.getElementById('practiceRestartInlineBtn');
+  if (practiceRestartInlineBtn && appMode !== 'practice') {
+    practiceRestartInlineBtn.classList.add('hidden');
+  }
   if (appMode === 'exam') {
     const answeredCount = Object.keys(examAnswers).length;
     scoreText.textContent = `Belgilandi: ${answeredCount} / ${examIndices.length}`;
@@ -3536,6 +3540,10 @@ function updateStatsHeader() {
       } else {
         backToResultBtn.classList.add('hidden');
       }
+    }
+    const practiceRestartInlineBtn = document.getElementById('practiceRestartInlineBtn');
+    if (practiceRestartInlineBtn) {
+      practiceRestartInlineBtn.classList.toggle('hidden', !(appMode === 'practice' && hasQuestions && unans === 0));
     }
   }
 }
@@ -3674,7 +3682,7 @@ function showResult() {
   document.getElementById('resTotal').textContent = total;
 
   const restartQuizBtn = document.getElementById('restartQuizBtn');
-  if (restartQuizBtn) restartQuizBtn.classList.toggle('hidden', appMode === 'practice');
+  if (restartQuizBtn) restartQuizBtn.classList.remove('hidden');
 
   const examReviewBtn = document.getElementById('examReviewBtn');
   if (examReviewBtn) examReviewBtn.classList.add('hidden');
@@ -3772,6 +3780,16 @@ function restartQuiz() {
   if (appMode === 'practice_mistakes') {
     startPracticeMistakesMode();
     return;
+  }
+  if (appMode === 'practice') {
+    filteredIndices.forEach(idx => {
+      delete userAnswers[idx];
+    });
+    if (posByCat && activeFilter) {
+      posByCat[activeFilter] = 0;
+    }
+    currentFilteredPos = 0;
+    saveState();
   }
   returnToReviewQuestions();
 }
