@@ -264,13 +264,14 @@
       border-radius: 50%;
       border: 1.5px solid rgba(15, 23, 42, 0.16);
       background: #f1f5f9;
-      display: inline-flex;
+      display: none;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
       flex-shrink: 0;
-      margin-right: 14px;
+      margin-left: auto;
+      margin-right: 0;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .portal-profile-circle:hover {
@@ -4632,9 +4633,21 @@ body.dark #archaeologyPage .qr-fab-btn { color: #0f1115; }
    ============================================================ */
 @media (max-width: 768px) {
   .portal-search-box,
+  .user-profile-chip,
   #subjectHub .welcome-banner,
   #subjectHub .subject-card.card-ai {
     display: none !important;
+  }
+  .portal-nav-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .portal-profile-circle {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    margin-right: 2px;
   }
 
   body:has(#subjectHub:not(.hidden)),
@@ -6000,8 +6013,9 @@ button.cat-tag {
     gap: 8px !important;
   }
   .portal-nav-left {
-    width: auto;
-    justify-content: flex-start;
+    width: 100%;
+    flex: 1 1 auto;
+    justify-content: space-between;
     gap: 8px;
   }
 
