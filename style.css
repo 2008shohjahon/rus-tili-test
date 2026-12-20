@@ -257,6 +257,59 @@
       white-space: nowrap;
     }
 
+    .portal-profile-circle {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-right: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .portal-profile-circle:hover {
+      transform: scale(1.06);
+      border-color: #2563eb;
+    }
+    .portal-profile-circle.hidden {
+      display: none !important;
+    }
+    .portal-profile-avatar {
+      width: 100%;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .portal-profile-avatar .user-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .portal-profile-avatar .user-avatar-initials {
+      width: 100%;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     /* Qidiruv bo'limi (Tekis qirrali to'rtburchak ramka, rang effektsiz) */
     .portal-search-box {
       display: inline-flex;
@@ -5660,22 +5713,27 @@ html, body {
   }
   .portal-nav-left {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
   }
   .portal-brand-wrap {
     margin-right: 0;
     gap: 7px;
   }
+  .portal-profile-circle {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+  }
   .portal-brand-title {
     font-size: 15.5px;
     letter-spacing: 0.08em;
   }
   .portal-search-box {
-    flex: 1 1 110px;
-    max-width: 165px;
+    flex: 1 1 100px;
+    max-width: 155px;
     width: auto;
-    margin-left: 0;
+    margin-left: auto;
     height: 32px;
     padding: 0 8px;
   }

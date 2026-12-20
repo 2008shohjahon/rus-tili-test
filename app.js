@@ -1547,6 +1547,7 @@ function updateHubUI() {
       hubAvatarBox.innerHTML = initialsHtml;
       if (historyAvatarBox) historyAvatarBox.innerHTML = initialsHtml;
     }
+    syncNavProfileCircle();
   }
 
   if (astroBadge) {
@@ -2645,6 +2646,23 @@ function handleLogout() {
   }
 }
 
+function syncNavProfileCircle() {
+  const navBtn = document.getElementById('navProfileBtn');
+  const navBox = document.getElementById('navProfileAvatarBox');
+  if (!navBtn || !navBox) return;
+  if (!currentUser) {
+    navBtn.classList.add('hidden');
+    return;
+  }
+  navBtn.classList.remove('hidden');
+  if (currentUser.avatar) {
+    navBox.innerHTML = `<img src="${currentUser.avatar}" class="user-avatar-img" alt="Avatar" onerror="this.parentElement.innerHTML='👤'">`;
+  } else {
+    const initials = (currentUser.name || 'F').slice(0, 1).toUpperCase();
+    navBox.innerHTML = `<span class="user-avatar-initials">${initials}</span>`;
+  }
+}
+
 function renderUserProfileChip() {
   if (!currentUser) return;
   userChipName.textContent = currentUser.name;
@@ -2656,6 +2674,7 @@ function renderUserProfileChip() {
     const initials = currentUser.name.slice(0, 1).toUpperCase();
     userAvatarBox.innerHTML = `<span class="user-avatar-initials">${initials}</span>`;
   }
+  syncNavProfileCircle();
 }
 
 function saveUserProfile() {
