@@ -977,15 +977,15 @@
     </div>
 
     <!-- Video va audio yuklash zonasi -->
-    <div class="media-upload-zone" id="mediaUploadZone" onclick="document.getElementById('mediaVideoInput').click()">
-      <input type="file" id="mediaVideoInput" accept="video/*" class="hidden" onchange="handleMediaVideoSelected(event)">
-      <input type="file" id="mediaAudioInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" class="hidden" onchange="handleMediaAudioSelected(event)">
+    <input type="file" id="mediaVideoInput" accept="video/*" class="hidden" onchange="handleMediaVideoSelected(event)">
+    <input type="file" id="mediaAudioInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.oga,.wma,.amr" class="hidden" onchange="handleMediaAudioSelected(event)">
+    <div class="media-upload-zone" id="mediaUploadZone">
       <div class="media-upload-icon">🎬 🎵</div>
       <div class="media-upload-title">PC yoki qurilmadan video yoki audio yuklash</div>
-      <div class="media-upload-sub">Faylni tanlash uchun tugmani bosing yoki shu yerga tashlang • Maksimal hajm: <b>50 MB</b></div>
+      <div class="media-upload-sub">Quyidagi tugmalardan birini tanlang yoki faylni shu yerga tashlang • Maksimal hajm: <b>50 MB</b></div>
       <div class="media-upload-actions">
-        <button type="button" class="media-btn-upload-video" onclick="event.stopPropagation(); document.getElementById('mediaVideoInput').click()">🎬 Video qo'shish</button>
-        <button type="button" class="media-btn-upload-audio" onclick="event.stopPropagation(); document.getElementById('mediaAudioInput').click()">🎵 Audio qo'shish</button>
+        <button type="button" class="media-btn-upload-video" onclick="document.getElementById('mediaVideoInput').click()">🎬 Video qo'shish</button>
+        <button type="button" class="media-btn-upload-audio" onclick="document.getElementById('mediaAudioInput').click()">🎵 Audio qo'shish</button>
       </div>
     </div>
 
