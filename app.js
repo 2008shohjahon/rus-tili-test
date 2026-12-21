@@ -6782,19 +6782,73 @@ async function idbDeleteVideo(id) {
   });
 }
 
+// --- Audio / Video aniqlash yordamchi funksiyalari ---
+const MEDIA_AUDIO_EXTS = new Set(['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma', 'weba', 'amr']);
+const MEDIA_VIDEO_EXTS = new Set(['mp4', 'mov', 'mkv', 'avi', 'm4v', '3gp', 'ogv', 'webm']);
+
+function getMediaFileExt(name) {
+  const parts = String(name || '').split('.');
+  return parts.length > 1 ? parts.pop().toLowerCase() : '';
+}
+
+function detectMediaKind(name, mimeType, expectedKind) {
+  const mime = String(mimeType || '').toLowerCase();
+  const ext = getMediaFileExt(name);
+  if (mime.startsWith('audio/')) return 'audio';
+  if (mime.startsWith('video/')) {
+    if (ext === 'webm' && expectedKind === 'audio') return 'audio';
+    return 'video';
+  }
+  if (MEDIA_AUDIO_EXTS.has(ext)) return 'audio';
+  if (ext === 'webm') return expectedKind === 'audio' ? 'audio' : 'video';
+  if (MEDIA_VIDEO_EXTS.has(ext)) return 'video';
+  return null;
+}
+
+function getMediaContentType(file, mediaKind) {
+  if (file && file.type && (file.type.startsWith('audio/') || file.type.startsWith('video/'))) {
+    return file.type;
+  }
+  const ext = getMediaFileExt(file && file.name);
+  const mimeMap = {
+    mp3: 'audio/mpeg',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    oga: 'audio/ogg',
+    m4a: 'audio/mp4',
+    aac: 'audio/aac',
+    flac: 'audio/flac',
+    opus: 'audio/opus',
+    wma: 'audio/x-ms-wma',
+    weba: 'audio/webm',
+    amr: 'audio/amr',
+    mp4: 'video/mp4',
+    mov: 'video/quicktime',
+    mkv: 'video/x-matroska',
+    avi: 'video/x-msvideo',
+    m4v: 'video/x-m4v',
+    '3gp': 'video/3gpp',
+    ogv: 'video/ogg',
+    webm: mediaKind === 'audio' ? 'audio/webm' : 'video/webm'
+  };
+  if (mimeMap[ext]) return mimeMap[ext];
+  return mediaKind === 'audio' ? 'audio/mpeg' : 'video/mp4';
+}
+
 // --- Supabase Storage REST API ---
-function uploadVideoToSupabase(cfg, file, onProgress) {
+function uploadVideoToSupabase(cfg, file, onProgress, contentType) {
   return new Promise((resolve, reject) => {
     const folder = getMediaUserFolder();
     const objectName = `${Date.now()}_${sanitizeMediaFileName(file.name)}`;
     const fullPath = `${folder}/${objectName}`;
     const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
     const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
+    const resolvedType = contentType || getMediaContentType(file, detectMediaKind(file.name, file.type) || 'video');
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', endpoint, true);
     const hdrs = buildSupabaseHeaders(cfg.anonKey, {
-      'Content-Type': file.type || 'video/mp4',
+      'Content-Type': resolvedType,
       'x-upsert': 'true'
     });
     Object.keys(hdrs).forEach(k => xhr.setRequestHeader(k, hdrs[k]));
@@ -6846,9 +6900,12 @@ async function listVideosFromSupabase(cfg) {
       const encodedPath = fullPath.split('/').map(encodeURIComponent).join('/');
       const publicUrl = `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${encodedPath}`;
       const displayName = extractDisplayFileName(item.name);
+      const mime = (item.metadata && item.metadata.mimetype) ? item.metadata.mimetype : '';
+      const mediaKind = detectMediaKind(displayName, mime) || 'video';
       return {
         id: fullPath,
         isCloud: true,
+        mediaKind,
         name: displayName,
         size: (item.metadata && item.metadata.size) ? item.metadata.size : 0,
         createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now(),
@@ -6937,21 +6994,42 @@ function handleMediaVideoSelected(event) {
   const input = event.target;
   const file = input && input.files && input.files[0];
   if (file) {
-    processMediaVideoUpload(file);
+    processMediaVideoUpload(file, 'video');
   }
   if (input) input.value = '';
 }
 
-async function processMediaVideoUpload(file) {
-  if (!file.type || !file.type.startsWith('video/')) {
-    alert("⚠️ Faqat video fayl yuklash mumkin (MP4, WebM, MOV va boshqalar)!");
+function handleMediaAudioSelected(event) {
+  const input = event.target;
+  const file = input && input.files && input.files[0];
+  if (file) {
+    processMediaVideoUpload(file, 'audio');
+  }
+  if (input) input.value = '';
+}
+
+async function processMediaVideoUpload(file, expectedKind) {
+  const mediaKind = detectMediaKind(file.name, file.type, expectedKind);
+  if (!mediaKind) {
+    alert("⚠️ Faqat video (MP4, WebM, MOV va b.) yoki audio (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS) fayl yuklash mumkin!");
     return;
   }
+  if (expectedKind === 'audio' && mediaKind !== 'audio') {
+    alert("⚠️ Iltimos, faqat audio fayl tanlang (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS)!");
+    return;
+  }
+  if (expectedKind === 'video' && mediaKind !== 'video') {
+    alert("⚠️ Iltimos, faqat video fayl tanlang (MP4, WebM, MOV va boshqalar)!");
+    return;
+  }
+  const isAudio = mediaKind === 'audio';
+  const kindLabel = isAudio ? 'Audio' : 'Video';
   if (file.size > MEDIA_MAX_BYTES) {
-    alert(`⚠️ Video hajmi ${formatMediaBytes(file.size)} — ruxsat etilgan maksimal chegaradan (50 MB) katta!`);
+    alert(`⚠️ ${kindLabel} hajmi ${formatMediaBytes(file.size)} — ruxsat etilgan maksimal chegaradan (50 MB) katta!`);
     return;
   }
 
+  const contentType = getMediaContentType(file, mediaKind);
   const progWrap = document.getElementById('mediaUploadProgressWrap');
   const progBarEl = document.getElementById('mediaUploadProgressBar');
   const progPctEl = document.getElementById('mediaUploadPercent');
@@ -6970,22 +7048,23 @@ async function processMediaVideoUpload(file) {
       setProgress(5, `☁️ Bulutga yuklanmoqda: ${file.name}`);
       await uploadVideoToSupabase(cfg, file, (pct) => {
         setProgress(pct, `☁️ Bulutga yuklanmoqda: ${file.name}`);
-      });
+      }, contentType);
       setProgress(100, "✅ Bulutga muvaffaqiyatli yuklandi!");
-      showToastNotification("Video bulutga yuklandi! Mobil qurilmada ham ko'rinadi.");
+      showToastNotification(`${kindLabel} bulutga yuklandi! Mobil qurilmada ham ko'rinadi.`);
     } else {
       setProgress(35, `💾 Profilga saqlanmoqda: ${file.name}`);
       await idbSaveVideo({
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         userFolder: getMediaUserFolder(),
         name: file.name,
-        type: file.type || 'video/mp4',
+        type: contentType,
+        mediaKind,
         size: file.size,
         createdAt: Date.now(),
         blob: file
       });
       setProgress(100, "✅ Profil Media papkasiga saqlab qo'yildi!");
-      showToastNotification("Video Media papkasiga saqlandi!");
+      showToastNotification(`${kindLabel} Media papkasiga saqlandi!`);
     }
     setTimeout(() => {
       if (progWrap) progWrap.classList.add('hidden');
@@ -6994,7 +7073,7 @@ async function processMediaVideoUpload(file) {
   } catch (err) {
     console.error("Media upload error:", err);
     if (progWrap) progWrap.classList.add('hidden');
-    alert(`❌ Video yuklashda xatolik: ${err.message || err}`);
+    alert(`❌ ${kindLabel} yuklashda xatolik: ${err.message || err}`);
   }
 }
 
@@ -7010,6 +7089,7 @@ async function fetchUserMediaVideos() {
     return {
       id: row.id,
       isCloud: false,
+      mediaKind: row.mediaKind || detectMediaKind(row.name, row.type) || 'video',
       name: row.name,
       size: row.size,
       createdAt: row.createdAt,
@@ -7044,26 +7124,29 @@ async function renderMediaVideoList() {
   if (!listEl) return;
 
   revokeMediaObjectUrls();
-  listEl.innerHTML = '<div class="media-empty-state">⏳ Videolar yuklanmoqda...</div>';
+  listEl.innerHTML = '<div class="media-empty-state">⏳ Media fayllar yuklanmoqda...</div>';
 
   try {
-    const videos = await fetchUserMediaVideos();
-    const totalBytes = videos.reduce((acc, v) => acc + (v.size || 0), 0);
+    const items = await fetchUserMediaVideos();
+    const totalBytes = items.reduce((acc, v) => acc + (v.size || 0), 0);
+    const audioCount = items.filter(v => v.mediaKind === 'audio').length;
+    const videoCount = items.length - audioCount;
     if (totalEl) {
-      totalEl.textContent = videos.length > 0
-        ? `${videos.length} ta video (${formatMediaBytes(totalBytes)})`
-        : '0 ta video';
+      totalEl.textContent = items.length > 0
+        ? `${videoCount} ta video, ${audioCount} ta audio (${formatMediaBytes(totalBytes)})`
+        : '0 ta fayl';
     }
     const pill = document.getElementById('profileMediaCount');
-    if (pill) pill.textContent = `${videos.length} ta`;
+    if (pill) pill.textContent = `${items.length} ta`;
 
-    if (videos.length === 0) {
-      listEl.innerHTML = '<div class="media-empty-state">📁 Media papkasi hozircha bo\'sh. Yuqoridan 50 MB gacha video yuklang!</div>';
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="media-empty-state">📁 Media papkasi hozircha bo\'sh. Yuqoridan 50 MB gacha video yoki audio yuklang!</div>';
       return;
     }
 
     listEl.innerHTML = '';
-    videos.forEach(v => {
+    items.forEach(v => {
+      const isAudio = v.mediaKind === 'audio';
       const card = document.createElement('div');
       card.className = 'media-video-card';
       const dateStr = new Date(v.createdAt).toLocaleDateString('uz-UZ', {
@@ -7071,8 +7154,15 @@ async function renderMediaVideoList() {
       });
       const safeName = escapeMediaHtml(v.name);
       const sizeStr = v.size ? formatMediaBytes(v.size) : '';
+      const playerHtml = isAudio
+        ? `<div class="media-audio-wrap">
+             <span class="media-audio-badge">🎵 Audio</span>
+             <audio class="media-audio-player" controls preload="metadata" src="${v.streamUrl}"></audio>
+           </div>`
+        : `<video class="media-video-player" controls playsinline preload="metadata" src="${v.streamUrl}"></video>`;
+
       card.innerHTML = `
-        <video class="media-video-player" controls playsinline preload="metadata" src="${v.streamUrl}"></video>
+        ${playerHtml}
         <div class="media-video-footer">
           <div class="media-video-info">
             <div class="media-video-name" title="${safeName}">${safeName}</div>
@@ -7092,12 +7182,16 @@ async function renderMediaVideoList() {
     });
   } catch (err) {
     console.error("Media list error:", err);
-    listEl.innerHTML = `<div class="media-empty-state">⚠️ Videolarni yuklashda xatolik: ${escapeMediaHtml(err.message || err)}</div>`;
+    listEl.innerHTML = `<div class="media-empty-state">⚠️ Media fayllarni yuklashda xatolik: ${escapeMediaHtml(err.message || err)}</div>`;
   }
 }
 
 async function deleteMediaVideoItem(video) {
-  if (!confirm(`"${video.name}" videosini o'chirmoqchimisiz?`)) return;
+  const isAudio = video && video.mediaKind === 'audio';
+  const promptText = isAudio
+    ? `"${video.name}" audiosini o'chirmoqchimisiz?`
+    : `"${video.name}" videosini o'chirmoqchimisiz?`;
+  if (!confirm(promptText)) return;
   try {
     const cfg = getMediaSupabaseConfig();
     if (video.isCloud && cfg) {
@@ -7105,7 +7199,7 @@ async function deleteMediaVideoItem(video) {
     } else {
       await idbDeleteVideo(video.id);
     }
-    showToastNotification("Video o'chirildi.");
+    showToastNotification(isAudio ? "Audio o'chirildi." : "Video o'chirildi.");
     await renderMediaVideoList();
   } catch (err) {
     alert(`❌ O'chirishda xatolik: ${err.message || err}`);

@@ -5303,6 +5303,62 @@ body.dark .media-upload-zone.drag-over {
   font-size: 12.5px;
   color: var(--muted);
 }
+.media-upload-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.media-btn-upload-video,
+.media-btn-upload-audio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.media-btn-upload-video {
+  background: #2563eb;
+  color: #ffffff;
+}
+.media-btn-upload-video:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+.media-btn-upload-audio {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border-color: #ddd6fe;
+}
+.media-btn-upload-audio:hover {
+  background: #ede9fe;
+  border-color: #c4b5fd;
+  transform: translateY(-1px);
+}
+body.dark .media-btn-upload-video {
+  background: #3b82f6;
+  color: #ffffff;
+}
+body.dark .media-btn-upload-video:hover {
+  background: #2563eb;
+}
+body.dark .media-btn-upload-audio {
+  background: rgba(139, 92, 246, 0.18);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+body.dark .media-btn-upload-audio:hover {
+  background: rgba(139, 92, 246, 0.28);
+  border-color: rgba(196, 181, 253, 0.5);
+}
 
 .media-progress-wrap {
   margin-bottom: 14px;
@@ -5432,6 +5488,46 @@ body.dark .doc-btn-open {
   max-height: 300px;
   display: block;
   background: #000000;
+}
+
+.media-audio-wrap {
+  padding: 12px 13px 10px;
+  background: linear-gradient(135deg, #f8fafc, #f5f3ff);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+body.dark .media-audio-wrap {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(76, 29, 149, 0.25));
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.media-audio-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+body.dark .media-audio-badge {
+  background: rgba(139, 92, 246, 0.22);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+.media-audio-player {
+  width: 100%;
+  height: 40px;
+  display: block;
+  border-radius: 8px;
+}
+body.dark .media-audio-player {
+  color-scheme: dark;
 }
 
 .media-video-footer {
