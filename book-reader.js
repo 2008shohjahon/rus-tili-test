@@ -60,10 +60,45 @@
 
   function fitBook() {
     const wrap = $('bkWrap');
+    const bar = document.querySelector('#qrBookStage .bk-bar');
     if (!wrap) return;
-    const vh = Math.max(420, window.innerHeight - 180);
-    const w = Math.max(280, vh / B.ratio);
-    wrap.style.maxWidth = (window.innerWidth < 760 ? w : Math.min(w * 2, 1120)) + 'px';
+    const barH = bar ? bar.offsetHeight : 48;
+    const availH = Math.max(320, window.innerHeight - barH - 22);
+    const availW = Math.max(280, window.innerWidth - 16);
+    const isPortrait = window.innerWidth < 820;
+    const targetW = isPortrait
+      ? Math.min(availW, Math.round(availH / B.ratio))
+      : Math.min(availW, Math.round((availH / B.ratio) * 2));
+    wrap.style.width = targetW + 'px';
+    wrap.style.maxWidth = '100%';
+    wrap.style.height = availH + 'px';
+  }
+
+  function getFlipConfig(savedPage, ratio) {
+    const isPortrait = window.innerWidth < 820;
+    const pageW = isPortrait ? Math.max(300, Math.min(window.innerWidth - 16, 620)) : 560;
+    const pageH = Math.round(pageW * ratio);
+    return {
+      width: pageW,
+      height: pageH,
+      size: 'stretch',
+      minWidth: 260,
+      maxWidth: 1400,
+      minHeight: Math.round(260 * ratio),
+      maxHeight: Math.round(1400 * ratio),
+      showCover: true,
+      usePortrait: true,
+      startPage: savedPage,
+      flippingTime: 420,
+      swipeDistance: 18,
+      mobileScrollSupport: false,
+      useMouseEvents: true,
+      clickEventForward: false,
+      drawShadow: true,
+      maxShadowOpacity: 0.32,
+      showPageCorners: true,
+      autoSize: true
+    };
   }
 
   function destroyBook() {
@@ -123,6 +158,8 @@
     if (!wrap) return;
 
     if (!B.qaData.length) {
+      wrap.style.width = '';
+      wrap.style.height = '';
       wrap.innerHTML = `<div class="bk-empty">📚 Ushbu bo‘limda hozircha savol-javoblar yo‘q.<br><small>Yuqoridagi <b>«📄 PDF ochish»</b> tugmasi orqali istalgan PDF kitobni varaqalab o‘qishingiz mumkin.</small></div>`;
       updatePager(0, 0);
       return;
@@ -133,7 +170,7 @@
       return;
     }
 
-    B.ratio = 1.38;
+    B.ratio = window.innerWidth < 820 ? 1.52 : 1.34;
     B.key = `kitob:qa:${B.topic}`;
     fitBook();
 
@@ -153,7 +190,7 @@
         <div class="bk-cover-icon">📖</div>
         <h2 class="bk-cover-title">${esc(B.title)}</h2>
         <div class="bk-cover-sub">Savol-javoblar to‘plami • ${B.qaData.length} ta savol</div>
-        <div class="bk-cover-hint">Sahifani bosing yoki ◀ / ▶ tugmalari bilan varaqlang</div>
+        <div class="bk-cover-hint">Sahifani barmoq bilan suring yoki ◀ / ▶ tugmalaridan foydalaning</div>
       </div>`;
     root.appendChild(cover);
     els.push(cover);
@@ -172,12 +209,14 @@
           <div class="bk-qa-body">${formatQaBody(d.a)}</div>
           <div class="bk-qa-foot">${idx + 2} / ${totalPages}</div>
         </div>`;
-      // Uzun javob ichida scroll qilganda kitob sahifasi bexosdan ag'darilib ketmasin
+      // G'ildirak (wheel) bilan uzun javobni o'qish imkoni, lekin barmoq/sichqoncha surishiga to'sqinlik qilmaydi
       const bodyEl = el.querySelector('.bk-qa-body');
       if (bodyEl) {
-        bodyEl.addEventListener('pointerdown', (e) => e.stopPropagation());
-        bodyEl.addEventListener('mousedown', (e) => e.stopPropagation());
-        bodyEl.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+        bodyEl.addEventListener('wheel', (e) => {
+          if (bodyEl.scrollHeight > bodyEl.clientHeight + 2) {
+            e.stopPropagation();
+          }
+        }, { passive: true });
       }
       root.appendChild(el);
       els.push(el);
@@ -187,20 +226,7 @@
     const saved = Math.min(Math.max(loadPage(), 0), totalPages - 1);
     B.current = saved;
 
-    B.book = new St.PageFlip(root, {
-      width: 500,
-      height: Math.round(500 * B.ratio),
-      size: 'stretch',
-      minWidth: 280,
-      maxWidth: 900,
-      minHeight: Math.round(280 * B.ratio),
-      maxHeight: Math.round(900 * B.ratio),
-      showCover: true,
-      usePortrait: true,
-      startPage: saved,
-      flippingTime: 550,
-      maxShadowOpacity: 0.28
-    });
+    B.book = new St.PageFlip(root, getFlipConfig(saved, B.ratio));
     B.book.loadFromHTML(els);
     B.book.on('flip', (e) => updatePager(e.data, totalPages));
     updatePager(saved, totalPages);
@@ -307,20 +333,7 @@
     const saved = Math.min(Math.max(loadPage(), 0), B.pdf.numPages - 1);
     B.current = saved;
 
-    B.book = new St.PageFlip(root, {
-      width: 500,
-      height: Math.round(500 * B.ratio),
-      size: 'stretch',
-      minWidth: 280,
-      maxWidth: 1000,
-      minHeight: Math.round(280 * B.ratio),
-      maxHeight: Math.round(1000 * B.ratio),
-      showCover: true,
-      usePortrait: true,
-      startPage: saved,
-      flippingTime: 600,
-      maxShadowOpacity: 0.3
-    });
+    B.book = new St.PageFlip(root, getFlipConfig(saved, B.ratio));
     B.book.loadFromHTML(B.pages);
     B.book.on('flip', (e) => showPdfPage(e.data));
     showPdfPage(saved);
@@ -433,6 +446,55 @@
     const fullBtn = $('bkFullBtn');
     if (fullBtn) fullBtn.addEventListener('click', toggleFullscreen);
 
+    // Mobil portret va o'rta qismdan barmoq bilan surish uchun silliq swipe qo'llab-quvvatlashi
+    const wrap = $('bkWrap');
+    if (wrap) {
+      let sx = 0, sy = 0, sPage = -1, sTime = 0;
+      const onStart = (x, y) => {
+        sx = x; sy = y; sPage = B.current; sTime = Date.now();
+      };
+      const onEnd = (x, y) => {
+        if (!B.book || sPage < 0) return;
+        const dx = x - sx, dy = y - sy, dt = Date.now() - sTime;
+        const origPage = sPage;
+        sPage = -1;
+        if (dt > 700 || Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        setTimeout(() => {
+          if (!B.book || B.current !== origPage) return;
+          const st = typeof B.book.getState === 'function' ? B.book.getState() : 'read';
+          if (st !== 'read') return;
+          if (dx < 0) B.book.flipNext();
+          else B.book.flipPrev();
+        }, 40);
+      };
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      wrap.addEventListener('touchend', (e) => {
+        if (e.changedTouches && e.changedTouches.length === 1) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true });
+      wrap.addEventListener('mousedown', (e) => { if (e.button === 0) onStart(e.clientX, e.clientY); });
+      wrap.addEventListener('mouseup', (e) => { if (e.button === 0) onEnd(e.clientX, e.clientY); });
+    }
+
+    const exitBtn = $('bkExitBtn');
+    if (exitBtn) {
+      exitBtn.addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          try { document.exitFullscreen(); } catch (e) {}
+        }
+        if (B.qaData.length > 0) {
+          const readBtn = document.querySelector('#archaeologyPage [data-mode="read"]');
+          if (readBtn) { readBtn.click(); return; }
+        }
+        if (typeof closeArchaeologyPage === 'function') {
+          closeArchaeologyPage();
+        } else {
+          unmount();
+        }
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
       if (!B.mounted) return;
       const stage = $('qrBookStage');
@@ -441,7 +503,10 @@
       if (tag === 'input' || tag === 'textarea') return;
       if (e.key === 'ArrowRight') { e.preventDefault(); B.book && B.book.flipNext(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); B.book && B.book.flipPrev(); }
-      else if (e.key === 'Escape') { closeZoom(); }
+      else if (e.key === 'Escape') {
+        const zoom = $('bkZoom');
+        if (zoom && !zoom.classList.contains('hidden')) closeZoom();
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -457,7 +522,7 @@
           B.pages.forEach(dropCanvas);
           pumpPdf();
         }
-      }, 300);
+      }, 220);
     });
   }
 
@@ -467,13 +532,15 @@
     B.topic = topic || 'tarix';
     B.title = title || 'Kitob';
     B.qaData = Array.isArray(qaList) ? qaList : [];
+    document.body.classList.add('in-book-mode');
     const stage = $('qrBookStage');
     if (stage) stage.classList.remove('hidden');
-    buildQaBook();
+    requestAnimationFrame(() => buildQaBook());
   }
 
   function unmount() {
     B.mounted = false;
+    document.body.classList.remove('in-book-mode');
     closeZoom();
     destroyBook();
     destroyPdf();

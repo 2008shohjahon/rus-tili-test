@@ -6146,33 +6146,52 @@ button.cat-tag {
 /* ============================================================
    KITOB O'QUVCHI (St.PageFlip + PDF.js) — BARCHA TARIX BO'LIMLARI
    ============================================================ */
+body.in-book-mode {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
 .bk-stage {
-  flex: 1 1 auto;
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #23272f;
+  justify-content: flex-start;
+  background: #1c2028;
   color: #f1f5f9;
-  padding: 10px 12px 24px;
-  overflow: auto;
-  min-height: calc(100vh - 130px);
+  padding: 6px 8px 10px;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 .bk-stage.hidden {
   display: none !important;
 }
 .bk-bar {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1360px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px 12px;
-  padding: 8px 12px;
-  margin-bottom: 12px;
-  background: rgba(15, 23, 42, 0.72);
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background: rgba(15, 23, 42, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.bk-exit-btn {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+.bk-exit-btn:hover {
+  background: rgba(239, 68, 68, 0.28);
 }
 .bk-bar-group {
   display: inline-flex;
@@ -6224,8 +6243,20 @@ button.cat-tag {
   font-weight: 600;
 }
 .bk-wrap {
-  margin: 0 auto;
-  width: calc(100% - 8px);
+  flex: 1 1 auto;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bk-wrap .stf__parent,
+.bk-wrap .stf__wrapper,
+.bk-wrap .stf__block {
+  touch-action: none !important;
+  will-change: transform;
 }
 .bk-empty {
   max-width: 520px;
