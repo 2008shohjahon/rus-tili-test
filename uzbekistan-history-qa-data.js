@@ -1,4 +1,4 @@
-/* O'zbekiston tarixi (1-semestr) yakuniy nazorat savol-javoblari (112 ta) */
+/* O'zbekiston tarixi (1-semestr) yakuniy nazorat savol-javoblari (114 ta) */
 const uzbekistanHistoryQaData = [
   {
     "num": 1,
@@ -559,5 +559,15 @@ const uzbekistanHistoryQaData = [
     "num": 112,
     "q": "«Avesto»dagi O‘rta Osiyoning siyosiy tarixiga oid ma’lumotlar.",
     "a": "Asarda mil. avv. IX–VIII asrlarda Oʻrta Osiyoda qabilalar ittifoqlari (jumladan, Aryoshayyona birlashmasi) va oʻtroq aholi bilan koʻchmanchilar (keyingi «Shohnoma»dagi Eron va Turon) oʻrtasidagi siyosiy kurashlar aks etgan. Shuningdek, qabilaviy boshqaruvdan davlat boshqaruviga oʻtishga xos lavozimlar — oliy hukmdor ( kavi ), harbiy boshliq ( sastar ), oqsoqollar kengashi ( xanjamana ) va xalq yigʻini ( vʼyaxa ) faoliyati yoritilgan."
+  },
+  {
+    "num": 113,
+    "q": "«Avesto»ning o‘rganilish tarixi.",
+    "a": "• **Ilk kashf etilishi va tarjimasi:** Avestoshunoslikning ilmiy asosda boshlanishi fransuz olimi **Anketil Dyuperron (1734–1805)** nomi bilan bog‘liq. U 1755–1761-yillarda Hindistonning Gujarat viloyatidagi Surat shahrida zardushtiylar avlodlari — **parslar** orasida yashab, Dastur Dorobdan «Avesto» tili va yozuvini o‘rgangan. Parijga qaytgach, Oksforddagi pahlaviy nusxalari bilan solishtirib, **1771-yilda** «Avesto»ni ilk bor fransuz tiliga tarjima qilib nashr ettirgan (u o‘rgangan qo‘lyozmalar XIII asrga oid edi).\n• **Jahon va rus olimlarining tadqiqotlari:** XIX–XX asrlarda yangi tarjimalar paydo bo‘lib, **K. Geldner, X. Bartolome, X. Xumbax, V.V. Struve, E.E. Bertels, V.I. Abayev, S.N. Sokolov, V.A. Livshits, I.M. Oranskiy, I.S. Braginskiy, I.M. Steblin-Kamenskiy, M. Boys** va **I.M. Dyakonov** kabi olimlar «Avesto» tili, matnlari hamda uning vatani O‘rta Osiyo (Xorazm, Baqtriya, Sug‘d, Marg‘iyona) ekanligini ilmiy tadqiq etishgan.\n• **O‘zbekistonda o‘rganilishi:** Rus tiliga o‘girilgan matnlar asosida **A. Mahkam** va **M. Is’hoqov**lar «Avesto»ning o‘zbek tilidagi izohli tarjimalarini yaratishgan. 2001-yilda esa YUNESKO shafeligida O‘zbekistonda «Avesto»ning **2700 yilligi** keng nishonlangan."
+  },
+  {
+    "num": 114,
+    "q": "O‘rta Osiyoda qadimgi tosh davrining iqlim sharoitlari.",
+    "a": "• **Ilk paleolit:** Bu davr dastlab ancha iliq va subtropik xususiyatli bo‘lib, geologlar hisobiga ko‘ra yozi issiq, qishi sovuq hamda yog‘ingarchilik kam bo‘lgan iqlim sharoitiga to‘g‘ri kelgan. Ilk paleolitning oxirgi bosqichlariga kelib sayyoramizni muzlik qoplab, iqlim keskin soviy boshlagan va yog‘ingarchilik ko‘paygan.\n• **O‘rta paleolit:** Davr boshida shimoldan ulkan muzlikning siljib kelishi natijasida iqlim tamoman o‘zgarib, keskin sovib ketgan. Natijada janubdagi kichik tuyoqli issiqsevar hayvonlar qirilib, **shimol bug‘ulari, mamontlar va ulkan ayiqlar** paydo bo‘lgan; odamlar esa sovuqdan saqlanish uchun ko‘proq g‘orlarga joylashib, olovdan foydalanish va jamoa bo‘lib ov qilishga o‘tishgan.\n• **So‘nggi paleolit va mezolitga o‘tish:** So‘nggi paleolitda odamlar g‘orlardan chiqib, chayla va yarim yerto‘lalarda yashay boshlagan hamda tekisliklar va daryo-ko‘l bo‘ylariga tarqalgan. Mezolit davrida (golotsen) esa muzliklar yana shimolga chekinib, harorat ko‘tarilishi bilan iqlim barqarorlashgan va hozirgi ko‘rinishga yaqinlashgan."
   }
 ];
