@@ -1344,13 +1344,22 @@ function openArchaeologyPage(topicKey = 'arxeologiya') {
   if (aiPage) aiPage.classList.add('hidden');
   if (archPage) {
     archPage.classList.remove('hidden');
-    const isUz = topicKey === 'ozbekiston_tarixi';
-    const list = isUz
-      ? ((typeof uzbekistanHistoryQaData !== 'undefined') ? uzbekistanHistoryQaData : [])
-      : ((typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : []);
-    const title = isUz ? "O‘zbekiston tarixi (1-semestr)" : "Arxeologiya";
+    let list, title, readerTopic;
+    if (topicKey === 'ozbekiston_tarixi') {
+      list = (typeof uzbekistanHistoryQaData !== 'undefined') ? uzbekistanHistoryQaData : [];
+      title = "O‘zbekiston tarixi (1-semestr)";
+      readerTopic = 'ozbekiston_tarixi';
+    } else if (topicKey === 'jahon_tarixi') {
+      list = (typeof worldHistoryQaData !== 'undefined') ? worldHistoryQaData : [];
+      title = "Jahon tarixi (Qadimgi Sharq)";
+      readerTopic = 'jahon_tarixi';
+    } else {
+      list = (typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : [];
+      title = "Arxeologiya";
+      readerTopic = 'arxeologiya';
+    }
     if (window.QaReader) {
-      window.QaReader.mount(list, title, isUz ? 'ozbekiston_tarixi' : 'arxeologiya');
+      window.QaReader.mount(list, title, readerTopic);
     } else {
       renderArchaeologyQa(list, title);
     }
@@ -1402,11 +1411,7 @@ function closeHistoryHub() {
 }
 
 function selectHistorySubtopic(topicKey) {
-  if (topicKey === 'jahon_tarixi') {
-    selectSubject('world_history');
-    return;
-  }
-  if (topicKey === 'arxeologiya' || topicKey === 'ozbekiston_tarixi') {
+  if (topicKey === 'jahon_tarixi' || topicKey === 'arxeologiya' || topicKey === 'ozbekiston_tarixi') {
     openArchaeologyPage(topicKey);
     return;
   }
@@ -1559,7 +1564,8 @@ function updateHubUI() {
   }
   const worldHistoryBadge = document.getElementById('worldHistoryBadge');
   if (worldHistoryBadge) {
-    worldHistoryBadge.textContent = `${worldHistoryQuizData.length} ta savol`;
+    const whCount = (typeof worldHistoryQaData !== 'undefined') ? worldHistoryQaData.length : worldHistoryQuizData.length;
+    worldHistoryBadge.textContent = `${whCount} ta savol`;
   }
 
   updateContinuePillUI();
