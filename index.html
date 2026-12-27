@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700&family=Roboto:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
-  <link rel="stylesheet" href="style.css?v=67">
+  <link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 
@@ -490,6 +490,7 @@
         <div class="qr-seg" role="group" aria-label="Rejim">
           <button type="button" data-mode="read" title="Savol va javoblarni o‘qish">📖 O‘qish</button>
           <button type="button" data-mode="test" title="Javobni yashirib, o‘zingizni tekshiring">🧠 Tekshirish</button>
+          <button type="button" data-mode="book" title="Kitob varaqalash formatida o‘qish (Savol-javob yoki PDF)">📚 Kitob</button>
         </div>
       </div>
     </div>
@@ -497,6 +498,32 @@
   </div>
   <div class="arch-scroll-container" id="archaeologyScrollContainer">
     <div class="arch-canvas" id="archaeologyCanvas"></div>
+  </div>
+  <div class="bk-stage hidden" id="qrBookStage">
+    <div class="bk-bar">
+      <div class="bk-bar-group">
+        <button type="button" class="bk-btn is-active" id="bkSourceQa" title="Bo‘lim savol-javoblarini kitob shaklida o‘qish">📚 Savol-javoblar</button>
+        <label class="bk-btn bk-file-btn" id="bkSourcePdfLabel" title="Qurilmadan PDF kitob ochish">
+          📄 PDF ochish
+          <input type="file" id="bkPdfFile" accept="application/pdf" class="hidden">
+        </label>
+      </div>
+      <div class="bk-bar-group bk-nav-group">
+        <button type="button" class="bk-btn bk-icon-btn" id="bkPrev" title="Oldingi sahifa">◀</button>
+        <input type="number" class="bk-num" id="bkNum" min="1" value="1" aria-label="Sahifa raqami">
+        <span class="bk-total" id="bkTotal">/ 0</span>
+        <button type="button" class="bk-btn bk-icon-btn" id="bkNext" title="Keyingi sahifa">▶</button>
+      </div>
+      <div class="bk-bar-group">
+        <button type="button" class="bk-btn bk-icon-btn" id="bkZoomBtn" title="Sahifani kattalashtirish">🔍</button>
+        <button type="button" class="bk-btn bk-icon-btn" id="bkFullBtn" title="To‘liq ekran">⛶</button>
+      </div>
+    </div>
+    <div class="bk-wrap" id="bkWrap"></div>
+    <div class="bk-zoom hidden" id="bkZoom">
+      <button type="button" class="bk-zoom-close" id="bkZoomClose" title="Yopish">✕</button>
+      <div class="bk-zoom-content" id="bkZoomContent"></div>
+    </div>
   </div>
   <div class="qr-fab" id="qrFab">
     <span class="qr-fab-pos" id="qrPos"></span>
@@ -1127,8 +1154,10 @@
   <script src="archaeology-qa-data.js"></script>
   <script src="uzbekistan-history-qa-data.js"></script>
   <script src="world-history-qa-data.js"></script>
-  <script src="app.js"></script>
-  <script src="qa-reader.js"></script>
+  <script src="app.js?v=72"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script src="book-reader.js?v=72"></script>
+  <script src="qa-reader.js?v=72"></script>
   <script src="slayd-ai.js"></script>
   <script src="new-year-ornaments.js"></script>
 </body>

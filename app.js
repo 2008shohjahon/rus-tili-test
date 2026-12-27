@@ -1353,6 +1353,10 @@ function openArchaeologyPage(topicKey = 'arxeologiya') {
       list = (typeof worldHistoryQaData !== 'undefined') ? worldHistoryQaData : [];
       title = "Jahon tarixi (Qadimgi Sharq)";
       readerTopic = 'jahon_tarixi';
+    } else if (topicKey === 'tarixiy_geografiya') {
+      list = [];
+      title = "Tarixiy Geografiya";
+      readerTopic = 'tarixiy_geografiya';
     } else {
       list = (typeof archaeologyQaData !== 'undefined') ? archaeologyQaData : [];
       title = "Arxeologiya";
@@ -1411,7 +1415,7 @@ function closeHistoryHub() {
 }
 
 function selectHistorySubtopic(topicKey) {
-  if (topicKey === 'jahon_tarixi' || topicKey === 'arxeologiya' || topicKey === 'ozbekiston_tarixi') {
+  if (topicKey === 'jahon_tarixi' || topicKey === 'arxeologiya' || topicKey === 'ozbekiston_tarixi' || topicKey === 'tarixiy_geografiya') {
     openArchaeologyPage(topicKey);
     return;
   }

@@ -86,10 +86,11 @@
 
   function loadState() {
     const raw = loadJSON(stKey(), { read: [], saved: [], known: [], review: [], last: 0, mode: 'read', compact: false });
+    const mode = (raw.mode === 'test' || raw.mode === 'book') ? raw.mode : 'read';
     return {
       read: new Set(raw.read), saved: new Set(raw.saved),
       known: new Set(raw.known), review: new Set(raw.review),
-      last: raw.last || 0, mode: raw.mode === 'test' ? 'test' : 'read', compact: !!raw.compact
+      last: raw.last || 0, mode, compact: !!raw.compact
     };
   }
   function saveState() {
@@ -108,6 +109,25 @@
 
   // ---------- Ko'rinish mantig'i ----------
   const isTest = () => R.st.mode === 'test';
+  const isBook = () => R.st.mode === 'book';
+
+  function syncBookMode() {
+    const bookOn = isBook();
+    const sc = scroller();
+    const fab = $('qrFab');
+    const p = page();
+    const chips = p ? p.querySelector('.qr-chips') : null;
+    if (sc) sc.classList.toggle('hidden', bookOn);
+    if (fab) fab.classList.toggle('hidden', bookOn);
+    if (chips) chips.classList.toggle('hidden', bookOn);
+    if (window.BookReader) {
+      if (bookOn) {
+        window.BookReader.mount(R.data, R.title, R.topic);
+      } else {
+        window.BookReader.unmount();
+      }
+    }
+  }
 
   function isOpen(num) {
     if (isTest()) return R.revealed.has(num);
@@ -225,15 +245,16 @@
     if (unreadLbl) unreadLbl.textContent = test ? 'Tekshirilmagan' : 'O‘qilmagan';
     p.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.mode === s.mode));
 
+    const book = isBook();
     const compactBtn = $('qrCompactBtn');
     if (compactBtn) {
-      compactBtn.hidden = test;
+      compactBtn.hidden = test || book;
       compactBtn.classList.toggle('is-active', s.compact);
       compactBtn.title = s.compact ? 'Barcha javoblarni ochish' : 'Faqat savollarni ko‘rsatish (yig‘ish)';
       compactBtn.innerHTML = s.compact ? '⇣ <span class="qr-hide-sm">Ochish</span>' : '⇡ <span class="qr-hide-sm">Yig‘ish</span>';
     }
     const shuffleBtn = $('qrShuffleBtn');
-    if (shuffleBtn) { shuffleBtn.hidden = !test; shuffleBtn.classList.toggle('is-active', !!R.order); }
+    if (shuffleBtn) { shuffleBtn.hidden = !test || book; shuffleBtn.classList.toggle('is-active', !!R.order); }
 
     const done = test ? s.known.size : s.read.size;
     const pct = total ? Math.round(done / total * 100) : 0;
@@ -468,8 +489,10 @@
         R.st.mode = modeBtn.dataset.mode;
         R.revealed.clear(); R.override.clear();
         if (R.filter === 'unread') R.filter = 'all';
-        saveState(); renderList(); scroller().scrollTop = 0;
+        saveState(); renderList(); syncBookMode();
+        if (!isBook()) scroller().scrollTop = 0;
         if (isTest()) toast('🧠 Tekshirish rejimi: savolni o‘qing, javobni eslang, so‘ng ochib tekshiring.');
+        if (isBook()) toast('📚 Kitob rejimi: savol-javoblarni varaqlang yoki PDF kitob oching.');
       }
       return;
     }
@@ -608,6 +631,7 @@
     R.byNum = new Map(R.data.map(d => [d.num, d]));
     R.prefs = loadJSON(PREFS_KEY, { scaleIdx: 1 });
     R.st = loadState();
+    if (!R.data.length) R.st.mode = 'book';
     R.filter = 'all'; R.override = new Map(); R.revealed = new Set(); R.order = null;
 
     const canvas = $('archaeologyCanvas');
@@ -625,13 +649,15 @@
     closeDrawer(); togglePop(false);
     applyScale(); syncThemeBtn();
     renderList();
+    syncBookMode();
     const sc = scroller();
     if (sc) sc.scrollTop = 0;
-    showResume();
+    if (!isBook()) showResume();
   }
 
   function unmount() {
     if (R.st) saveState();
+    if (window.BookReader) window.BookReader.unmount();
     closeDrawer(); togglePop(false);
     if (R.observer) R.observer.disconnect();
     R.timers.forEach(clearTimeout); R.timers.clear();
