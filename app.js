@@ -1604,9 +1604,9 @@ function getLastTestProgress() {
   if (currentUser) {
     const catKey = getUserCatKey(currentUser, subj);
     const savedCat = catKey ? localStorage.getItem(catKey) : null;
-    if (savedCat && savedCat !== 'all' && data.some(q => (q.cat || 'Boshqa') === savedCat)) {
+    if (savedCat && savedCat !== 'all' && data.some(q => questionMatchesFilter(q, savedCat))) {
       cat = savedCat;
-      total = data.filter(q => (q.cat || 'Boshqa') === cat).length || total;
+      total = data.filter(q => questionMatchesFilter(q, cat)).length || total;
     }
     const mapKey = getUserCatPosMapKey(currentUser, subj);
     let restoredFromMap = false;
@@ -2705,40 +2705,224 @@ function saveUserProfile() {
 }
 
 // ===== CATEGORIES & FILTERS =====
+const CAT_GROUP_PREFIX = '__group__:';
+const CAT_GROUP_SEP = ': ';
+let mobileCatMenuGroup = null;
+let _keepMobileCatOpen = false;
+
+function parseCategory(rawCat) {
+  const c = String(rawCat || 'Boshqa');
+  const idx = c.indexOf(CAT_GROUP_SEP);
+  if (idx > 0) {
+    return {
+      full: c,
+      group: c.slice(0, idx).trim(),
+      label: c.slice(idx + CAT_GROUP_SEP.length).trim()
+    };
+  }
+  return { full: c, group: null, label: c };
+}
+
+function getCategoryDisplayName(rawCat) {
+  return parseCategory(rawCat).label;
+}
+
+function getGroupFilterValue(groupName) {
+  return CAT_GROUP_PREFIX + groupName;
+}
+
+function isGroupFilterValue(val) {
+  return typeof val === 'string' && val.startsWith(CAT_GROUP_PREFIX);
+}
+
+function getGroupNameFromFilter(val) {
+  return isGroupFilterValue(val) ? val.slice(CAT_GROUP_PREFIX.length) : null;
+}
+
+function getActiveGroupName(filterVal) {
+  if (!filterVal || filterVal === 'all') return null;
+  if (isGroupFilterValue(filterVal)) return getGroupNameFromFilter(filterVal);
+  return parseCategory(filterVal).group;
+}
+
+function questionMatchesFilter(q, filterVal) {
+  if (!filterVal || filterVal === 'all') return true;
+  const cat = q.cat || 'Boshqa';
+  if (isGroupFilterValue(filterVal)) {
+    return parseCategory(cat).group === getGroupNameFromFilter(filterVal);
+  }
+  return cat === filterVal;
+}
+
+function buildCategoryTree(data) {
+  const topCats = {};
+  const groups = {};
+  data.forEach(q => {
+    const parsed = parseCategory(q.cat || 'Boshqa');
+    if (parsed.group) {
+      if (!groups[parsed.group]) groups[parsed.group] = { name: parsed.group, count: 0, items: {} };
+      groups[parsed.group].count += 1;
+      groups[parsed.group].items[parsed.full] = (groups[parsed.group].items[parsed.full] || 0) + 1;
+    } else {
+      topCats[parsed.full] = (topCats[parsed.full] || 0) + 1;
+    }
+  });
+  const entries = [];
+  Object.keys(topCats).forEach(cat => {
+    entries.push({ type: 'cat', name: cat, value: cat, count: topCats[cat] });
+  });
+  Object.keys(groups).forEach(groupName => {
+    const g = groups[groupName];
+    const children = Object.keys(g.items).sort((a, b) =>
+      getCategoryDisplayName(a).localeCompare(getCategoryDisplayName(b), 'uz')
+    ).map(fullCat => ({
+      type: 'cat',
+      name: getCategoryDisplayName(fullCat),
+      value: fullCat,
+      count: g.items[fullCat]
+    }));
+    entries.push({
+      type: 'group',
+      name: groupName,
+      value: getGroupFilterValue(groupName),
+      count: g.count,
+      children
+    });
+  });
+  entries.sort((a, b) => a.name.localeCompare(b.name, 'uz'));
+  return { total: data.length, entries, groups };
+}
+
 function populateCategories() {
   const data = getActiveQuizData();
-  const cats = {};
-  data.forEach(q => {
-    const c = q.cat || 'Boshqa';
-    cats[c] = (cats[c] || 0) + 1;
+  const tree = buildCategoryTree(data);
+  catFilter.innerHTML = '<option value="all">Barcha mavzular (' + tree.total + ')</option>';
+  tree.entries.forEach(entry => {
+    if (entry.type === 'group') {
+      const og = document.createElement('optgroup');
+      og.label = `${entry.name} (${entry.count})`;
+      const allOpt = document.createElement('option');
+      allOpt.value = entry.value;
+      allOpt.textContent = `Barchasi — ${entry.name} (${entry.count})`;
+      og.appendChild(allOpt);
+      entry.children.forEach(child => {
+        const opt = document.createElement('option');
+        opt.value = child.value;
+        opt.textContent = `${child.name} (${child.count})`;
+        og.appendChild(opt);
+      });
+      catFilter.appendChild(og);
+    } else {
+      const opt = document.createElement('option');
+      opt.value = entry.value;
+      opt.textContent = `${entry.name} (${entry.count})`;
+      catFilter.appendChild(opt);
+    }
   });
-  catFilter.innerHTML = '<option value="all">Barcha mavzular (' + data.length + ')</option>';
-  Object.keys(cats).sort().forEach(cat => {
-    const opt = document.createElement('option');
-    opt.value = cat;
-    opt.textContent = `${cat} (${cats[cat]})`;
-    catFilter.appendChild(opt);
-  });
+  if (mobileCatMenuGroup && !tree.groups[mobileCatMenuGroup]) {
+    mobileCatMenuGroup = null;
+  }
   renderMobileCatDropdown();
 }
 
 function renderMobileCatDropdown() {
   const dd = document.getElementById('mobileCatDropdown');
-  if (!dd || !catFilter) return;
+  if (!dd) return;
+  const data = getActiveQuizData();
+  const tree = buildCategoryTree(data);
   dd.innerHTML = '';
-  Array.from(catFilter.options).forEach(opt => {
+
+  if (mobileCatMenuGroup && tree.groups[mobileCatMenuGroup]) {
+    const groupEntry = tree.entries.find(e => e.type === 'group' && e.name === mobileCatMenuGroup);
+    if (groupEntry) {
+      const header = document.createElement('div');
+      header.className = 'mobile-cat-submenu-header';
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'mobile-cat-back-btn';
+      backBtn.innerHTML = '← Orqaga';
+      backBtn.onclick = (e) => {
+        e.stopPropagation();
+        mobileCatMenuGroup = null;
+        renderMobileCatDropdown();
+      };
+      const title = document.createElement('span');
+      title.className = 'mobile-cat-submenu-title';
+      title.textContent = groupEntry.name;
+      header.appendChild(backBtn);
+      header.appendChild(title);
+      dd.appendChild(header);
+
+      const allItem = document.createElement('button');
+      allItem.type = 'button';
+      const isGroupAllActive = (activeFilter === groupEntry.value);
+      allItem.className = 'mobile-cat-option mobile-cat-group-all' + (isGroupAllActive ? ' active' : '');
+      allItem.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isGroupAllActive ? '✓' : ''}</span>`;
+      allItem.querySelector('.mobile-cat-name').textContent = `Barchasi (${groupEntry.count})`;
+      allItem.onclick = (e) => {
+        e.stopPropagation();
+        closeMobileCategoryPicker();
+        changeCategory(groupEntry.value);
+      };
+      dd.appendChild(allItem);
+
+      groupEntry.children.forEach(child => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        const isActive = (child.value === activeFilter);
+        item.className = 'mobile-cat-option' + (isActive ? ' active' : '');
+        item.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isActive ? '✓' : ''}</span>`;
+        item.querySelector('.mobile-cat-name').textContent = `${child.name} (${child.count})`;
+        item.onclick = (e) => {
+          e.stopPropagation();
+          closeMobileCategoryPicker();
+          changeCategory(child.value);
+        };
+        dd.appendChild(item);
+      });
+      return;
+    }
+  }
+
+  // Root menu
+  const allRoot = document.createElement('button');
+  allRoot.type = 'button';
+  const isAllActive = (activeFilter === 'all');
+  allRoot.className = 'mobile-cat-option' + (isAllActive ? ' active' : '');
+  allRoot.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isAllActive ? '✓' : ''}</span>`;
+  allRoot.querySelector('.mobile-cat-name').textContent = `Barcha mavzular (${tree.total})`;
+  allRoot.onclick = (e) => {
+    e.stopPropagation();
+    closeMobileCategoryPicker();
+    changeCategory('all');
+  };
+  dd.appendChild(allRoot);
+
+  const activeGroup = getActiveGroupName(activeFilter);
+  tree.entries.forEach(entry => {
     const item = document.createElement('button');
     item.type = 'button';
-    const isActive = (opt.value === activeFilter);
-    item.className = 'mobile-cat-option' + (isActive ? ' active' : '');
-    item.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isActive ? '✓' : ''}</span>`;
-    item.querySelector('.mobile-cat-name').textContent = opt.textContent;
-    item.onclick = (e) => {
-      e.stopPropagation();
-      closeMobileCategoryPicker();
-      if (catFilter) catFilter.value = opt.value;
-      changeCategory(opt.value);
-    };
+    if (entry.type === 'group') {
+      const isGroupActive = (activeGroup === entry.name);
+      item.className = 'mobile-cat-option mobile-cat-folder' + (isGroupActive ? ' active' : '');
+      item.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-arrow">›</span>`;
+      item.querySelector('.mobile-cat-name').textContent = `📁 ${entry.name} (${entry.count})`;
+      item.onclick = (e) => {
+        e.stopPropagation();
+        mobileCatMenuGroup = entry.name;
+        changeCategory(entry.value, { keepDropdownOpen: true });
+      };
+    } else {
+      const isActive = (entry.value === activeFilter);
+      item.className = 'mobile-cat-option' + (isActive ? ' active' : '');
+      item.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isActive ? '✓' : ''}</span>`;
+      item.querySelector('.mobile-cat-name').textContent = `${entry.name} (${entry.count})`;
+      item.onclick = (e) => {
+        e.stopPropagation();
+        closeMobileCategoryPicker();
+        changeCategory(entry.value);
+      };
+    }
     dd.appendChild(item);
   });
 }
@@ -2751,6 +2935,7 @@ function toggleMobileCategoryPicker(e) {
   if (!dd) return;
   const willOpen = dd.classList.contains('hidden');
   if (willOpen) {
+    mobileCatMenuGroup = getActiveGroupName(activeFilter);
     renderMobileCatDropdown();
     dd.classList.remove('hidden');
     if (tag) tag.classList.add('is-open');
@@ -2764,6 +2949,7 @@ function closeMobileCategoryPicker() {
   const tag = document.getElementById('catTag');
   if (dd) dd.classList.add('hidden');
   if (tag) tag.classList.remove('is-open');
+  mobileCatMenuGroup = null;
 }
 
 document.addEventListener('click', (e) => {
@@ -2781,7 +2967,7 @@ function applyFilter(cat, shouldShuffle = false) {
   } else {
     filteredIndices = [];
     data.forEach((q, i) => {
-      if ((q.cat || 'Boshqa') === cat) filteredIndices.push(i);
+      if (questionMatchesFilter(q, cat)) filteredIndices.push(i);
     });
   }
   if (shouldShuffle) {
@@ -2790,7 +2976,7 @@ function applyFilter(cat, shouldShuffle = false) {
   clearInstantTimer();
 }
 
-function changeCategory(cat) {
+function changeCategory(cat, opts) {
   if (appMode === 'practice' && activeFilter) {
     posByCat[activeFilter] = currentFilteredPos;
   }
@@ -2800,7 +2986,10 @@ function changeCategory(cat) {
   if (catFilter) catFilter.value = cat;
   renderMobileCatDropdown();
   if (appMode === 'practice') saveState();
+  const keepOpen = Boolean(opts && opts.keepDropdownOpen);
+  if (keepOpen) _keepMobileCatOpen = true;
   loadQuestion();
+  _keepMobileCatOpen = false;
 }
 
 function clearInstantTimer() {
@@ -2934,7 +3123,7 @@ function loadQuestion() {
   const cleanRu = (q.ru || '').replace(/^\d+[\.\)]\s*/, '');
   const cleanUz = (q.uz || '').replace(/^\d+[\.\)]\s*/, '');
 
-  closeMobileCategoryPicker();
+  if (!_keepMobileCatOpen) closeMobileCategoryPicker();
   if (catTag) {
     catTag.classList.toggle('is-picker-enabled', appMode === 'practice');
   }
@@ -2951,7 +3140,7 @@ function loadQuestion() {
   } else if (appMode === 'practice_mistakes') {
     catTag.textContent = `📝 Mashq Xatosi #${currentFilteredPos + 1} (${filteredIndices.length} tadan)`;
   } else {
-    catTag.textContent = q.cat || (isPsych ? 'Umumiy psixologiya' : (isWorldHist ? 'Jahon tarixi' : 'Umumiy'));
+    catTag.textContent = q.cat ? getCategoryDisplayName(q.cat) : (isPsych ? 'Umumiy psixologiya' : (isWorldHist ? 'Jahon tarixi' : 'Umumiy'));
   }
 
   if (isUzbekOnly) {
@@ -4714,7 +4903,7 @@ function loadUserState(user, subj = currentSubject) {
     }
     if (catKey) {
       const savedCat = localStorage.getItem(catKey);
-      if (savedCat && savedCat !== 'all' && data.some(q => (q.cat || 'Boshqa') === savedCat)) {
+      if (savedCat && savedCat !== 'all' && data.some(q => questionMatchesFilter(q, savedCat))) {
         activeFilter = savedCat;
       } else {
         activeFilter = 'all';

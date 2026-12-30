@@ -6086,6 +6086,51 @@ button.cat-tag {
     color: #0f172a;
     flex-shrink: 0;
   }
+  .mobile-cat-arrow {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  .mobile-cat-submenu-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .mobile-cat-back-btn {
+    border: none;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mobile-cat-back-btn:active {
+    background: #e2e8f0;
+  }
+  .mobile-cat-submenu-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .mobile-cat-group-all {
+    font-weight: 600;
+    border-bottom: 1px solid #f1f5f9;
+    border-radius: 10px 10px 0 0;
+    margin-bottom: 2px;
+  }
   body.dark .mobile-cat-option {
     color: #f1f5f9;
   }
@@ -6099,6 +6144,22 @@ button.cat-tag {
   }
   body.dark .mobile-cat-check {
     color: #fbbf24;
+  }
+  body.dark .mobile-cat-arrow {
+    color: #fbbf24;
+  }
+  body.dark .mobile-cat-submenu-header {
+    border-bottom-color: rgba(251, 191, 36, 0.2);
+  }
+  body.dark .mobile-cat-back-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+  }
+  body.dark .mobile-cat-submenu-title {
+    color: #fde68a;
+  }
+  body.dark .mobile-cat-group-all {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
   }
 
   /* Mobilda tepa barda faqat KOINOT MEDIA qolsin */
