@@ -6,11 +6,11 @@ on:
       topic:
         description: "Kitob bo'limi"
         required: true
-        default: "jahon_tarixi"
+        default: "ozbekiston_tarixi"
         type: choice
         options:
-          - jahon_tarixi
           - ozbekiston_tarixi
+          - jahon_tarixi
           - arxeologiya
           - all
       ids:
@@ -19,7 +19,7 @@ on:
         default: ""
         type: string
       limit:
-        description: "Maksimal sahifa soni (ixtiyoriy, masalan: 5)"
+        description: "Maksimal sahifa soni (bo'sh qoldirilsa hammasi / limitgacha)"
         required: false
         default: ""
         type: string
@@ -27,6 +27,11 @@ on:
         description: "Diktor ovozi"
         required: true
         default: "Fenrir"
+        type: string
+      speed:
+        description: "Ovoz tezligi (default: 1.08 — ozroq tezroq)"
+        required: false
+        default: "1.08"
         type: string
       force:
         description: "Mavjud fayllarni qayta yaratish"
@@ -40,7 +45,7 @@ permissions:
 jobs:
   generate-audio:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,12 +61,24 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           pip install -q -U google-genai
 
-      - name: Generate MP3 and word timestamps JSON
+      - name: Configure git for incremental commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Generate MP3 and word timestamps JSON (stop cleanly on quota limit)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_API_KEY: ${{ secrets.GEMINI_TTS_API_KEY }}
         run: |
-          ARGS=(--topic "${{ inputs.topic }}" --voice "${{ inputs.voice }}")
+          ARGS=(
+            --topic "${{ inputs.topic }}"
+            --voice "${{ inputs.voice }}"
+            --speed "${{ inputs.speed || '1.08' }}"
+            --delay 2.0
+            --stop-on-limit
+            --git-push-every 5
+          )
           if [ -n "${{ inputs.ids }}" ]; then
             ARGS+=(--ids "${{ inputs.ids }}")
           fi
@@ -73,14 +90,13 @@ jobs:
           fi
           python3 scripts/generate_book_audio.py "${ARGS[@]}"
 
-      - name: Commit and push generated audio files
+      - name: Commit and push any remaining generated audio files
+        if: always()
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add audio/
           if git diff --cached --quiet; then
-            echo "Yangi audio fayllar yo'q."
+            echo "Qo'shimcha yuklanmagan audio fayllar yo'q."
           else
-            git commit -m "audio: ${{ inputs.topic }} (${{ inputs.voice }}) ovozli sahifalarni qo'shish"
+            git commit -m "audio: ${{ inputs.topic }} (${{ inputs.voice }}) qolgan ovozli sahifalarni yuklash"
             git push
           fi

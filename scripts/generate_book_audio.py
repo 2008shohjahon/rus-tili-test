@@ -49,8 +49,9 @@ TOPICS: dict[str, dict[str, str]] = {
 
 DEFAULT_VOICE = "Fenrir"
 DEFAULT_STYLE = (
-    "calm, authoritative documentary narrator, measured pace, clear articulation"
+    "calm, authoritative documentary narrator, slightly brisk natural pace, clear articulation"
 )
+DEFAULT_SPEED = 1.08
 DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_ASR_MODEL = "gemini-transcribe-1"
 
@@ -209,14 +210,19 @@ def probe_duration_sec(audio_path: Path) -> float:
     return float(res.stdout.strip())
 
 
-def encode_wav_to_cbr_mp3(wav_path: Path, mp3_path: Path, bitrate: str = "64k") -> float:
+def encode_wav_to_cbr_mp3(
+    wav_path: Path,
+    mp3_path: Path,
+    bitrate: str = "64k",
+    speed: float = DEFAULT_SPEED,
+) -> float:
     mp3_path.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    cmd = ["ffmpeg", "-y", "-i", str(wav_path)]
+    if abs(speed - 1.0) > 0.005:
+        clamped = max(0.5, min(2.0, float(speed)))
+        cmd.extend(["-af", f"atempo={clamped:.3f}"])
+    cmd.extend(
         [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(wav_path),
             "-ac",
             "1",
             "-ar",
@@ -228,10 +234,9 @@ def encode_wav_to_cbr_mp3(wav_path: Path, mp3_path: Path, bitrate: str = "64k") 
             "-write_xing",
             "1",
             str(mp3_path),
-        ],
-        capture_output=True,
-        check=True,
+        ]
     )
+    subprocess.run(cmd, capture_output=True, check=True)
     return probe_duration_sec(mp3_path)
 
 
@@ -413,6 +418,39 @@ def align_words_to_asr(
     return result
 
 
+class QuotaLimitError(RuntimeError):
+    """Gemini API kunlik yoki qattiq limit (429 / RESOURCE_EXHAUSTED) tugaganda chiqadi."""
+
+
+def is_quota_or_rate_error(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return any(
+        tok in s
+        for tok in (
+            "429",
+            "resource_exhausted",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "exceeded your current quota",
+        )
+    )
+
+
+def git_commit_and_push(out_dir: Path, voice: str, msg: str) -> None:
+    rebuild_manifest(out_dir, voice)
+    subprocess.run(["git", "add", str(out_dir.relative_to(ROOT_DIR))], cwd=ROOT_DIR, check=False)
+    diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT_DIR)
+    if diff.returncode == 0:
+        return
+    subprocess.run(["git", "commit", "-m", msg], cwd=ROOT_DIR, check=False)
+    push = subprocess.run(["git", "push"], cwd=ROOT_DIR, capture_output=True, text=True)
+    if push.returncode == 0:
+        print(f"  [git] Push qilindi: {msg}", flush=True)
+    else:
+        print(f"  [git] Push ogohlantirish: {push.stderr.strip()}", flush=True)
+
+
 def generate_tts_wav(
     client: Any,
     text: str,
@@ -423,6 +461,7 @@ def generate_tts_wav(
     retries: int = 3,
 ) -> None:
     last_err: Exception | None = None
+    quota_hits = 0
     for attempt in range(1, retries + 1):
         try:
             interaction = client.interactions.create(
@@ -458,10 +497,18 @@ def generate_tts_wav(
             return
         except Exception as exc:
             last_err = exc
+            is_limit = is_quota_or_rate_error(exc)
+            if is_limit:
+                quota_hits += 1
             if attempt < retries:
-                wait_s = 2.0 * attempt
-                print(f"  [TTS qayta urinish {attempt}/{retries}] {exc} ({wait_s:.0f}s kutish...)")
+                # RPM (daqiqalik limit) bo'lsa 20s -> 45s kutib qayta sinab ko'ramiz;
+                # kunlik limit (RPD) bo'lsa 3-urinishdan keyin QuotaLimitError bilan to'xtaydi.
+                wait_s = (20.0 * attempt + 5.0) if is_limit else (3.0 * attempt)
+                tag = "TTS LIMIT" if is_limit else "TTS qayta urinish"
+                print(f"  [{tag} {attempt}/{retries}] {str(exc)[:220]} ({wait_s:.0f}s kutish...)", flush=True)
                 time.sleep(wait_s)
+    if last_err and (quota_hits > 0 or is_quota_or_rate_error(last_err)):
+        raise QuotaLimitError(f"TTS limitga tushdi: {last_err}") from last_err
     raise RuntimeError(f"TTS xatosi: {last_err}") from last_err
 
 
@@ -485,6 +532,7 @@ def transcribe_word_timestamps(
 
     audio_b64 = base64.b64encode(mp3_path.read_bytes()).decode("ascii")
     last_err: Exception | None = None
+    quota_hits = 0
 
     for attempt in range(1, retries + 1):
         uploaded_file = None
@@ -531,9 +579,13 @@ def transcribe_word_timestamps(
             return words
         except Exception as exc:
             last_err = exc
+            is_limit = is_quota_or_rate_error(exc)
+            if is_limit:
+                quota_hits += 1
             if attempt < retries:
-                wait_s = 2.0 * attempt
-                print(f"  [ASR qayta urinish {attempt}/{retries}] {exc} ({wait_s:.0f}s kutish...)")
+                wait_s = (20.0 * attempt + 5.0) if is_limit else (3.0 * attempt)
+                tag = "ASR LIMIT" if is_limit else "ASR qayta urinish"
+                print(f"  [{tag} {attempt}/{retries}] {str(exc)[:220]} ({wait_s:.0f}s kutish...)", flush=True)
                 time.sleep(wait_s)
         finally:
             if uploaded_file is not None:
@@ -542,10 +594,12 @@ def transcribe_word_timestamps(
                 except Exception:
                     pass
 
+    if last_err and (quota_hits > 0 or is_quota_or_rate_error(last_err)):
+        raise QuotaLimitError(f"ASR limitga tushdi: {last_err}") from last_err
     raise RuntimeError(f"ASR xatosi: {last_err}") from last_err
 
 
-def rebuild_manifest(out_dir: Path, voice: str) -> None:
+def rebuild_manifest(out_dir: Path, voice: str) -> dict[str, Any]:
     manifest: dict[str, Any] = {"voice": voice, "topics": {}}
     if out_dir.exists():
         for topic in TOPICS:
@@ -565,6 +619,7 @@ def rebuild_manifest(out_dir: Path, voice: str) -> None:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    return manifest
 
 
 def parse_id_filter(spec: str | None) -> set[int] | None:
@@ -597,10 +652,14 @@ def main() -> int:
     parser.add_argument("--limit", type=int, help="Har bir bo'limdan maksimal sahifa soni")
     parser.add_argument("--voice", default=DEFAULT_VOICE, help=f"Diktor ovozi (default: {DEFAULT_VOICE})")
     parser.add_argument("--style", default=DEFAULT_STYLE, help="TTS Style tavsifi")
+    parser.add_argument("--speed", type=float, default=DEFAULT_SPEED, help=f"Ovoz tezligi atempo (default: {DEFAULT_SPEED})")
+    parser.add_argument("--delay", type=float, default=1.5, help="Sahifalar orasidagi kutish soniyasi (default: 1.5)")
     parser.add_argument("--tts-model", default=DEFAULT_TTS_MODEL, help="Gemini TTS modeli")
     parser.add_argument("--asr-model", default=DEFAULT_ASR_MODEL, help="Gemini Transcribe modeli")
     parser.add_argument("--bitrate", default="64k", help="MP3 CBR bitreyti (default: 64k)")
     parser.add_argument("--out-dir", default="audio", help="Chiqish papkasi (default: audio)")
+    parser.add_argument("--stop-on-limit", action="store_true", help="429/quota limitda xatolik bermay toza to'xtash")
+    parser.add_argument("--git-push-every", type=int, default=0, help="Har N ta sahifada git commit + push qilish")
     parser.add_argument("--force", action="store_true", help="Mavjud fayllarni qayta yaratish")
     parser.add_argument("--dry-run", action="store_true", help="API chaqirmasdan faqat reja ko'rsatish")
     args = parser.parse_args()
@@ -624,22 +683,29 @@ def main() -> int:
 
     total_done = 0
     total_skipped = 0
+    since_last_push = 0
+    limit_hit_info: dict[str, Any] | None = None
 
     for topic in selected_topics:
+        if limit_hit_info:
+            break
         items = load_qa_topic(topic)
         if id_filter is not None:
             items = [it for it in items if it["num"] in id_filter]
         if args.limit is not None:
             items = items[: args.limit]
 
-        print(f"\n=== Bo'lim: {topic} ({len(items)} ta sahifa, diktor: {args.voice}) ===")
+        print(
+            f"\n=== Bo'lim: {topic} ({len(items)} ta sahifa, diktor: {args.voice}, tezlik: {args.speed:.2f}x) ===",
+            flush=True,
+        )
         for item in items:
             num = item["num"]
             mp3_path = out_dir / topic / f"q{num}.mp3"
             json_path = out_dir / topic / f"q{num}.json"
 
             if not args.force and mp3_path.exists() and json_path.exists():
-                print(f"  [skip] {topic}/q{num} (allaqachon mavjud)")
+                print(f"  [skip] {topic}/q{num} (allaqachon mavjud)", flush=True)
                 total_skipped += 1
                 continue
 
@@ -656,42 +722,86 @@ def main() -> int:
             t_start = time.time()
             print(f"  [gen] {topic}/q{num} ({len(dom_words)} so'z)...", flush=True)
 
-            with tempfile.TemporaryDirectory() as tmpdir:
-                wav_path = Path(tmpdir) / f"q{num}.wav"
-                generate_tts_wav(
+            try:
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    wav_path = Path(tmpdir) / f"q{num}.wav"
+                    generate_tts_wav(
+                        client=client,
+                        text=tts_text,
+                        voice=args.voice,
+                        style=args.style,
+                        tts_model=args.tts_model,
+                        wav_path=wav_path,
+                    )
+                    duration = encode_wav_to_cbr_mp3(
+                        wav_path, mp3_path, bitrate=args.bitrate, speed=args.speed
+                    )
+
+                asr_words = transcribe_word_timestamps(
                     client=client,
-                    text=tts_text,
-                    voice=args.voice,
-                    style=args.style,
-                    tts_model=args.tts_model,
-                    wav_path=wav_path,
+                    mp3_path=mp3_path,
+                    vocab_words=dom_words,
+                    asr_model=args.asr_model,
                 )
-                duration = encode_wav_to_cbr_mp3(wav_path, mp3_path, bitrate=args.bitrate)
+                aligned = align_words_to_asr(dom_words, asr_words, duration)
 
-            asr_words = transcribe_word_timestamps(
-                client=client,
-                mp3_path=mp3_path,
-                vocab_words=dom_words,
-                asr_model=args.asr_model,
-            )
-            aligned = align_words_to_asr(dom_words, asr_words, duration)
+                json_path.write_text(
+                    json.dumps(aligned, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8",
+                )
+            except QuotaLimitError as qerr:
+                # Chala faylni o'chirib tashlaymiz
+                if mp3_path.exists() and not json_path.exists():
+                    try:
+                        mp3_path.unlink()
+                    except OSError:
+                        pass
+                limit_hit_info = {
+                    "topic": topic,
+                    "stopped_at_num": num,
+                    "created_this_run": total_done,
+                    "reason": str(qerr)[:400],
+                }
+                print(f"\n  [LIMIT] {topic}/q{num} da API limitiga yetildi!", flush=True)
+                print(f"  [LIMIT] Sabab: {limit_hit_info['reason']}", flush=True)
+                break
 
-            json_path.write_text(
-                json.dumps(aligned, ensure_ascii=False, separators=(",", ":")),
-                encoding="utf-8",
-            )
             elapsed = time.time() - t_start
             size_kb = mp3_path.stat().st_size / 1024.0
+            total_done += 1
+            since_last_push += 1
             print(
                 f"  [ok]  {topic}/q{num}: {duration:.1f}s ({size_kb:.0f} KB), "
-                f"ASR={len(asr_words)} -> DOM={len(aligned)} so'z ({elapsed:.1f}s)"
+                f"ASR={len(asr_words)} -> DOM={len(aligned)} so'z ({elapsed:.1f}s) [jami: {total_done}]",
+                flush=True,
             )
-            total_done += 1
+
+            if args.git_push_every > 0 and since_last_push >= args.git_push_every:
+                git_commit_and_push(
+                    out_dir,
+                    args.voice,
+                    f"audio: {topic} (#{num} gacha, +{since_last_push} ta, {args.voice} {args.speed:.2f}x)",
+                )
+                since_last_push = 0
+
+            if args.delay > 0:
+                time.sleep(args.delay)
 
     if not args.dry_run:
-        rebuild_manifest(out_dir, args.voice)
-        print(f"\nTugadi: {total_done} ta yaratildi, {total_skipped} ta o'tkazib yuborildi.")
-        print(f"Manifest yangilandi: {out_dir / 'manifest.json'}")
+        manifest = rebuild_manifest(out_dir, args.voice)
+        if args.git_push_every > 0 and since_last_push > 0:
+            git_commit_and_push(
+                out_dir,
+                args.voice,
+                f"audio: {args.topic} (+{since_last_push} ta yakuniy, {args.voice} {args.speed:.2f}x)",
+            )
+        print(f"\nTugadi: {total_done} ta yaratildi, {total_skipped} ta o'tkazib yuborildi.", flush=True)
+        for t_key, nums in manifest.get("topics", {}).items():
+            print(f"  - {t_key}: jami {len(nums)} ta tayyor sahifa", flush=True)
+        if limit_hit_info:
+            print(f"LIMIT_REPORT_JSON={json.dumps(limit_hit_info, ensure_ascii=False)}", flush=True)
+            return 0 if args.stop_on_limit else 2
+        print(f"Manifest yangilandi: {out_dir / 'manifest.json'}", flush=True)
     return 0
 
 
