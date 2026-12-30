@@ -13,13 +13,31 @@ on:
           - jahon_tarixi
           - arxeologiya
           - all
+      tts_model:
+        description: "TTS modeli (har birining alohida bepul kunlik limiti bor)"
+        required: true
+        default: "gemini-3.8-flash-tts"
+        type: choice
+        options:
+          - gemini-3.8-flash-tts
+          - gemini-3.8-flash-lite-tts
+      batch_size:
+        description: "1 so'rovda nechta savolni birlashtirish (5-6 tavsiya, 1 = yakka)"
+        required: false
+        default: "6"
+        type: string
+      batch_max_words:
+        description: "1 batchda maksimal so'z soni (default: 450)"
+        required: false
+        default: "450"
+        type: string
       ids:
-        description: "Savol raqamlari (ixtiyoriy, masalan: 1-10 yoki 1,3,5)"
+        description: "Savol raqamlari (ixtiyoriy, masalan: 10-40)"
         required: false
         default: ""
         type: string
       limit:
-        description: "Maksimal sahifa soni (bo'sh qoldirilsa hammasi / limitgacha)"
+        description: "Maksimal sahifa soni (bo'sh = hammasi / limitgacha)"
         required: false
         default: ""
         type: string
@@ -29,7 +47,7 @@ on:
         default: "Fenrir"
         type: string
       speed:
-        description: "Ovoz tezligi (default: 1.08 — ozroq tezroq)"
+        description: "Ovoz tezligi (default: 1.08)"
         required: false
         default: "1.08"
         type: string
@@ -66,18 +84,21 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Generate MP3 and word timestamps JSON (stop cleanly on quota limit)
+      - name: Generate MP3 and word timestamps JSON (batch mode, stop cleanly on limit)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_API_KEY: ${{ secrets.GEMINI_TTS_API_KEY }}
         run: |
           ARGS=(
             --topic "${{ inputs.topic }}"
+            --tts-model "${{ inputs.tts_model || 'gemini-3.8-flash-tts' }}"
             --voice "${{ inputs.voice }}"
             --speed "${{ inputs.speed || '1.08' }}"
+            --batch-size "${{ inputs.batch_size || '6' }}"
+            --batch-max-words "${{ inputs.batch_max_words || '450' }}"
             --delay 2.0
             --stop-on-limit
-            --git-push-every 5
+            --git-push-every 1
           )
           if [ -n "${{ inputs.ids }}" ]; then
             ARGS+=(--ids "${{ inputs.ids }}")

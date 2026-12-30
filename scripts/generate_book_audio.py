@@ -23,10 +23,12 @@ import difflib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +54,8 @@ DEFAULT_STYLE = (
     "calm, authoritative documentary narrator, slightly brisk natural pace, clear articulation"
 )
 DEFAULT_SPEED = 1.08
+DEFAULT_BATCH_SIZE = 6
+DEFAULT_BATCH_MAX_WORDS = 450
 DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_ASR_MODEL = "gemini-transcribe-1"
 
@@ -240,6 +244,105 @@ def encode_wav_to_cbr_mp3(
     return probe_duration_sec(mp3_path)
 
 
+def prepare_speed_wav(in_wav: Path, out_wav: Path, speed: float = DEFAULT_SPEED) -> float:
+    """
+    TTS WAV faylini bir marta 24 kHz mono 16-bit PCM WAV formatiga (tezlashtirilgan holda)
+    o'tkazadi — shunda batch kesishda sifat yo'qolmaydi va millisoniya aniqlikda kesiladi.
+    """
+    cmd = ["ffmpeg", "-y", "-i", str(in_wav)]
+    if abs(speed - 1.0) > 0.005:
+        clamped = max(0.5, min(2.0, float(speed)))
+        cmd.extend(["-af", f"atempo={clamped:.3f}"])
+    cmd.extend(["-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", str(out_wav)])
+    subprocess.run(cmd, capture_output=True, check=True)
+    return probe_duration_sec(out_wav)
+
+
+def find_quietest_cut_point(wav_path: Path, t_start: float, t_end: float) -> float:
+    """
+    Ikki sahifa orasidagi pauza oralig'ida [t_start, t_end] 16-bit PCM energiyasini
+    (30ms RMS oynasi) skanerlab, eng sokin kesish nuqtasini topadi.
+    """
+    if t_end <= t_start + 0.04:
+        return max(0.0, (t_start + t_end) * 0.5)
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            sr = wf.getframerate()
+            n_frames = wf.getnframes()
+            if wf.getsampwidth() != 2 or wf.getnchannels() != 1 or sr <= 0:
+                return (t_start + t_end) * 0.5
+            f0 = max(0, min(n_frames - 1, int(t_start * sr)))
+            f1 = max(f0 + 1, min(n_frames, int(t_end * sr)))
+            wf.setpos(f0)
+            raw = wf.readframes(f1 - f0)
+            samples = struct.unpack(f"<{len(raw) // 2}h", raw)
+            if len(samples) < int(sr * 0.03):
+                return (t_start + t_end) * 0.5
+
+            win = max(1, int(sr * 0.03))
+            step = max(1, int(sr * 0.01))
+            mid_idx = len(samples) / 2.0
+            best_score = float("inf")
+            best_center = mid_idx
+
+            for pos in range(0, len(samples) - win + 1, step):
+                seg = samples[pos : pos + win]
+                energy = sum(x * x for x in seg) / win
+                center = pos + win * 0.5
+                # Markazga yaqinroq sukunatni afzal ko'rish (so'z chetiga yopishmasin)
+                dist_norm = abs(center - mid_idx) / max(1.0, mid_idx)
+                score = energy * (1.0 + 0.35 * dist_norm) + dist_norm * 50.0
+                if score < best_score:
+                    best_score = score
+                    best_center = center
+
+            return (f0 + best_center) / sr
+    except Exception:
+        return (t_start + t_end) * 0.5
+
+
+def slice_wav_to_cbr_mp3(
+    wav_path: Path,
+    mp3_path: Path,
+    start_s: float,
+    end_s: float,
+    bitrate: str = "64k",
+) -> float:
+    """
+    Lossless PCM WAV dan [start_s, end_s] bo'lakni 15ms/25ms mikro-fade bilan
+    CBR mono MP3 ga kesib saqlaydi (chertish/shovqinsiz va aniq seek uchun).
+    """
+    mp3_path.parent.mkdir(parents=True, exist_ok=True)
+    seg_dur = max(0.1, end_s - start_s)
+    fade_out_start = max(0.0, seg_dur - 0.025)
+    af = f"afade=t=in:st=0:d=0.015,afade=t=out:st={fade_out_start:.3f}:d=0.025"
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-ss",
+        f"{max(0.0, start_s):.3f}",
+        "-t",
+        f"{seg_dur:.3f}",
+        "-i",
+        str(wav_path),
+        "-af",
+        af,
+        "-ac",
+        "1",
+        "-ar",
+        "24000",
+        "-b:a",
+        bitrate,
+        "-codec:a",
+        "libmp3lame",
+        "-write_xing",
+        "1",
+        str(mp3_path),
+    ]
+    subprocess.run(cmd, capture_output=True, check=True)
+    return probe_duration_sec(mp3_path)
+
+
 def split_dom_subwords(tok: str) -> list[str]:
     """
     Tireli va yil-qo'shimchali DOM tokenlarini ("1554–1549-yy.", "ijtimoiy-iqtisodiy")
@@ -249,19 +352,19 @@ def split_dom_subwords(tok: str) -> list[str]:
     return parts if parts else [tok]
 
 
-def align_words_to_asr(
+def align_words_to_asr_with_stats(
     dom_words: list[str],
     asr_words: list[dict[str, Any]],
     duration: float,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], list[bool]]:
     """
     DOM so'zlarini ASR word_info ro'yxatiga sub-word Needleman-Wunsch (global monotonik DP)
-    orqali tekislaydi. Har bir DOM so'ziga aniq, sakrashsiz va qat'iy o'suvchi
-    (start, end) vaqt belgilari beriladi.
+    orqali tekislaydi va har bir so'z uchun ASR bilan to'g'ridan-to'g'ri mos tushganligini
+    ko'rsatuvchi `anchored_flags` massivini ham qaytaradi.
     """
     n = len(dom_words)
     if n == 0:
-        return []
+        return [], []
 
     def spoken_weight(tok: str) -> float:
         cleaned = norm_word(tok)
@@ -287,7 +390,7 @@ def align_words_to_asr(
                 }
             )
             cur += seg
-        return out
+        return out, [False] * n
 
     # Sub-word kengaytirish: har bir sub-word o'zining parent DOM indeksini saqlaydi
     sub_words: list[tuple[str, int]] = []
@@ -352,12 +455,14 @@ def align_words_to_asr(
             j -= 1
 
     times: list[list[float | None]] = [[None, None] for _ in range(n)]
+    anchored_flags = [False] * n
     dom_last_asr: dict[int, int] = {}
     for di, aj_list in dom_asr_matches.items():
         aj_min = min(aj_list)
         aj_max = max(aj_list)
         times[di] = [asr_words[aj_min]["start"], asr_words[aj_max]["end"]]
         dom_last_asr[di] = aj_max
+        anchored_flags[di] = True
 
     # Anchor bo'lmagan DOM so'zlarini atrofidagi anchorlar orasida proportsional interpolyatsiya qilish
     i = 0
@@ -415,6 +520,15 @@ def align_words_to_asr(
         )
         prev_start = st
 
+    return result, anchored_flags
+
+
+def align_words_to_asr(
+    dom_words: list[str],
+    asr_words: list[dict[str, Any]],
+    duration: float,
+) -> list[dict[str, Any]]:
+    result, _ = align_words_to_asr_with_stats(dom_words, asr_words, duration)
     return result
 
 
@@ -451,6 +565,11 @@ def git_commit_and_push(out_dir: Path, voice: str, msg: str) -> None:
         print(f"  [git] Push ogohlantirish: {push.stderr.strip()}", flush=True)
 
 
+def is_daily_quota_error(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return any(tok in s for tok in ("per day", "requests per day", "daily limit", "rpd"))
+
+
 def generate_tts_wav(
     client: Any,
     text: str,
@@ -459,6 +578,7 @@ def generate_tts_wav(
     tts_model: str,
     wav_path: Path,
     retries: int = 3,
+    timeout_s: float = 180.0,
 ) -> None:
     last_err: Exception | None = None
     quota_hits = 0
@@ -489,7 +609,7 @@ def generate_tts_wav(
                         {"voice": voice},
                     ]
                 },
-                timeout=90.0,
+                timeout=timeout_s,
                 automatic_continuation=False,
             )
             out_audio = getattr(interaction, "output_audio", None)
@@ -499,13 +619,14 @@ def generate_tts_wav(
             return
         except Exception as exc:
             last_err = exc
+            if is_daily_quota_error(exc):
+                raise QuotaLimitError(f"TTS kunlik limitga tushdi: {exc}") from exc
             is_limit = is_quota_or_rate_error(exc)
             if is_limit:
                 quota_hits += 1
             if attempt < retries:
-                # RPM (daqiqalik limit) bo'lsa 20s -> 45s kutib qayta sinab ko'ramiz;
-                # kunlik limit (RPD) bo'lsa 3-urinishdan keyin QuotaLimitError bilan to'xtaydi.
-                wait_s = (20.0 * attempt + 5.0) if is_limit else (3.0 * attempt)
+                # RPM (daqiqalik limit) bo'lsa 25s -> 50s kutib qayta sinab ko'ramiz
+                wait_s = (25.0 * attempt) if is_limit else (3.0 * attempt)
                 tag = "TTS LIMIT" if is_limit else "TTS qayta urinish"
                 print(f"  [{tag} {attempt}/{retries}] {str(exc)[:220]} ({wait_s:.0f}s kutish...)", flush=True)
                 time.sleep(wait_s)
@@ -520,6 +641,7 @@ def transcribe_word_timestamps(
     vocab_words: list[str],
     asr_model: str,
     retries: int = 3,
+    timeout_s: float = 180.0,
 ) -> list[dict[str, Any]]:
     # Unique custom vocabulary (max 1000 terms)
     seen: set[str] = set()
@@ -566,7 +688,7 @@ def transcribe_word_timestamps(
                         "custom_vocabulary": vocab,
                     }
                 },
-                timeout=90.0,
+                timeout=timeout_s,
                 automatic_continuation=False,
             )
 
@@ -583,11 +705,13 @@ def transcribe_word_timestamps(
             return words
         except Exception as exc:
             last_err = exc
+            if is_daily_quota_error(exc):
+                raise QuotaLimitError(f"ASR kunlik limitga tushdi: {exc}") from exc
             is_limit = is_quota_or_rate_error(exc)
             if is_limit:
                 quota_hits += 1
             if attempt < retries:
-                wait_s = (20.0 * attempt + 5.0) if is_limit else (3.0 * attempt)
+                wait_s = (25.0 * attempt) if is_limit else (3.0 * attempt)
                 tag = "ASR LIMIT" if is_limit else "ASR qayta urinish"
                 print(f"  [{tag} {attempt}/{retries}] {str(exc)[:220]} ({wait_s:.0f}s kutish...)", flush=True)
                 time.sleep(wait_s)
@@ -601,6 +725,150 @@ def transcribe_word_timestamps(
     if last_err and (quota_hits > 0 or is_quota_or_rate_error(last_err)):
         raise QuotaLimitError(f"ASR limitga tushdi: {last_err}") from last_err
     raise RuntimeError(f"ASR xatosi: {last_err}") from last_err
+
+
+def group_items_into_batches(
+    prepared_items: list[dict[str, Any]],
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    batch_max_words: int = DEFAULT_BATCH_MAX_WORDS,
+) -> list[list[dict[str, Any]]]:
+    """
+    Savollarni bitta TTS so'roviga sig'adigan guruhlarga ajratadi:
+    - ko'pi bilan `batch_size` ta savol (masalan 6 ta)
+    - jami ko'pi bilan `batch_max_words` ta so'z (masalan 450 so'z ~ 4-4.5 daqiqa audio)
+    """
+    max_cnt = max(1, int(batch_size))
+    max_w = max(50, int(batch_max_words))
+    batches: list[list[dict[str, Any]]] = []
+    cur_batch: list[dict[str, Any]] = []
+    cur_words = 0
+
+    for entry in prepared_items:
+        wc = len(entry["dom_words"])
+        if cur_batch and (len(cur_batch) >= max_cnt or cur_words + wc > max_w):
+            batches.append(cur_batch)
+            cur_batch = []
+            cur_words = 0
+        cur_batch.append(entry)
+        cur_words += wc
+
+    if cur_batch:
+        batches.append(cur_batch)
+    return batches
+
+
+def split_batch_audio_and_timestamps(
+    batch_entries: list[dict[str, Any]],
+    batch_wav: Path,
+    batch_duration: float,
+    asr_words: list[dict[str, Any]],
+    out_topic_dir: Path,
+    bitrate: str = "64k",
+) -> tuple[list[dict[str, Any]], list[int]]:
+    """
+    Bitta umumiy batch WAV va ASR vaqt belgilaridan har bir savolni
+    sukunat-sezgir (PCM RMS) nuqtalarda alohida `qN.mp3` + `qN.json` ga kesadi.
+    Qaytaradi: (saved_reports, skipped_truncated_nums)
+    """
+    all_dom_words: list[str] = []
+    slices: list[tuple[int, int]] = []
+    for entry in batch_entries:
+        st_i = len(all_dom_words)
+        all_dom_words.extend(entry["dom_words"])
+        slices.append((st_i, len(all_dom_words)))
+
+    aligned_all, anchored_all = align_words_to_asr_with_stats(
+        all_dom_words, asr_words, batch_duration
+    )
+
+    k_count = len(batch_entries)
+    raw_spans: list[tuple[float, float]] = []
+    for st_i, en_i in slices:
+        if en_i > st_i:
+            raw_spans.append((aligned_all[st_i]["start"], aligned_all[en_i - 1]["end"]))
+        else:
+            raw_spans.append((0.0, 0.0))
+
+    # Sahifalar orasidagi eng sokin kesish nuqtalarini topish
+    splits: list[float] = []
+    for idx in range(k_count - 1):
+        gap_l = raw_spans[idx][1]
+        gap_r = raw_spans[idx + 1][0]
+        if gap_r > gap_l + 0.04:
+            cut_t = find_quietest_cut_point(batch_wav, gap_l, gap_r)
+        else:
+            cut_t = (gap_l + gap_r) * 0.5
+        splits.append(max(0.0, min(batch_duration, cut_t)))
+
+    saved_reports: list[dict[str, Any]] = []
+    truncated_nums: list[int] = []
+
+    for idx, entry in enumerate(batch_entries):
+        num = entry["num"]
+        st_i, en_i = slices[idx]
+        page_aligned = aligned_all[st_i:en_i]
+        page_anchored = anchored_all[st_i:en_i]
+        n_words = len(page_aligned)
+        anchor_ratio = (sum(1 for f in page_anchored if f) / n_words) if n_words else 0.0
+
+        raw_start, raw_end = raw_spans[idx]
+        left_bound = 0.0 if idx == 0 else splits[idx - 1]
+        right_bound = batch_duration if idx == k_count - 1 else splits[idx]
+
+        # Tabiiy nafas/pauza chegaralari (keyingi sahifa ovoziga o'tib ketmasdan)
+        cut_start = left_bound if idx == 0 else max(left_bound, raw_start - 0.14)
+        cut_end = right_bound if idx == k_count - 1 else min(right_bound, raw_end + 0.25)
+        cut_start = max(0.0, min(batch_duration, cut_start))
+        cut_end = max(cut_start, min(batch_duration, cut_end))
+        seg_span = cut_end - cut_start
+
+        # Anti-truncation himoyasi (agar ko'p sahifali batchda oxirgi sahifa kesilib qolgan bo'lsa)
+        min_expected_dur = max(1.5, n_words * 0.14)
+        if k_count > 1 and (anchor_ratio < 0.35 or seg_span < min_expected_dur):
+            print(
+                f"  [WARN] q{num} chala/kesilgan deb rad etildi "
+                f"(anchor={anchor_ratio:.0%}, span={seg_span:.1f}s < {min_expected_dur:.1f}s) — keyingi safar qayta chiqariladi.",
+                flush=True,
+            )
+            truncated_nums.append(num)
+            continue
+
+        mp3_path = out_topic_dir / f"q{num}.mp3"
+        json_path = out_topic_dir / f"q{num}.json"
+        actual_dur = slice_wav_to_cbr_mp3(
+            batch_wav, mp3_path, cut_start, cut_end, bitrate=bitrate
+        )
+
+        # Vaqt belgilarini cut_start ga nisbatan 0.000s dan boshlab siljitish
+        shifted: list[dict[str, Any]] = []
+        prev_st = 0.0
+        for item_w in page_aligned:
+            s_t = max(prev_st, min(actual_dur, item_w["start"] - cut_start))
+            e_t = max(s_t, min(actual_dur, item_w["end"] - cut_start))
+            shifted.append(
+                {
+                    "w": item_w["w"],
+                    "start": round(s_t, 3),
+                    "end": round(e_t, 3),
+                }
+            )
+            prev_st = s_t
+
+        json_path.write_text(
+            json.dumps(shifted, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        saved_reports.append(
+            {
+                "num": num,
+                "duration": actual_dur,
+                "size_kb": mp3_path.stat().st_size / 1024.0,
+                "words": len(shifted),
+                "anchor_ratio": anchor_ratio,
+            }
+        )
+
+    return saved_reports, truncated_nums
 
 
 def rebuild_manifest(out_dir: Path, voice: str) -> dict[str, Any]:
@@ -644,7 +912,7 @@ def parse_id_filter(spec: str | None) -> set[int] | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Kitob sahifalari uchun Gemini TTS (Fenrir) + so'zma-so'z vaqt belgilari generatori"
+        description="Kitob sahifalari uchun Gemini TTS (Fenrir) + batching + so'zma-so'z vaqt belgilari generatori"
     )
     parser.add_argument(
         "--topic",
@@ -657,7 +925,19 @@ def main() -> int:
     parser.add_argument("--voice", default=DEFAULT_VOICE, help=f"Diktor ovozi (default: {DEFAULT_VOICE})")
     parser.add_argument("--style", default=DEFAULT_STYLE, help="TTS Style tavsifi")
     parser.add_argument("--speed", type=float, default=DEFAULT_SPEED, help=f"Ovoz tezligi atempo (default: {DEFAULT_SPEED})")
-    parser.add_argument("--delay", type=float, default=1.5, help="Sahifalar orasidagi kutish soniyasi (default: 1.5)")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=DEFAULT_BATCH_SIZE,
+        help=f"1 ta TTS so'rovida birlashtiriladigan maksimal savollar soni (default: {DEFAULT_BATCH_SIZE}; 1 = yakka)",
+    )
+    parser.add_argument(
+        "--batch-max-words",
+        type=int,
+        default=DEFAULT_BATCH_MAX_WORDS,
+        help=f"1 ta TTS batch uchun maksimal so'z soni (default: {DEFAULT_BATCH_MAX_WORDS})",
+    )
+    parser.add_argument("--delay", type=float, default=2.0, help="Batchlar orasidagi kutish soniyasi (default: 2.0)")
     parser.add_argument("--tts-model", default=DEFAULT_TTS_MODEL, help="Gemini TTS modeli")
     parser.add_argument("--asr-model", default=DEFAULT_ASR_MODEL, help="Gemini Transcribe modeli")
     parser.add_argument("--bitrate", default="64k", help="MP3 CBR bitreyti (default: 64k)")
@@ -684,13 +964,14 @@ def main() -> int:
             api_key=api_key,
             http_options={
                 "api_version": "v1beta",
-                "timeout": 90_000,
+                "timeout": 180_000,
                 "retry_options": {"attempts": 1},
             },
         )
 
     total_done = 0
     total_skipped = 0
+    total_api_calls = 0
     since_last_push = 0
     limit_hit_info: dict[str, Any] | None = None
 
@@ -700,99 +981,135 @@ def main() -> int:
         items = load_qa_topic(topic)
         if id_filter is not None:
             items = [it for it in items if it["num"] in id_filter]
-        if args.limit is not None:
-            items = items[: args.limit]
 
-        print(
-            f"\n=== Bo'lim: {topic} ({len(items)} ta sahifa, diktor: {args.voice}, tezlik: {args.speed:.2f}x) ===",
-            flush=True,
-        )
+        pending: list[dict[str, Any]] = []
         for item in items:
             num = item["num"]
             mp3_path = out_dir / topic / f"q{num}.mp3"
             json_path = out_dir / topic / f"q{num}.json"
-
             if not args.force and mp3_path.exists() and json_path.exists():
-                print(f"  [skip] {topic}/q{num} (allaqachon mavjud)", flush=True)
                 total_skipped += 1
                 continue
-
             q_words, a_words = extract_page_words(item["q"], item["a"])
-            dom_words = q_words + a_words
-            tts_text = build_tts_script(item["q"], item["a"])
+            pending.append(
+                {
+                    "num": num,
+                    "q": item["q"],
+                    "a": item["a"],
+                    "dom_words": q_words + a_words,
+                    "tts_text": build_tts_script(item["q"], item["a"]),
+                }
+            )
+            if args.limit is not None and len(pending) >= args.limit:
+                break
+
+        batches = group_items_into_batches(
+            pending, batch_size=args.batch_size, batch_max_words=args.batch_max_words
+        )
+        print(
+            f"\n=== Bo'lim: {topic} (navbatda: {len(pending)} ta sahifa -> {len(batches)} ta batch, "
+            f"diktor: {args.voice}, tezlik: {args.speed:.2f}x, model: {args.tts_model}) ===",
+            flush=True,
+        )
+
+        for b_idx, batch in enumerate(batches, start=1):
+            nums_label = ",".join(f"#{e['num']}" for e in batch)
+            batch_words_total = sum(len(e["dom_words"]) for e in batch)
 
             if args.dry_run:
                 print(
-                    f"  [dry-run] {topic}/q{num}: {len(q_words)} savol + {len(a_words)} javob = {len(dom_words)} so'z, {len(tts_text)} belgi"
+                    f"  [dry-run batch {b_idx}/{len(batches)}] {topic} [{nums_label}] "
+                    f"({len(batch)} sahifa, {batch_words_total} so'z)"
                 )
                 continue
 
             t_start = time.time()
-            print(f"  [gen] {topic}/q{num} ({len(dom_words)} so'z)...", flush=True)
+            print(
+                f"  [batch {b_idx}/{len(batches)}] {topic} [{nums_label}] "
+                f"({len(batch)} sahifa, {batch_words_total} so'z)...",
+                flush=True,
+            )
+
+            combined_script = " <long pause> <long pause> ".join(e["tts_text"] for e in batch)
+            all_vocab: list[str] = []
+            for e in batch:
+                all_vocab.extend(e["dom_words"])
 
             try:
                 with tempfile.TemporaryDirectory() as tmpdir:
-                    wav_path = Path(tmpdir) / f"q{num}.wav"
+                    td = Path(tmpdir)
+                    raw_wav = td / "batch_raw.wav"
+                    speed_wav = td / "batch_speed.wav"
+                    batch_mp3 = td / "batch_asr.mp3"
+
                     generate_tts_wav(
                         client=client,
-                        text=tts_text,
+                        text=combined_script,
                         voice=args.voice,
                         style=args.style,
                         tts_model=args.tts_model,
-                        wav_path=wav_path,
+                        wav_path=raw_wav,
+                        timeout_s=180.0,
                     )
-                    duration = encode_wav_to_cbr_mp3(
-                        wav_path, mp3_path, bitrate=args.bitrate, speed=args.speed
+                    total_api_calls += 1
+
+                    batch_dur = prepare_speed_wav(raw_wav, speed_wav, speed=args.speed)
+                    encode_wav_to_cbr_mp3(speed_wav, batch_mp3, bitrate=args.bitrate, speed=1.0)
+
+                    asr_words = transcribe_word_timestamps(
+                        client=client,
+                        mp3_path=batch_mp3,
+                        vocab_words=all_vocab,
+                        asr_model=args.asr_model,
+                        timeout_s=180.0,
                     )
 
-                asr_words = transcribe_word_timestamps(
-                    client=client,
-                    mp3_path=mp3_path,
-                    vocab_words=dom_words,
-                    asr_model=args.asr_model,
-                )
-                aligned = align_words_to_asr(dom_words, asr_words, duration)
-
-                json_path.write_text(
-                    json.dumps(aligned, ensure_ascii=False, separators=(",", ":")),
-                    encoding="utf-8",
-                )
+                    saved_reports, truncated_nums = split_batch_audio_and_timestamps(
+                        batch_entries=batch,
+                        batch_wav=speed_wav,
+                        batch_duration=batch_dur,
+                        asr_words=asr_words,
+                        out_topic_dir=out_dir / topic,
+                        bitrate=args.bitrate,
+                    )
             except QuotaLimitError as qerr:
-                # Chala faylni o'chirib tashlaymiz
-                if mp3_path.exists() and not json_path.exists():
-                    try:
-                        mp3_path.unlink()
-                    except OSError:
-                        pass
                 limit_hit_info = {
                     "topic": topic,
-                    "stopped_at_num": num,
+                    "stopped_at_batch": [e["num"] for e in batch],
                     "created_this_run": total_done,
+                    "tts_calls_this_run": total_api_calls,
                     "reason": str(qerr)[:400],
                 }
-                print(f"\n  [LIMIT] {topic}/q{num} da API limitiga yetildi!", flush=True)
+                print(f"\n  [LIMIT] {topic} [{nums_label}] da API limitiga yetildi!", flush=True)
                 print(f"  [LIMIT] Sabab: {limit_hit_info['reason']}", flush=True)
                 break
 
             elapsed = time.time() - t_start
-            size_kb = mp3_path.stat().st_size / 1024.0
-            total_done += 1
-            since_last_push += 1
+            for rep in saved_reports:
+                total_done += 1
+                since_last_push += 1
+                print(
+                    f"    [ok] {topic}/q{rep['num']}: {rep['duration']:.1f}s ({rep['size_kb']:.0f} KB), "
+                    f"DOM={rep['words']} so'z (anchor={rep['anchor_ratio']:.0%}) [jami: {total_done}]",
+                    flush=True,
+                )
             print(
-                f"  [ok]  {topic}/q{num}: {duration:.1f}s ({size_kb:.0f} KB), "
-                f"ASR={len(asr_words)} -> DOM={len(aligned)} so'z ({elapsed:.1f}s) [jami: {total_done}]",
+                f"  [batch ok] {len(saved_reports)}/{len(batch)} sahifa ({batch_dur:.1f}s audio, "
+                f"ASR={len(asr_words)} so'z, {elapsed:.1f}s, TTS so'rovlar: {total_api_calls})"
+                + (f", qayta urinishga: {truncated_nums}" if truncated_nums else ""),
                 flush=True,
             )
 
             if args.git_push_every > 0 and since_last_push >= args.git_push_every:
+                last_num = saved_reports[-1]["num"] if saved_reports else batch[-1]["num"]
                 git_commit_and_push(
                     out_dir,
                     args.voice,
-                    f"audio: {topic} (#{num} gacha, +{since_last_push} ta, {args.voice} {args.speed:.2f}x)",
+                    f"audio: {topic} (#{last_num} gacha, +{since_last_push} ta, {args.voice} {args.speed:.2f}x)",
                 )
                 since_last_push = 0
 
-            if args.delay > 0:
+            if args.delay > 0 and b_idx < len(batches):
                 time.sleep(args.delay)
 
     if not args.dry_run:
@@ -803,7 +1120,11 @@ def main() -> int:
                 args.voice,
                 f"audio: {args.topic} (+{since_last_push} ta yakuniy, {args.voice} {args.speed:.2f}x)",
             )
-        print(f"\nTugadi: {total_done} ta yaratildi, {total_skipped} ta o'tkazib yuborildi.", flush=True)
+        print(
+            f"\nTugadi: {total_done} ta yaratildi ({total_api_calls} ta TTS so'rovda), "
+            f"{total_skipped} ta mavjud o'tkazib yuborildi.",
+            flush=True,
+        )
         for t_key, nums in manifest.get("topics", {}).items():
             print(f"  - {t_key}: jami {len(nums)} ta tayyor sahifa", flush=True)
         if limit_hit_info:
