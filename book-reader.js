@@ -92,11 +92,11 @@
       flippingTime: 420,
       swipeDistance: 18,
       mobileScrollSupport: false,
-      useMouseEvents: true,
+      useMouseEvents: false,
       clickEventForward: false,
       drawShadow: true,
       maxShadowOpacity: 0.32,
-      showPageCorners: true,
+      showPageCorners: false,
       autoSize: true
     };
   }
@@ -549,13 +549,26 @@
     const fullBtn = $('bkFullBtn');
     if (fullBtn) fullBtn.addEventListener('click', toggleFullscreen);
 
-    // Mobil portret va o'rta qismdan barmoq bilan surish uchun silliq swipe qo'llab-quvvatlashi
+    // Varaqalash faqat sahifaning o'rta qismidan chapga/o'ngga surilgandagina ishlaydi (tugma/sarlavha/tap varaqalamaydi)
     const wrap = $('bkWrap');
     if (wrap) {
       let sx = 0, sy = 0, sPage = -1, sTime = 0;
-      const isControlTarget = (t) => !!(t && t.closest && t.closest('.bk-audio-controls'));
+      const isIgnoredTarget = (t) => !!(
+        t && t.closest && t.closest('.bk-audio-controls, .bk-qa-head, button, a, input')
+      );
+      const isInCenterZone = (x, y) => {
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return true;
+        const rx = (x - rect.left) / rect.width;
+        const ry = (y - rect.top) / rect.height;
+        // Yuqori sarlavha/mikrofon zonasidan (0..14%) va eng pastki chetdan tashqari o'rta maydon
+        return ry >= 0.14 && ry <= 0.92 && rx >= 0.06 && rx <= 0.94;
+      };
       const onStart = (x, y, target) => {
-        if (isControlTarget(target)) { sPage = -1; return; }
+        if (isIgnoredTarget(target) || !isInCenterZone(x, y)) {
+          sPage = -1;
+          return;
+        }
         sx = x; sy = y; sPage = B.current; sTime = Date.now();
       };
       const onEnd = (x, y) => {
@@ -563,14 +576,12 @@
         const dx = x - sx, dy = y - sy, dt = Date.now() - sTime;
         const origPage = sPage;
         sPage = -1;
-        if (dt > 700 || Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
-        setTimeout(() => {
-          if (!B.book || B.current !== origPage) return;
-          const st = typeof B.book.getState === 'function' ? B.book.getState() : 'read';
-          if (st !== 'read') return;
-          if (dx < 0) B.book.flipNext();
-          else B.book.flipPrev();
-        }, 40);
+        if (dt > 750 || Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (!B.book || B.current !== origPage) return;
+        const st = typeof B.book.getState === 'function' ? B.book.getState() : 'read';
+        if (st !== 'read') return;
+        if (dx < 0) B.book.flipNext();
+        else B.book.flipPrev();
       };
       wrap.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);

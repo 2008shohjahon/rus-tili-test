@@ -214,17 +214,26 @@ def probe_duration_sec(audio_path: Path) -> float:
     return float(res.stdout.strip())
 
 
+LOUDNORM_FILTER = "loudnorm=I=-13:TP=-1.0:LRA=7"
+
+
 def encode_wav_to_cbr_mp3(
     wav_path: Path,
     mp3_path: Path,
     bitrate: str = "64k",
     speed: float = DEFAULT_SPEED,
+    normalize: bool = True,
 ) -> float:
     mp3_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-y", "-i", str(wav_path)]
+    filters: list[str] = []
     if abs(speed - 1.0) > 0.005:
         clamped = max(0.5, min(2.0, float(speed)))
-        cmd.extend(["-af", f"atempo={clamped:.3f}"])
+        filters.append(f"atempo={clamped:.3f}")
+    if normalize:
+        filters.append(LOUDNORM_FILTER)
+    if filters:
+        cmd.extend(["-af", ",".join(filters)])
     cmd.extend(
         [
             "-ac",
@@ -246,13 +255,16 @@ def encode_wav_to_cbr_mp3(
 
 def prepare_speed_wav(in_wav: Path, out_wav: Path, speed: float = DEFAULT_SPEED) -> float:
     """
-    TTS WAV faylini bir marta 24 kHz mono 16-bit PCM WAV formatiga (tezlashtirilgan holda)
-    o'tkazadi — shunda batch kesishda sifat yo'qolmaydi va millisoniya aniqlikda kesiladi.
+    TTS WAV faylini bir marta 24 kHz mono 16-bit PCM WAV formatiga (tezlashtirilgan va
+    -13 LUFS balandlikka normallashtirilgan holda) o'tkazadi.
     """
     cmd = ["ffmpeg", "-y", "-i", str(in_wav)]
+    filters: list[str] = []
     if abs(speed - 1.0) > 0.005:
         clamped = max(0.5, min(2.0, float(speed)))
-        cmd.extend(["-af", f"atempo={clamped:.3f}"])
+        filters.append(f"atempo={clamped:.3f}")
+    filters.append(LOUDNORM_FILTER)
+    cmd.extend(["-af", ",".join(filters)])
     cmd.extend(["-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", str(out_wav)])
     subprocess.run(cmd, capture_output=True, check=True)
     return probe_duration_sec(out_wav)
@@ -815,9 +827,9 @@ def split_batch_audio_and_timestamps(
         left_bound = 0.0 if idx == 0 else splits[idx - 1]
         right_bound = batch_duration if idx == k_count - 1 else splits[idx]
 
-        # Tabiiy nafas/pauza chegaralari (keyingi sahifa ovoziga o'tib ketmasdan)
+        # Tabiiy nafas/pauza chegaralari (keyingi sahifa ovoziga yoki batch oxiridagi ortiqcha gapga o'tib ketmasdan)
         cut_start = left_bound if idx == 0 else max(left_bound, raw_start - 0.14)
-        cut_end = right_bound if idx == k_count - 1 else min(right_bound, raw_end + 0.25)
+        cut_end = min(right_bound, raw_end + (0.40 if idx == k_count - 1 else 0.25))
         cut_start = max(0.0, min(batch_duration, cut_start))
         cut_end = max(cut_start, min(batch_duration, cut_end))
         seg_span = cut_end - cut_start
@@ -1068,7 +1080,7 @@ def main() -> int:
                     total_api_calls += 1
 
                     batch_dur = prepare_speed_wav(raw_wav, speed_wav, speed=args.speed)
-                    encode_wav_to_cbr_mp3(speed_wav, batch_mp3, bitrate=args.bitrate, speed=1.0)
+                    encode_wav_to_cbr_mp3(speed_wav, batch_mp3, bitrate=args.bitrate, speed=1.0, normalize=False)
 
                     asr_words = transcribe_word_timestamps(
                         client=client,
