@@ -822,12 +822,20 @@ def split_batch_audio_and_timestamps(
         cut_end = max(cut_start, min(batch_duration, cut_end))
         seg_span = cut_end - cut_start
 
-        # Anti-truncation himoyasi (agar ko'p sahifali batchda oxirgi sahifa kesilib qolgan bo'lsa)
-        min_expected_dur = max(1.5, n_words * 0.14)
-        if k_count > 1 and (anchor_ratio < 0.35 or seg_span < min_expected_dur):
+        # Kuchaytirilgan sinxronizatsiya va matn uzilishi (anti-truncation) nazorati
+        min_expected_dur = max(1.8, n_words * 0.16)
+        head_ok = any(page_anchored[: min(4, n_words)]) if n_words else True
+        tail_ok = any(page_anchored[max(0, n_words - 4) :]) if n_words else True
+        if k_count > 1 and (
+            anchor_ratio < 0.50
+            or seg_span < min_expected_dur
+            or not head_ok
+            or not tail_ok
+        ):
             print(
-                f"  [WARN] q{num} chala/kesilgan deb rad etildi "
-                f"(anchor={anchor_ratio:.0%}, span={seg_span:.1f}s < {min_expected_dur:.1f}s) — keyingi safar qayta chiqariladi.",
+                f"  [WARN] q{num} sifat nazoratidan o'tmadi — rad etildi "
+                f"(anchor={anchor_ratio:.0%}, head={head_ok}, tail={tail_ok}, "
+                f"span={seg_span:.1f}s, min={min_expected_dur:.1f}s) — keyingi safar qayta chiqariladi.",
                 flush=True,
             )
             truncated_nums.append(num)
@@ -917,8 +925,7 @@ def main() -> int:
     parser.add_argument(
         "--topic",
         default="jahon_tarixi",
-        choices=[*TOPICS.keys(), "all"],
-        help="Qaysi bo'lim uchun generatsiya qilish (default: jahon_tarixi)",
+        help="Qaysi bo'lim(lar) uchun generatsiya qilish: jahon_tarixi, ozbekiston_tarixi, arxeologiya, all yoki vergul bilan (masalan: ozbekiston_tarixi,arxeologiya)",
     )
     parser.add_argument("--ids", help="Savol raqamlari, masalan: 1-5 yoki 1,3,7")
     parser.add_argument("--limit", type=int, help="Har bir bo'limdan maksimal sahifa soni")
@@ -949,7 +956,14 @@ def main() -> int:
     args = parser.parse_args()
 
     out_dir = ROOT_DIR / args.out_dir
-    selected_topics = list(TOPICS.keys()) if args.topic == "all" else [args.topic]
+    if args.topic == "all":
+        selected_topics = list(TOPICS.keys())
+    else:
+        selected_topics = [t.strip() for t in args.topic.split(",") if t.strip()]
+        unknown = [t for t in selected_topics if t not in TOPICS]
+        if not selected_topics or unknown:
+            print(f"XATO: Noma'lum bo'lim(lar): {unknown}. Mavjudlari: {list(TOPICS.keys())}", file=sys.stderr)
+            return 1
     id_filter = parse_id_filter(args.ids)
 
     client = None

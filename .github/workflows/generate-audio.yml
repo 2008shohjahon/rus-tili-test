@@ -10,8 +10,9 @@ on:
         type: choice
         options:
           - ozbekiston_tarixi
-          - jahon_tarixi
           - arxeologiya
+          - jahon_tarixi
+          - ozbekiston_tarixi,arxeologiya
           - all
       tts_model:
         description: "TTS modeli (har birining alohida bepul kunlik limiti bor)"
