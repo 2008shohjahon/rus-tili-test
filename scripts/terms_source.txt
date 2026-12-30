@@ -1,0 +1,108 @@
+### Falsafiy oqimlar va qarashlar
+Materializm — moddiy dunyoni birlamchi deb hisoblovchi falsafiy qarash.
+Idealizm — g‘oya, ong yoki ruhni birlamchi deb hisoblovchi qarash.
+Dualizm — borliqning asosida ikki mustaqil ibtido mavjudligini ta'kidlovchi qarash.
+Monizm — borliqning asosida yagona ibtido borligini ilgari suruvchi qarash.
+Determinizm — hodisalar muayyan sabab va qonuniyatlar bilan belgilanadi degan qarash.
+Indeterminizm — barcha hodisalarni qat'iy sababiy bog‘liqlik bilan tushuntirib bo‘lmaydi degan qarash.
+Empirizm — bilimning asosiy manbai tajriba deb hisoblaydi.
+Ratsionalizm — aql va mantiqni bilimning asosiy manbai deb biladi.
+Skeptitsizm — bilim va haqiqatga tanqidiy shubha bilan yondashish.
+Agnostitsizm — borliqning ayrim jihatlarini bilish mumkinligini shubha ostiga qo‘yuvchi qarash.
+Ekzistensializm — inson mavjudligi, erkinligi va hayot mazmunini o‘rganuvchi falsafiy oqim.
+Pozitivizm — ishonchli bilimni ilmiy tajriba va kuzatishga asoslaydi.
+Pragmatizm — g‘oya va qarashlarni amaliy natijasi orqali baholaydi.
+Gumanizm — inson va uning qadr-qimmatini markazga qo‘yadi.
+Nigilizm — mavjud qadriyat va me'yorlarni rad etishga moyil qarash.
+### Siyosiy mafkuralar
+Liberalizm — shaxs erkinligi va huquqlarini ustuvor qo‘yadi.
+Konservatizm — an'analar va mavjud ijtimoiy tartibni saqlashni yoqlaydi.
+Sotsializm — ijtimoiy tenglik va umumiy manfaatlarni ilgari suradi.
+Kommunizm — sinfsiz jamiyat va umumiy mulkka asoslangan tuzum g‘oyasi.
+Marksizm — jamiyat taraqqiyotini sinfiy kurash va moddiy munosabatlar orqali tahlil qiladi.
+Leninizm — marksizmning Lenin tomonidan rivojlantirilgan siyosiy nazariyasi.
+Anarxizm — davlat hokimiyatini bekor qilish yoki keskin cheklashni yoqlaydi.
+Fashizm — o‘ta millatchilik, avtoritar hokimiyat va zo‘ravon siyosatga asoslangan mafkura.
+Natsizm — irqiy ustunlik va totalitar davlat g‘oyalariga asoslangan mafkura.
+Millatchilik — millat manfaatlari va milliy o‘zlikni ustuvor qo‘yuvchi qarash.
+Internatsionalizm — turli millatlarning hamkorligi va birdamligini ilgari suradi.
+Feminizm — ayollar va erkaklar teng huquqliligini himoya qiluvchi harakat va qarashlar.
+Sionizm — yahudiy milliy davlatchiligini barpo etish va rivojlantirish harakati.
+Populizm — siyosatda xalq manfaatlarini bevosita ifodalash da'vosi bilan chiqadigan yondashuv.
+Totalitarizm — davlat jamiyat hayotining deyarli barcha sohalarini nazorat qiladigan siyosiy tuzum.
+### Iqtisodiy tushunchalar
+Kapitalizm — xususiy mulk va bozor munosabatlariga asoslangan iqtisodiy tizim.
+Merkantilizm — davlat boyligini savdo va qimmatbaho metallar zaxirasi bilan bog‘lagan iqtisodiy ta'limot.
+Keynschilik — iqtisodiyotda davlatning faol tartibga soluvchi rolini qo‘llab-quvvatlaydi.
+Monetarizm — pul massasi iqtisodiy jarayonlarga kuchli ta'sir qiladi deb hisoblaydi.
+Neoliberalizm — bozor erkinligi va davlat aralashuvini kamaytirishni ta'kidlaydi.
+Proteksionizm — mahalliy ishlab chiqaruvchilarni tashqi raqobatdan himoya qilish siyosati.
+Globalizm — dunyo mamlakatlari va iqtisodiyotlarining o‘zaro integratsiyasini qo‘llab-quvvatlovchi qarash.
+Izolyatsionizm — davlatning xalqaro siyosat va hamkorlikdagi ishtirokini cheklash yondashuvi.
+Kolonializm — bir davlatning boshqa hudud va xalqlar ustidan hukmronlik o‘rnatishi.
+Imperializm — davlatning siyosiy va iqtisodiy ta'sirini boshqa hududlarga kengaytirishi.
+### Din va diniy-falsafiy tushunchalar
+Monoteizm — yagona Xudoga e'tiqod.
+Politeizm — ko‘p xudolarga e'tiqod.
+Ateizm — xudoning mavjudligiga ishonmaslik.
+Deizm — olamni Xudo yaratgan, ammo keyingi jarayonlarga bevosita aralashmaydi degan qarash.
+Panteizm — Xudo va tabiatni yagona borliqning turli ifodalari deb qarash.
+Panenteizm — olam Xudoda mavjud, lekin Xudo olamdan kengroq degan qarash.
+Buddizm — Budda ta'limotiga asoslangan diniy-falsafiy an'ana.
+Xristianizm — Iso Masih ta'limotiga asoslangan din.
+Islom — yagona Allohga e'tiqodga asoslangan din.
+Hinduizm — Hindistonda shakllangan diniy-falsafiy an'analar majmui.
+### Jamiyat va sotsiologiya
+Sekulyarizm — davlat va diniy institutlar faoliyatini ajratish tamoyili.
+Multikulturalizm — turli madaniyatlarning bir jamiyatda mavjudligini tan olish.
+Assimilyatsiya — bir guruhning boshqa guruh madaniyatiga singib borishi.
+Integratsiya — turli guruhlarning yagona tizimga qo‘shilishi.
+Segregatsiya — guruhlarni ijtimoiy yoki hududiy jihatdan ajratish.
+Urbanizatsiya — shaharlar va shahar aholisi ulushining o‘sishi.
+Modernizatsiya — jamiyatning zamonaviy tizim va texnologiyalarga moslashuvi.
+Industrializatsiya — sanoat ishlab chiqarishining rivojlanishi.
+Burokratizm — boshqaruvda rasmiyatchilik va ortiqcha qoidalarning ustunligi.
+Patriarxalizm — erkaklar hokimiyati va otalik hukmronligiga asoslangan ijtimoiy tartib.
+### San'at, adabiyot va madaniyat
+Klassitsizm — antik san'at namunalariga tayangan badiiy yo‘nalish.
+Romantizm — hissiyot, tasavvur va shaxs erkinligini ulug‘lovchi oqim.
+Realizm — hayotni imkon qadar haqqoniy tasvirlash yo‘nalishi.
+Naturalizm — inson va jamiyatni tabiiy hamda biologik omillar orqali tasvirlash.
+Modernizm — an'anaviy san'at shakllarini yangilashga intilgan yo‘nalishlar majmui.
+Postmodernizm — yagona haqiqat va an'anaviy badiiy mezonlarni shubha ostiga oluvchi oqim.
+Simvolizm — ramzlar orqali chuqur ma'nolarni ifodalash.
+Impressionizm — lahzalik taassurot va yorug‘likni tasvirlashga intilgan oqim.
+Ekspressionizm — ichki kechinmalarni kuchli va bo‘rttirilgan shaklda ifodalash.
+Syurrealizm — tush, tasavvur va ongsizlikni san'atda aks ettirish.
+### Siyosiy boshqaruv va davlat
+Demokratiya — xalq hokimiyati va siyosiy ishtirok tamoyiliga asoslangan boshqaruv.
+Avtoritarizm — siyosiy hokimiyat bir shaxs yoki tor guruh qo‘lida jamlanishi.
+Respublikanizm — davlat boshqaruvida saylangan vakillar va jamoat manfaatlarini ustuvor qo‘yish.
+Monarxizm — monarxiya boshqaruv shaklini qo‘llab-quvvatlash.
+Federalizm — davlat vakolatlarini markaz va hududiy birliklar o‘rtasida taqsimlash.
+Separatizm — hudud yoki guruhning davlat tarkibidan ajralib chiqishga intilishi.
+Ekspansionizm — davlat hududi yoki ta'sir doirasini kengaytirish siyosati.
+Militarizm — harbiy kuch va manfaatlarning siyosatda ustun bo‘lishi.
+Revanshizm — avvalgi mag‘lubiyat yoki yo‘qotishlar uchun siyosiy qasos olishga intilish.
+Kosmopolitizm — insoniyatni yagona hamjamiyat sifatida ko‘rish qarashi.
+### Ilmiy va metodologik tushunchalar
+Evolyutsionizm — rivojlanishni bosqichma-bosqich o‘zgarish orqali tushuntiradi.
+Kreationizm — olam va hayotning ilohiy yaratilganini ta'kidlaydi.
+Reduksionizm — murakkab hodisalarni sodda tarkibiy qismlarga ajratib tushuntirish.
+Strukturalizm — hodisalarni ularning ichki tuzilishi va munosabatlari orqali o‘rganish.
+Funksionalizm — hodisalarni tizimdagi bajaradigan vazifasi orqali tushuntirish.
+Konseptualizm — umumiy tushunchalar va konseptlarning ahamiyatini ta'kidlovchi falsafiy yondashuv.
+Konstruktivizm — bilim va ijtimoiy voqelik shakllanishida inson faoliyati muhimligini ta'kidlaydi.
+Pozitivistik metodologiya — ilmiy tadqiqotda kuzatish va tekshiriladigan dalillarga tayanish.
+Interpretatsionizm — hodisalarni ma'no va talqin orqali tushunishga intilish.
+Determinizm — sabab-oqibat munosabatlari orqali hodisalarni izohlash.
+### Tarix va xalqaro munosabatlar
+Ellinizm — Aleksandr Makedonskiy yurishlaridan keyingi yunon va Sharq madaniyatlari uyg‘unlashuvi.
+Feodalizm — yer egaligi va vassallik munosabatlariga asoslangan tarixiy ijtimoiy tizim.
+Absolyutizm — monarx hokimiyatining deyarli cheklanmagan shakli.
+Mustamlakachilik — bir davlatning boshqa mamlakat yoki hududni siyosiy-iqtisodiy bo‘ysundirishi.
+Antikvarizm — qadimiy buyumlar va yodgorliklarga qiziqish hamda ularni o‘rganish.
+Arxaizm — eskirgan so‘z, shakl yoki madaniy hodisa.
+Gegemonizm — bir davlat yoki kuchning boshqalardan ustun hukmronlik qilishga intilishi.
+Revizionizm — mavjud nazariya yoki qarashlarni qayta ko‘rib chiqish.
+Traditionalizm — tarixiy an'ana va qadriyatlarni saqlash tarafdorligi.

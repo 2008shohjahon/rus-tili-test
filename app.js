@@ -1932,12 +1932,23 @@ function loadPsychologyQuestions() {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
         psychologyQuizData = parsed;
+        // Yangi qo'shilgan "Ilmiy-ta’limiy terminlar" savollarini mavjud saqlangan bazaga qo'shish
+        if (typeof psychologyTermsQuestions !== 'undefined' && Array.isArray(psychologyTermsQuestions)) {
+          const have = new Set(psychologyQuizData.map(q => q.id));
+          const add = psychologyTermsQuestions.filter(q => !have.has(q.id));
+          if (add.length) {
+            psychologyQuizData = psychologyQuizData.concat(add.map(q => ({ ...q, options: q.options.map(o => ({ ...o })) })));
+            savePsychologyQuestions();
+          }
+        }
         return;
       }
     }
   } catch (e) {}
   if (typeof defaultPsychologyQuestions !== 'undefined' && Array.isArray(defaultPsychologyQuestions)) {
-    psychologyQuizData = defaultPsychologyQuestions.map(q => ({
+    const _allPsy = (typeof psychologyTermsQuestions !== 'undefined' && Array.isArray(psychologyTermsQuestions))
+      ? defaultPsychologyQuestions.concat(psychologyTermsQuestions) : defaultPsychologyQuestions;
+    psychologyQuizData = _allPsy.map(q => ({
       ...q,
       options: shuffleArray(q.options.map(o => ({ ...o })))
     }));

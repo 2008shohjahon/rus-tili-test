@@ -2,13 +2,14 @@
 // KOINOT MEDIA SERVICE WORKER (PWA OFLAYN DASTURI)
 // ============================================================
 
-const CACHE_NAME = 'koinot-media-v77';
+const CACHE_NAME = 'koinot-media-v78';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './quiz-data.js',
   './psychology-quiz-data.js',
+  './psychology-terms-data.js?v=78',
   './archaeology-qa-data.js',
   './uzbekistan-history-qa-data.js',
   './world-history-qa-data.js',
