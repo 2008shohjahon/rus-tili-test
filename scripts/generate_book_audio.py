@@ -535,13 +535,100 @@ def align_words_to_asr_with_stats(
     return result, anchored_flags
 
 
+def smooth_word_timings(
+    words: list[dict[str, Any]],
+    duration: float,
+) -> list[dict[str, Any]]:
+    """
+    Alignmentdan keyingi iterativ silliqlash: siqilib qolgan so'zlar (<0.035s),
+    g'ayritabiiy uzun so'zlar (>3.2s) va noto'g'ri anchor yonidagi >3.2s bo'shliqlarni
+    qo'shni toza anchorlar orasiga proportsional yoyadi.
+    """
+    n = len(words)
+    if n < 3:
+        return words
+
+    def _wt(tok: str) -> float:
+        c = norm_word(tok)
+        w = max(2.0, float(len(c)))
+        if any(ch.isdigit() for ch in tok):
+            w += 5.0
+        if "-" in tok or "–" in tok or "—" in tok:
+            w += 2.0
+        return w
+
+    arr = [dict(w) for w in words]
+    for _pass in range(3):
+        bad = [False] * n
+        for i in range(n):
+            sp = arr[i]["end"] - arr[i]["start"]
+            gap_next = (arr[i + 1]["start"] - arr[i]["end"]) if i + 1 < n else 0.0
+            if sp < 0.035 or sp > 3.2 or gap_next > 3.2:
+                bad[i] = True
+
+        changed = False
+        i = 0
+        while i < n:
+            if not bad[i]:
+                i += 1
+                continue
+            j = i
+            while j < n and bad[j]:
+                j += 1
+
+            exp_l, exp_r = i, j
+            t_left = arr[exp_l - 1]["end"] if exp_l > 0 else 0.0
+            t_right = arr[exp_r]["start"] if exp_r < n else duration
+
+            while True:
+                cnt = exp_r - exp_l
+                span = t_right - t_left
+                need_more_time = span < cnt * 0.18
+                too_much_time = span > max(3.2, cnt * 1.4)
+                if not (need_more_time or too_much_time):
+                    break
+                if exp_l == 0 and exp_r == n:
+                    break
+                if exp_l > 0:
+                    exp_l -= 1
+                    t_left = arr[exp_l - 1]["end"] if exp_l > 0 else 0.0
+                if exp_r < n:
+                    exp_r += 1
+                    t_right = arr[exp_r]["start"] if exp_r < n else duration
+
+            span_now = t_right - t_left
+            if span_now > 0.05:
+                wts = [_wt(arr[k]["w"]) for k in range(exp_l, exp_r)]
+                tw = sum(wts) or 1.0
+                cur = t_left
+                for off, wt in enumerate(wts):
+                    k = exp_l + off
+                    seg = span_now * (wt / tw)
+                    arr[k]["start"] = round(cur, 3)
+                    arr[k]["end"] = round(min(duration, cur + seg), 3)
+                    cur += seg
+                changed = True
+            i = exp_r
+        if not changed:
+            break
+
+    prev_s = 0.0
+    for k in range(n):
+        s = max(prev_s, min(duration, arr[k]["start"]))
+        e = max(s, min(duration, arr[k]["end"]))
+        arr[k]["start"] = round(s, 3)
+        arr[k]["end"] = round(e, 3)
+        prev_s = s
+    return arr
+
+
 def align_words_to_asr(
     dom_words: list[str],
     asr_words: list[dict[str, Any]],
     duration: float,
 ) -> list[dict[str, Any]]:
     result, _ = align_words_to_asr_with_stats(dom_words, asr_words, duration)
-    return result
+    return smooth_word_timings(result, duration)
 
 
 class QuotaLimitError(RuntimeError):
@@ -873,6 +960,8 @@ def split_batch_audio_and_timestamps(
                 }
             )
             prev_st = s_t
+
+        shifted = smooth_word_timings(shifted, actual_dur)
 
         json_path.write_text(
             json.dumps(shifted, ensure_ascii=False, separators=(",", ":")),

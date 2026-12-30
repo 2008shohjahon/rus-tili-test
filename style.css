@@ -6671,7 +6671,7 @@ body.in-book-mode {
   cursor: pointer;
   font-weight: 400;
   font-variation-settings: "wght" 400;
-  transition: font-weight 160ms ease, font-variation-settings 160ms ease;
+  transition: font-weight 95ms ease-out, font-variation-settings 95ms ease-out;
   color: inherit;
 }
 
