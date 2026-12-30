@@ -2789,18 +2789,21 @@ function buildCategoryTree(data) {
       children
     });
   });
-  entries.sort((a, b) => a.name.localeCompare(b.name, 'uz'));
+  entries.sort((a, b) => {
+    if (a.type !== b.type) return a.type === 'group' ? -1 : 1;
+    return a.name.localeCompare(b.name, 'uz');
+  });
   return { total: data.length, entries, groups };
 }
 
 function populateCategories() {
   const data = getActiveQuizData();
   const tree = buildCategoryTree(data);
-  catFilter.innerHTML = '<option value="all">Barcha mavzular (' + tree.total + ')</option>';
+  catFilter.innerHTML = '<option value="all">📁 Barcha mavzular (' + tree.total + ')</option>';
   tree.entries.forEach(entry => {
     if (entry.type === 'group') {
       const og = document.createElement('optgroup');
-      og.label = `${entry.name} (${entry.count})`;
+      og.label = `📁 ${entry.name} (${entry.count})`;
       const allOpt = document.createElement('option');
       allOpt.value = entry.value;
       allOpt.textContent = `Barchasi — ${entry.name} (${entry.count})`;
@@ -2890,7 +2893,7 @@ function renderMobileCatDropdown() {
   const isAllActive = (activeFilter === 'all');
   allRoot.className = 'mobile-cat-option' + (isAllActive ? ' active' : '');
   allRoot.innerHTML = `<span class="mobile-cat-name"></span><span class="mobile-cat-check">${isAllActive ? '✓' : ''}</span>`;
-  allRoot.querySelector('.mobile-cat-name').textContent = `Barcha mavzular (${tree.total})`;
+  allRoot.querySelector('.mobile-cat-name').textContent = `📁 Barcha mavzular (${tree.total})`;
   allRoot.onclick = (e) => {
     e.stopPropagation();
     closeMobileCategoryPicker();
