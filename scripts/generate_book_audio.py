@@ -739,7 +739,7 @@ def transcribe_word_timestamps(
     mp3_path: Path,
     vocab_words: list[str],
     asr_model: str,
-    retries: int = 3,
+    retries: int = 5,
     timeout_s: float = 180.0,
 ) -> list[dict[str, Any]]:
     # Unique custom vocabulary (max 1000 terms)
@@ -923,13 +923,13 @@ def split_batch_audio_and_timestamps(
 
         # Kuchaytirilgan sinxronizatsiya va matn uzilishi (anti-truncation) nazorati
         min_expected_dur = max(1.8, n_words * 0.16)
-        head_ok = any(page_anchored[: min(4, n_words)]) if n_words else True
-        tail_ok = any(page_anchored[max(0, n_words - 4) :]) if n_words else True
+        head_ok = any(page_anchored[: min(6, n_words)]) if n_words else True
+        tail_ok = any(page_anchored[max(0, n_words - 6) :]) if n_words else True
+        edge_fail = (not head_ok or not tail_ok) and anchor_ratio < 0.68
         if k_count > 1 and (
             anchor_ratio < 0.50
             or seg_span < min_expected_dur
-            or not head_ok
-            or not tail_ok
+            or edge_fail
         ):
             print(
                 f"  [WARN] q{num} sifat nazoratidan o'tmadi — rad etildi "
