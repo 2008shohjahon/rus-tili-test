@@ -93,6 +93,7 @@ jobs:
       - name: Commit and push any remaining generated audio files
         if: always()
         run: |
+          python3 -c "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); import generate_book_audio as g; g.rebuild_manifest(Path('audio'), '${{ inputs.voice }}')" || true
           git add audio/
           if git diff --cached --quiet; then
             echo "Qo'shimcha yuklanmagan audio fayllar yo'q."

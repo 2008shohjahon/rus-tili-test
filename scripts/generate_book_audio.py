@@ -489,6 +489,8 @@ def generate_tts_wav(
                         {"voice": voice},
                     ]
                 },
+                timeout=90.0,
+                automatic_continuation=False,
             )
             out_audio = getattr(interaction, "output_audio", None)
             if not out_audio or not getattr(out_audio, "data", None):
@@ -564,6 +566,8 @@ def transcribe_word_timestamps(
                         "custom_vocabulary": vocab,
                     }
                 },
+                timeout=90.0,
+                automatic_continuation=False,
             )
 
             words: list[dict[str, Any]] = []
@@ -678,7 +682,11 @@ def main() -> int:
 
         client = genai.Client(
             api_key=api_key,
-            http_options={"api_version": "v1beta", "timeout": 180_000},
+            http_options={
+                "api_version": "v1beta",
+                "timeout": 90_000,
+                "retry_options": {"attempts": 1},
+            },
         )
 
     total_done = 0
