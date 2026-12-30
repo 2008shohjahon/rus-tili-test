@@ -102,6 +102,7 @@
   }
 
   function destroyBook() {
+    if (window.BookAudio) window.BookAudio.stop();
     B.version++;
     if (B.task) {
       try { B.task.cancel(); } catch (e) {}
@@ -147,6 +148,60 @@
     }
     if (totEl) totEl.textContent = '/ ' + total;
     savePage(index);
+  }
+
+  function isBookPortrait() {
+    if (B.book && typeof B.book.getOrientation === 'function') {
+      try { return B.book.getOrientation() === 'portrait'; } catch (e) {}
+    }
+    return window.innerWidth < 820;
+  }
+
+  function isPageVisible(targetPage, refCurrent) {
+    const cur = typeof refCurrent === 'number' ? refCurrent : B.current;
+    if (isBookPortrait()) return targetPage === cur;
+    if (cur === 0) return targetPage === 0;
+    const left = cur % 2 === 1 ? cur : cur - 1;
+    return targetPage === left || targetPage === left + 1;
+  }
+
+  function getBookAudioAdapter() {
+    return {
+      getTopic: () => B.topic,
+      getTotalPages: () => B.pages.length,
+      getQaByPageIndex: (pageIndex) => (pageIndex >= 1 ? B.qaData[pageIndex - 1] || null : null),
+      getPageEl: (pageIndex) => B.pages[pageIndex] || null,
+      getPageIndexByQNum: (qNum) => {
+        const idx = B.qaData.findIndex(item => item.num === qNum);
+        return idx >= 0 ? idx + 1 : -1;
+      },
+      isPageVisible,
+      flipToNextPage: (targetPage, onDone) => {
+        if (!B.book || targetPage >= B.pages.length) {
+          if (onDone) onDone();
+          return;
+        }
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          setTimeout(() => { if (onDone) onDone(); }, 120);
+        };
+        const fallbackTimer = setTimeout(finish, 680);
+        const onceFlip = () => {
+          finish();
+        };
+        // St.PageFlip on('flip') — bitta martalik kutish
+        B._onAutoFlipOnce = onceFlip;
+        try {
+          B.book.flipNext();
+        } catch (e) {
+          try { B.book.turnToPage(targetPage); } catch (e2) {}
+          finish();
+        }
+      }
+    };
   }
 
   // ---------- Q&A Kitob rejimi ----------
@@ -195,20 +250,35 @@
     root.appendChild(cover);
     els.push(cover);
 
+    const hasAudio = !!window.BookAudio;
+
     // 2..N+1 sahifalar: Har bir savol-javob alohida kitob sahifasida
     B.qaData.forEach((d, idx) => {
+      const pageIndex = idx + 1;
       const el = document.createElement('div');
       el.className = 'bk-page bk-qa-page';
+
+      const content = hasAudio
+        ? window.BookAudio.renderQaContent(d.q, d.a)
+        : { qHtml: esc(d.q), bodyHtml: formatQaBody(d.a) };
+      const audioBtnsHtml = hasAudio
+        ? window.BookAudio.renderPageButtonsHtml(pageIndex, d.num)
+        : '';
+
       el.innerHTML = `
-        <div class="bk-qa-sheet">
+        <div class="bk-qa-sheet" data-page-index="${pageIndex}" data-q-num="${d.num}">
           <div class="bk-qa-head">
             <span class="bk-qa-topic">${esc(B.title)}</span>
-            <span class="bk-qa-badge">Savol #${d.num}</span>
+            <div class="bk-qa-head-right">
+              <span class="bk-qa-badge">Savol #${d.num}</span>
+              ${audioBtnsHtml}
+            </div>
           </div>
-          <h3 class="bk-qa-q">${esc(d.q)}</h3>
-          <div class="bk-qa-body">${formatQaBody(d.a)}</div>
+          <h3 class="bk-qa-q">${content.qHtml}</h3>
+          <div class="bk-qa-body">${content.bodyHtml}</div>
           <div class="bk-qa-foot">${idx + 2} / ${totalPages}</div>
         </div>`;
+
       // G'ildirak (wheel) bilan uzun javobni o'qish imkoni, lekin barmoq/sichqoncha surishiga to'sqinlik qilmaydi
       const bodyEl = el.querySelector('.bk-qa-body');
       if (bodyEl) {
@@ -217,6 +287,9 @@
             e.stopPropagation();
           }
         }, { passive: true });
+      }
+      if (hasAudio) {
+        window.BookAudio.guardPageElement(el);
       }
       root.appendChild(el);
       els.push(el);
@@ -228,8 +301,20 @@
 
     B.book = new St.PageFlip(root, getFlipConfig(saved, B.ratio));
     B.book.loadFromHTML(els);
-    B.book.on('flip', (e) => updatePager(e.data, totalPages));
+    B.book.on('flip', (e) => {
+      updatePager(e.data, totalPages);
+      if (typeof B._onAutoFlipOnce === 'function') {
+        const cb = B._onAutoFlipOnce;
+        B._onAutoFlipOnce = null;
+        cb(e.data);
+      }
+      if (window.BookAudio) window.BookAudio.onBookFlip(e.data);
+    });
     updatePager(saved, totalPages);
+
+    if (window.BookAudio) {
+      window.BookAudio.init(getBookAudioAdapter());
+    }
   }
 
   // ---------- PDF Kitob rejimi (PDF.js + St.PageFlip) ----------
@@ -361,24 +446,39 @@
 
     if (B.source === 'qa' && B.qaData.length) {
       const qaIdx = B.current === 0 ? 0 : B.current - 1;
+      const pageIndex = qaIdx + 1;
       const d = B.qaData[qaIdx];
       if (!d) return;
+      const hasAudio = !!window.BookAudio;
+      const rendered = hasAudio
+        ? window.BookAudio.renderQaContent(d.q, d.a)
+        : { qHtml: esc(d.q), bodyHtml: formatQaBody(d.a) };
+      const btns = hasAudio
+        ? window.BookAudio.renderPageButtonsHtml(pageIndex, d.num)
+        : '';
       content.innerHTML = `
-        <article class="bk-zoom-sheet">
+        <article class="bk-zoom-sheet" data-page-index="${pageIndex}" data-q-num="${d.num}">
           <div class="bk-qa-head">
             <span class="bk-qa-topic">${esc(B.title)}</span>
-            <span class="bk-qa-badge">Savol #${d.num}</span>
+            <div class="bk-qa-head-right">
+              <span class="bk-qa-badge">Savol #${d.num}</span>
+              ${btns}
+            </div>
           </div>
-          <h2 class="bk-zoom-q">${esc(d.q)}</h2>
-          <div class="bk-zoom-body">${formatQaBody(d.a)}</div>
+          <h2 class="bk-zoom-q">${rendered.qHtml}</h2>
+          <div class="bk-zoom-body">${rendered.bodyHtml}</div>
         </article>`;
       overlay.classList.remove('hidden');
+      if (hasAudio) {
+        window.BookAudio.refreshZoomSyncTargets();
+      }
     }
   }
 
   function closeZoom() {
     const overlay = $('bkZoom');
     if (overlay) overlay.classList.add('hidden');
+    if (window.BookAudio) window.BookAudio.refreshZoomSyncTargets();
   }
 
   function toggleFullscreen() {
@@ -426,7 +526,10 @@
         const i = Math.max(0, Math.min(max - 1, (parseInt(e.target.value, 10) || 1) - 1));
         B.book.turnToPage(i);
         if (B.source === 'pdf') showPdfPage(i);
-        else updatePager(i, max);
+        else {
+          updatePager(i, max);
+          if (window.BookAudio) window.BookAudio.onBookFlip(i);
+        }
       });
     }
 
@@ -450,7 +553,9 @@
     const wrap = $('bkWrap');
     if (wrap) {
       let sx = 0, sy = 0, sPage = -1, sTime = 0;
-      const onStart = (x, y) => {
+      const isControlTarget = (t) => !!(t && t.closest && t.closest('.bk-audio-controls'));
+      const onStart = (x, y, target) => {
+        if (isControlTarget(target)) { sPage = -1; return; }
         sx = x; sy = y; sPage = B.current; sTime = Date.now();
       };
       const onEnd = (x, y) => {
@@ -468,13 +573,13 @@
         }, 40);
       };
       wrap.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+        if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true, capture: true });
       wrap.addEventListener('touchend', (e) => {
         if (e.changedTouches && e.changedTouches.length === 1) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }, { passive: true });
-      wrap.addEventListener('mousedown', (e) => { if (e.button === 0) onStart(e.clientX, e.clientY); });
-      wrap.addEventListener('mouseup', (e) => { if (e.button === 0) onEnd(e.clientX, e.clientY); });
+      }, { passive: true, capture: true });
+      wrap.addEventListener('mousedown', (e) => { if (e.button === 0) onStart(e.clientX, e.clientY, e.target); }, true);
+      wrap.addEventListener('mouseup', (e) => { if (e.button === 0) onEnd(e.clientX, e.clientY); }, true);
     }
 
     const exitBtn = $('bkExitBtn');
@@ -503,6 +608,11 @@
       if (tag === 'input' || tag === 'textarea') return;
       if (e.key === 'ArrowRight') { e.preventDefault(); B.book && B.book.flipNext(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); B.book && B.book.flipPrev(); }
+      else if (e.key === ' ' && window.BookAudio) {
+        const st = window.BookAudio.getState();
+        if (st.status === 'playing') { e.preventDefault(); window.BookAudio.pause(); }
+        else if (st.status === 'paused') { e.preventDefault(); window.BookAudio.resume(); }
+      }
       else if (e.key === 'Escape') {
         const zoom = $('bkZoom');
         if (zoom && !zoom.classList.contains('hidden')) closeZoom();

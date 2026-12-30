@@ -6490,3 +6490,271 @@ body.in-book-mode {
     padding: 18px 16px;
   }
 }
+
+/* ============================================================
+   KITOB AUDIO SINXRONIZATSIYASI (0% LAYOUT SHIFT + 2 TUGMA)
+   ============================================================ */
+.bk-qa-body,
+.bk-zoom-body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.bk-qa-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bk-audio-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.bk-audio-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+  flex-shrink: 0;
+}
+
+.bk-audio-btn:hover {
+  transform: translateY(-1px);
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.bk-audio-btn:active {
+  transform: scale(0.94);
+}
+
+.bk-au-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  pointer-events: none;
+}
+
+/* 1-tugma: Kichik mikrofon (faqat joriy sahifa) */
+.bk-audio-single.is-active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+}
+
+.bk-audio-single.is-playing {
+  animation: bkAudioPulseBlue 1.8s ease-in-out infinite;
+}
+
+/* 2-tugma: Qizil Wi-Fi / to'lqin belgili mikrofon (uzluksiz auto-flip) */
+.bk-audio-auto {
+  width: 31px;
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.bk-audio-auto .bk-au-svg {
+  width: 17px;
+  height: 16px;
+}
+
+.bk-audio-auto:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.bk-audio-auto.is-active {
+  background: #dc2626;
+  border-color: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.36);
+  animation: bkAudioPulseRed 1.5s ease-in-out infinite;
+}
+
+.bk-au-spin {
+  animation: bkAudioSpin 0.85s linear infinite;
+}
+
+@keyframes bkAudioSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bkAudioPulseBlue {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.36); }
+  50% { box-shadow: 0 0 0 5px rgba(29, 78, 216, 0); }
+}
+
+@keyframes bkAudioPulseRed {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
+  50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+
+/* Yuqori kitob panelidagi audio holat va to'xtatish tugmasi */
+.bk-audio-bar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 11px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bk-audio-bar-status.is-continuous {
+  background: rgba(220, 38, 38, 0.24);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.bk-audio-bar-status.hidden {
+  display: none !important;
+}
+
+.bk-audio-bar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #60a5fa;
+  flex-shrink: 0;
+  animation: bkAudioPulseBlue 1.4s ease-in-out infinite;
+}
+
+.bk-audio-bar-status.is-continuous .bk-audio-bar-dot {
+  background: #f87171;
+  animation: bkAudioPulseRed 1.4s ease-in-out infinite;
+}
+
+.bk-audio-bar-stop {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bk-audio-bar-stop:hover {
+  background: #b91c1c;
+}
+
+/* ============================================================
+   0% LAYOUT SHIFT — PROGRESSIVE BOLD (400 -> 700, RANGSIZ)
+   Variable Font (wght) + Yashirin Bold Spacer (::after)
+   ============================================================ */
+.bk-word {
+  display: inline-grid;
+  vertical-align: baseline;
+  cursor: pointer;
+  font-weight: 400;
+  font-variation-settings: "wght" 400;
+  transition: font-weight 160ms ease, font-variation-settings 160ms ease;
+  color: inherit;
+}
+
+.bk-word > .bk-word-txt {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+/* Yashirin 700-qalinlikdagi spacer: har bir so'zning kengligini oldindan
+   bold holatga tenglab qo'yadi -> qalinlashganda 0.00 px siljish (0% CLS) */
+.bk-word::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  grid-area: 1 / 1;
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  speak: none;
+}
+
+/* Oddiy (audio o'chiq) holatda savol sarlavhasi qalin ko'rinadi */
+.bk-qa-q .bk-word,
+.bk-zoom-q .bk-word {
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+}
+
+/* Oddiy holatda javob ichidagi **atama** lar yarim-qalin ko'rinadi */
+.bk-qa-body .bk-term,
+.bk-zoom-body .bk-term {
+  font-weight: 600;
+  font-variation-settings: "wght" 600;
+}
+
+/* Audio sinxronizatsiya faol sahifada:
+   hali o'qilmagan BARCHA so'zlar 400, o'qib o'tilganlari esa 700 da qoladi */
+.is-audio-sync .bk-word,
+.is-audio-sync .bk-qa-q .bk-word,
+.is-audio-sync .bk-zoom-q .bk-word,
+.is-audio-sync .bk-term {
+  font-weight: 400;
+  font-variation-settings: "wght" 400;
+}
+
+/* O'qilgan so'zlar: rangi O'ZGARMAYDI, faqat silliq 400 -> 700 qalinlashib orqada qoladi */
+.is-audio-sync .bk-word.is-spoken,
+.is-audio-sync .bk-qa-q .bk-word.is-spoken,
+.is-audio-sync .bk-zoom-q .bk-word.is-spoken,
+.is-audio-sync .bk-word.is-spoken .bk-term {
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+}
+
+.bk-word:hover > .bk-word-txt {
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 23, 42, 0.24);
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .bk-qa-head-right {
+    gap: 4px;
+  }
+  .bk-audio-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .bk-audio-auto {
+    width: 29px;
+  }
+  .bk-au-svg {
+    width: 14px;
+    height: 14px;
+  }
+  .bk-audio-auto .bk-au-svg {
+    width: 16px;
+    height: 15px;
+  }
+  .bk-audio-bar-label {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+

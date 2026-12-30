@@ -2,7 +2,7 @@
 // KOINOT MEDIA SERVICE WORKER (PWA OFLAYN DASTURI)
 // ============================================================
 
-const CACHE_NAME = 'koinot-media-v74';
+const CACHE_NAME = 'koinot-media-v75';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS_TO_CACHE = [
   './world-history-qa-data.js',
   './app.js',
   './qa-reader.js',
+  './book-audio.js',
   './book-reader.js',
   './slayd-ai.js',
   './new-year-ornaments.js',
@@ -51,10 +52,15 @@ self.addEventListener('activate', (event) => {
 // So'rovlarni tutish: Keshdan birinchi olish (Cache-First & Network Fallback)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.headers.has('range')) return;
   try {
     const reqUrl = new URL(event.request.url);
-    // Google OAuth, Supabase va boshqa tashqi API so'rovlariga SW aralashmasin
-    if (reqUrl.origin !== self.location.origin || reqUrl.pathname.startsWith('/api/')) return;
+    // Google OAuth, Supabase, API va audio Range oqimlariga SW aralashmasin
+    if (
+      reqUrl.origin !== self.location.origin ||
+      reqUrl.pathname.startsWith('/api/') ||
+      reqUrl.pathname.startsWith('/audio/')
+    ) return;
   } catch (e) {
     return;
   }
