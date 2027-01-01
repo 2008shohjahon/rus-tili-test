@@ -541,8 +541,9 @@ def smooth_word_timings(
 ) -> list[dict[str, Any]]:
     """
     Alignmentdan keyingi iterativ silliqlash: siqilib qolgan so'zlar (<0.035s),
-    g'ayritabiiy uzun so'zlar (>3.2s) va noto'g'ri anchor yonidagi >3.2s bo'shliqlarni
-    qo'shni toza anchorlar orasiga proportsional yoyadi.
+    tez tiqilib qolgan guruhlar (>=5 so'zda cps > 28), cho'zilib qolgan so'zlar (>2.1s)
+    va noto'g'ri anchor yonidagi >2.2s bo'shliqlarni qo'shni toza anchorlar orasiga
+    proportsional yoyadi.
     """
     n = len(words)
     if n < 3:
@@ -558,13 +559,28 @@ def smooth_word_timings(
         return w
 
     arr = [dict(w) for w in words]
-    for _pass in range(3):
+    for _pass in range(4):
         bad = [False] * n
         for i in range(n):
             sp = arr[i]["end"] - arr[i]["start"]
             gap_next = (arr[i + 1]["start"] - arr[i]["end"]) if i + 1 < n else 0.0
-            if sp < 0.035 or sp > 3.2 or gap_next > 3.2:
+            if sp < 0.035 or sp > 2.1 or gap_next > 2.8:
                 bad[i] = True
+
+        # Ketma-ket >=2 ta g'ayritabiiy sekin so'z (>1.25s) ham noto'g'ri anchor belgisi
+        for i in range(n - 1):
+            if (arr[i]["end"] - arr[i]["start"]) > 1.25 and (arr[i + 1]["end"] - arr[i + 1]["start"]) > 1.25:
+                bad[i] = True
+                bad[i + 1] = True
+
+        # Tez siqilib qolgan 5-so'zli oynalar (ASR tushirib qoldirgan bo'laklar)
+        if n >= 5:
+            for i in range(n - 4):
+                span5 = arr[i + 4]["end"] - arr[i]["start"]
+                chars5 = sum(len(arr[k]["w"]) for k in range(i, i + 5))
+                if span5 < 0.55 or (span5 > 0 and (chars5 / span5) > 29.0):
+                    for k in range(i, i + 5):
+                        bad[k] = True
 
         changed = False
         i = 0
@@ -583,8 +599,10 @@ def smooth_word_timings(
             while True:
                 cnt = exp_r - exp_l
                 span = t_right - t_left
-                need_more_time = span < cnt * 0.18
-                too_much_time = span > max(3.2, cnt * 1.4)
+                chars_span = sum(len(arr[k]["w"]) for k in range(exp_l, exp_r))
+                cps_span = (chars_span / span) if span > 0.05 else 999.0
+                need_more_time = (span < cnt * 0.18) or (cps_span > 22.0)
+                too_much_time = (span > max(2.8, cnt * 1.15)) or (cps_span < 8.5 and span > 2.8)
                 if not (need_more_time or too_much_time):
                     break
                 if exp_l == 0 and exp_r == n:
@@ -826,6 +844,11 @@ def transcribe_word_timestamps(
     raise RuntimeError(f"ASR xatosi: {last_err}") from last_err
 
 
+def _answer_signature(entry: dict[str, Any]) -> str:
+    txt = strip_bold_markers(entry.get("a") or "").strip()
+    return norm_word(txt)[:72]
+
+
 def group_items_into_batches(
     prepared_items: list[dict[str, Any]],
     batch_size: int = DEFAULT_BATCH_SIZE,
@@ -835,24 +858,46 @@ def group_items_into_batches(
     Savollarni bitta TTS so'roviga sig'adigan guruhlarga ajratadi:
     - ko'pi bilan `batch_size` ta savol (masalan 6 ta)
     - jami ko'pi bilan `batch_max_words` ta so'z (masalan 450 so'z ~ 4-4.5 daqiqa audio)
+    - bir xil/o'xshash javob matnli sahifalar HECH QACHON bitta batchga tushmaydi
+      (TTS takrorlanishi va DP aralashuvining oldini olish uchun).
     """
     max_cnt = max(1, int(batch_size))
     max_w = max(50, int(batch_max_words))
+    remaining = list(prepared_items)
     batches: list[list[dict[str, Any]]] = []
-    cur_batch: list[dict[str, Any]] = []
-    cur_words = 0
 
-    for entry in prepared_items:
-        wc = len(entry["dom_words"])
-        if cur_batch and (len(cur_batch) >= max_cnt or cur_words + wc > max_w):
-            batches.append(cur_batch)
-            cur_batch = []
-            cur_words = 0
-        cur_batch.append(entry)
-        cur_words += wc
+    while remaining:
+        cur_batch: list[dict[str, Any]] = []
+        cur_words = 0
+        used_sigs: set[str] = set()
+        next_remaining: list[dict[str, Any]] = []
 
-    if cur_batch:
+        for idx, entry in enumerate(remaining):
+            wc = len(entry["dom_words"])
+            sig = _answer_signature(entry)
+            if not cur_batch:
+                cur_batch.append(entry)
+                cur_words += wc
+                if sig:
+                    used_sigs.add(sig)
+                continue
+
+            if len(cur_batch) >= max_cnt:
+                next_remaining.extend(remaining[idx:])
+                break
+
+            if (sig and sig in used_sigs) or (cur_words + wc > max_w):
+                next_remaining.append(entry)
+                continue
+
+            cur_batch.append(entry)
+            cur_words += wc
+            if sig:
+                used_sigs.add(sig)
+
         batches.append(cur_batch)
+        remaining = next_remaining
+
     return batches
 
 
@@ -921,19 +966,28 @@ def split_batch_audio_and_timestamps(
         cut_end = max(cut_start, min(batch_duration, cut_end))
         seg_span = cut_end - cut_start
 
-        # Kuchaytirilgan sinxronizatsiya va matn uzilishi (anti-truncation) nazorati
-        min_expected_dur = max(1.8, n_words * 0.16)
+        # Kuchaytirilgan sinxronizatsiya, matn uzilishi va takrorlanish (anti-truncation / anti-loop) nazorati
+        total_chars = sum(len(w["w"]) for w in page_aligned)
+        cps = (total_chars / seg_span) if seg_span > 0.1 else 999.0
+        min_cps = 7.2 if total_chars < 180 else 8.8
+        max_cps = 19.2
+        cps_fail = total_chars >= 60 and (cps < min_cps or cps > max_cps)
+
+        min_expected_dur = max(1.8, n_words * 0.24)
         head_ok = any(page_anchored[: min(6, n_words)]) if n_words else True
         tail_ok = any(page_anchored[max(0, n_words - 6) :]) if n_words else True
-        edge_fail = (not head_ok or not tail_ok) and anchor_ratio < 0.68
-        if k_count > 1 and (
-            anchor_ratio < 0.50
-            or seg_span < min_expected_dur
-            or edge_fail
+        edge_fail = (not head_ok or not tail_ok) and anchor_ratio < 0.72
+        if cps_fail or (
+            k_count > 1
+            and (
+                anchor_ratio < 0.55
+                or seg_span < min_expected_dur
+                or edge_fail
+            )
         ):
             print(
                 f"  [WARN] q{num} sifat nazoratidan o'tmadi — rad etildi "
-                f"(anchor={anchor_ratio:.0%}, head={head_ok}, tail={tail_ok}, "
+                f"(anchor={anchor_ratio:.0%}, cps={cps:.1f}, head={head_ok}, tail={tail_ok}, "
                 f"span={seg_span:.1f}s, min={min_expected_dur:.1f}s) — keyingi safar qayta chiqariladi.",
                 flush=True,
             )
